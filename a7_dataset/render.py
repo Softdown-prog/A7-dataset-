@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 from .geometry import surface
 
-def render(recipe):
+def fields(recipe):
     height, mask = surface(recipe)
     if not mask.any():
         raise ValueError("empty geometry")
@@ -12,6 +12,10 @@ def render(recipe):
     dy, dx = np.gradient(height, step, step)
     normals = np.stack((-dx, -dy, np.ones_like(height)), axis=-1)
     normals /= np.linalg.norm(normals, axis=-1, keepdims=True)
+    return height, mask, normals
+
+def render(recipe):
+    height, mask, normals = fields(recipe)
     light = np.asarray(recipe["light"], dtype=np.float64)
     diffuse = np.clip(normals @ light, 0, 1)
     half = light + np.array([0., 0., 1.])

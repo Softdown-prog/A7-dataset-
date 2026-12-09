@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.1
+## Piloto v0.2
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -16,6 +16,12 @@ python -m a7_dataset generate --count 100 --seed 729 --size 96 --output out/pilo
 python -m unittest discover -s tests -v
 ```
 
+Para exportar supervisão geométrica por pixel (máscara binária, profundidade de 16 bits e normais XYZ em RGBA), use:
+```sh
+python -m a7_dataset generate --count 100 --seed 729 --size 96 --maps --output out/maps
+```
+Os mapas são derivados da mesma fórmula e não exigem anotação manual. Não são iluminação física completa nem garantia artística.
+
 Para gerar apenas receitas, use `--recipes-only`. Para reproduzir um PNG a partir de uma linha do manifesto:
 ```sh
 python -m a7_dataset render --manifest out/pilot/manifest.jsonl --index 0 --output preview.png
@@ -23,9 +29,9 @@ python -m a7_dataset render --manifest out/pilot/manifest.jsonl --index 0 --outp
 
 Docker (CPU):
 ```sh
-docker build -t a7-dataset:0.1 .
+docker build -t a7-dataset:0.2 .
 mkdir -p out
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/out:/data" a7-dataset:0.1 generate --count 5000 --seed 729 --size 96 --output /data/lote-001
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/out:/data" a7-dataset:0.2 generate --count 5000 --seed 729 --size 96 --output /data/lote-001
 ```
 
 Os dados gerados ficam fora do Git. Transfira lotes revisados ao Drive/Colab por operação explícita. Não publique imagens, pesos ou datasets automaticamente. O repositório é público; nenhuma licença de redistribuição é definida por este piloto.

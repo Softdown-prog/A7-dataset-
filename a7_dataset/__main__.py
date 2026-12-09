@@ -11,6 +11,7 @@ def main():
     gen.add_argument("--size", type=int, default=96)
     gen.add_argument("--output", required=True)
     gen.add_argument("--recipes-only", action="store_true")
+    gen.add_argument("--maps", action="store_true")
     rnd = sub.add_parser("render")
     rnd.add_argument("--manifest", required=True)
     rnd.add_argument("--index", type=int, required=True)
@@ -18,7 +19,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "generate":
-            print(json.dumps(generate(args.output, args.count, args.seed, args.size, args.recipes_only)))
+            print(json.dumps(generate(args.output, args.count, args.seed, args.size, args.recipes_only, args.maps)))
         else:
             replay(args.manifest, args.index, args.output)
     except (ValueError, OSError, IndexError, KeyError, TypeError) as exc:

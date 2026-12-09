@@ -7,3 +7,14 @@ A descrição contém os parâmetros arredondados e é auxiliar; a receita é o 
 A proveniência indica fórmula própria e versão, sem referência externa. O resumo registra versões NumPy/Pillow/Python, contagens e SHA-256 do manifesto. A reprodução byte a byte é esperada no mesmo ambiente fixado; diferenças entre plataformas/versões podem alterar pixels ou compressão. Duplicatas raster exatas e receitas idênticas interrompem o lote. Não prova ausência de duplicatas perceptuais. Lotes são publicados localmente só após conclusão; saída existente é recusada.
 
 O contrato é separado do A7_COMPONENT_REVIEW_FORM_V1. A futura ponte deve traduzir apenas capacidades suportadas, rejeitar perdas semânticas e comparar renderizações antes de promover.
+
+## Supervisão geométrica opcional (v0.2)
+
+Com --maps, a linha ganha o campo maps: mask/depth/normal, cada qual com path relativo e sha256 dos bytes do PNG. batch.json registra maps=true. Sem a opção, não há novos campos por amostra. As receitas, IDs, seeds e splits existentes permanecem iguais; a proveniência registra a versão nova.
+
+- mask: PNG L, 0 no fundo e 255 na superfície.
+- depth: PNG grayscale 16 bits, altura analítica dividida por recipe.depth, quantizada em 0..65535; recuperar altura multiplicando depth/65535 por recipe.depth. Use mask para distinguir fundo de altura zero.
+- normal: PNG RGBA, RGB = round((XYZ+1)*127.5), alfa igual à máscara; vetor unitário aproximado por diferenças finitas, nos eixos X direita, Y baixo, Z câmera. Fora da máscara todos os canais são zero. Decodificar RGB/127.5 - 1 e renormalizar se necessário.
+- Mapas sem perspectiva, sombras projetadas, geometria oculta ou informação semântica de partes. Não confundir altura de superfície com distância métrica da câmera.
+- --maps e --recipes-only são incompatíveis. Cada mapa usa a resolução da receita e tem hash próprio. A reprodução do PNG original continua vinculada ao hash e ambiente; mapas não são um novo renderer.
+

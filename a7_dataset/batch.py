@@ -12,6 +12,7 @@ import PIL
 from . import __version__
 from .geometry import SPLITS
 from .render import render
+from .maps import supervision_maps
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -35,7 +36,9 @@ def recipe_for(seed, index, size):
     }
     return local, recipe
 
-def generate(output, count, seed, size, recipes_only=False):
+def generate(output, count, seed, size, recipes_only=False, maps=False):
+    if maps and recipes_only:
+        raise ValueError('maps require images')
     if not 5 <= count <= 100000 or not 32 <= size <= 256:
         raise ValueError("count 5..100000; size 32..256")
     output = Path(output)
@@ -48,6 +51,8 @@ def generate(output, count, seed, size, recipes_only=False):
     try:
         if not recipes_only:
             (stage / "images").mkdir()
+        if maps:
+            (stage / "maps").mkdir()
         manifest = stage / "manifest.jsonl"
         manifest_hash = hashlib.sha256()
         with manifest.open("wb") as stream:
@@ -76,6 +81,12 @@ def generate(output, count, seed, size, recipes_only=False):
                     "provenance": {"source": "original_analytic_formula", "generator": __version__},
                     "image": name, "image_sha256": sha,
                 }
+                if maps:
+                    row["maps"] = {}
+                    for kind, data in supervision_maps(recipe).items():
+                        rel = f"maps/{key}-{kind}.png"
+                        (stage / rel).write_bytes(data)
+                        row["maps"][kind] = {"path": rel, "sha256": digest(data)}
                 line = json_bytes(row) + b"\n"
                 stream.write(line)
                 manifest_hash.update(line)
@@ -84,6 +95,8 @@ def generate(output, count, seed, size, recipes_only=False):
                    "seed": seed, "size": size, "count": count, "splits": counts,
                    "recipes_only": recipes_only, "manifest_sha256": manifest_hash.hexdigest(),
                    "environment": {"python": platform.python_version(), "numpy": np.__version__, "pillow": PIL.__version__}}
+        if maps:
+            summary["maps"] = True
         (stage / "batch.json").write_bytes(json_bytes(summary) + b"\n")
         if output.exists():
             raise FileExistsError(output)
