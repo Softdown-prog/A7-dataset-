@@ -1,0 +1,39 @@
+# A7 Dataset Forge
+
+Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
+
+## Piloto v0.1
+
+- Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
+- Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
+- Cada registro JSONL contém pedido textual, parâmetros estruturados completos, semente, família, split, origem e SHA-256 do PNG RGBA.
+- Geração em fluxo, sem carregar todas as imagens em memória; falha em duplicatas e não sobrescreve lotes.
+- Treino: domo, cápsula, placa; validação: cone; teste: anel. São desafios de família inédita (OOD), não uma medida de generalização dentro de cada categoria.
+
+```sh
+python -m pip install -r requirements.txt
+python -m a7_dataset generate --count 100 --seed 729 --size 96 --output out/pilot
+python -m unittest discover -s tests -v
+```
+
+Para gerar apenas receitas, use `--recipes-only`. Para reproduzir um PNG a partir de uma linha do manifesto:
+```sh
+python -m a7_dataset render --manifest out/pilot/manifest.jsonl --index 0 --output preview.png
+```
+
+Docker (CPU):
+```sh
+docker build -t a7-dataset:0.1 .
+mkdir -p out
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/out:/data" a7-dataset:0.1 generate --count 5000 --seed 729 --size 96 --output /data/lote-001
+```
+
+Os dados gerados ficam fora do Git. Transfira lotes revisados ao Drive/Colab por operação explícita. Não publique imagens, pesos ou datasets automaticamente. O repositório é público; nenhuma licença de redistribuição é definida por este piloto.
+
+## Documentação
+
+- [Contrato dos dados](docs/CONTRACT.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Instruções para agentes](AGENTS.md)
+
+Ainda não há importador para o Asset Forge, treinador PyTorch, assets completos, nem validação artística. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
