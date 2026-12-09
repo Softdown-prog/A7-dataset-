@@ -13,6 +13,7 @@ from . import __version__
 from .geometry import PROFILES
 from .render import render
 from .maps import supervision_maps
+from .materials import MATERIALS, apply_material
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -20,7 +21,7 @@ def digest(data):
 def json_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
-def recipe_for(seed, index, size, profile="classic"):
+def recipe_for(seed, index, size, profile="classic", materials=False):
     families = PROFILES.get(profile)
     if families is None:
         raise ValueError("unknown geometry profile")
@@ -37,16 +38,21 @@ def recipe_for(seed, index, size, profile="classic"):
         "light": [math.cos(az)*math.cos(elevation), math.sin(az)*math.cos(elevation), math.sin(elevation)],
         "ambient": rng.uniform(.20, .40), "specular": rng.uniform(.02, .24),
     }
+    if materials:
+        name = tuple(MATERIALS)[(index // len(families)) % len(MATERIALS)]
+        material_seed = int(digest(f"material-v1:{local}".encode())[:16], 16)
+        recipe = apply_material(recipe, name, material_seed)
     return local, recipe
 
-def generate(output, count, seed, size, recipes_only=False, maps=False, profile="classic"):
+def generate(output, count, seed, size, recipes_only=False, maps=False, profile="classic", materials=False):
     families = PROFILES.get(profile)
     if families is None:
         raise ValueError("unknown geometry profile")
     if maps and recipes_only:
         raise ValueError('maps require images')
-    if not len(families) <= count <= 100000 or not 32 <= size <= 256:
-        raise ValueError(f"count {len(families)}..100000; size 32..256")
+    minimum = len(families) * (len(MATERIALS) if materials else 1)
+    if not minimum <= count <= 100000 or not 32 <= size <= 256:
+        raise ValueError(f"count {minimum}..100000; size 32..256")
     output = Path(output)
     if output.exists():
         raise FileExistsError(output)
@@ -55,6 +61,7 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
     seen_recipes, seen_images = set(), set()
     counts = {"train": 0, "validation": 0, "test": 0}
     family_counts = dict.fromkeys(families, 0)
+    material_counts = dict.fromkeys(MATERIALS, 0)
     try:
         if not recipes_only:
             (stage / "images").mkdir()
@@ -64,7 +71,7 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
         manifest_hash = hashlib.sha256()
         with manifest.open("wb") as stream:
             for i in range(count):
-                local, recipe = recipe_for(seed, i, size, profile)
+                local, recipe = recipe_for(seed, i, size, profile, materials)
                 key = digest(json_bytes(recipe))
                 if key in seen_recipes:
                     raise ValueError("duplicate recipe")
@@ -88,6 +95,10 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
                     "provenance": {"source": "original_analytic_formula", "generator": __version__},
                     "image": name, "image_sha256": sha,
                 }
+                if materials:
+                    name = recipe["material"]["name"]
+                    row["description"] += f", {name} procedural material"
+                    material_counts[name] += 1
                 if maps:
                     row["maps"] = {}
                     for kind, data in supervision_maps(recipe).items():
@@ -106,6 +117,8 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
         if profile != "classic":
             summary["profile"] = profile
             summary["families"] = family_counts
+        if materials:
+            summary["materials"] = material_counts
         if maps:
             summary["maps"] = True
         (stage / "batch.json").write_bytes(json_bytes(summary) + b"\n")

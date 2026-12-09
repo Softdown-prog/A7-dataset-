@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from .batch import digest, json_bytes
 from .geometry import PROFILES, EXTENDED_SPLITS
+from .materials import MATERIALS, validate_material
 
 MAX_FILE = 4 * 1024 * 1024
 MAX_ROWS = 200000
@@ -55,7 +56,7 @@ def rows(root):
     families = PROFILES.get(profile)
     if families is None:
         raise ValueError("unknown profile")
-    splits, observed = Counter(), Counter()
+    splits, observed, material_counts = Counter(), Counter(), Counter()
     manifest_hash = sha256()
     total = 0
     with (root / "manifest.jsonl").open("rb") as stream:
@@ -71,6 +72,10 @@ def rows(root):
                     or family not in families or row["split"] != families[family]
                     or row["provenance"]["source"] != "original_analytic_formula"):
                 raise ValueError("invalid sample identity or split")
+            if ("materials" in summary) != ("material" in recipe):
+                raise ValueError("material presence mismatch")
+            if "material" in recipe:
+                material_counts[validate_material(recipe)["name"]] += 1
             rgba = None
             if summary["recipes_only"]:
                 if row["image"] is not None or row["image_sha256"] is not None or "maps" in row:
@@ -101,7 +106,8 @@ def rows(root):
             yield row, rgba
     if (total != count or manifest_hash.hexdigest() != summary["manifest_sha256"]
             or dict(splits) != summary["splits"]
-            or ("families" in summary and dict(observed) != summary["families"])):
+            or ("families" in summary and dict(observed) != summary["families"])
+            or ("materials" in summary and dict(material_counts) != summary["materials"])):
         raise ValueError("batch summary or manifest mismatch")
 
 def signatures(rgba):
@@ -124,6 +130,7 @@ def audit(batches):
     exact, pixels, shapes, looks = {}, {}, {}, {}
     counts = Counter()
     families = Counter()
+    materials = Counter()
     splits = Counter()
     examples = defaultdict(list)
     def register(index, key, kind, ref):
@@ -146,6 +153,8 @@ def audit(batches):
                 raise ValueError("audit limited to 200000 samples per invocation")
             ref = {"batch": batch_index, "id": row["id"], "family": row["family"], "split": row["split"]}
             families[row["family"]] += 1
+            if "material" in row["recipe"]:
+                materials[row["recipe"]["material"]["name"]] += 1
             splits[row["split"]] += 1
             register(exact, row["id"], "duplicate_recipe", ref)
             if rgba is not None:
@@ -162,28 +171,32 @@ def audit(batches):
     counts.setdefault("images", 0)
     return {"schema": "A7_DATASET_AUDIT_V1", "batches": [str(p) for p in batches],
             "counts": dict(counts), "families": dict(families), "splits": dict(splits),
+            "materials": dict(materials),
             "examples": dict(examples),
             "exact_duplicates_found": bool(counts["duplicate_recipe"] or counts["duplicate_pixels"]),
             "art_approved": False}
 
-def review_sheet(root, output, per_family=3):
+def review_sheet(root, output, per_family=3, by_material=False):
     if not 1 <= per_family <= 8:
         raise ValueError("per-family must be 1..8")
     chosen = defaultdict(list)
     for row, rgba in rows(root):
-        if rgba is not None and len(chosen[row["family"]]) < per_family:
-            chosen[row["family"]].append(rgba)
+        key = row["recipe"].get("material", {}).get("name") if by_material else row["family"]
+        if key is not None and rgba is not None and len(chosen[key]) < per_family:
+            chosen[key].append(rgba)
     if not chosen:
         raise ValueError("no rendered images to review")
     tile, header, margin = 112, 20, 8
     sheet = Image.new("RGB", (margin * 2 + tile * per_family, margin * 2 + (header + tile) * len(chosen)), "#303840")
     draw = ImageDraw.Draw(sheet)
-    for index, family in enumerate(EXTENDED_SPLITS):
+    order = tuple(MATERIALS if by_material else EXTENDED_SPLITS)
+    for index, family in enumerate(order):
         # Use only present families, in stable formula order.
         if family not in chosen:
             continue
-        y = margin + sum(f in chosen for f in tuple(EXTENDED_SPLITS)[:index]) * (header + tile)
-        draw.text((margin, y), f"{family} ({EXTENDED_SPLITS[family]})", fill="white")
+        y = margin + sum(f in chosen for f in order[:index]) * (header + tile)
+        label = family if by_material else f"{family} ({EXTENDED_SPLITS[family]})"
+        draw.text((margin, y), label, fill="white")
         for j, array in enumerate(chosen[family]):
             img = Image.fromarray(array)
             img.thumbnail((96, 96), Image.Resampling.NEAREST)

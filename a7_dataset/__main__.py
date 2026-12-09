@@ -14,6 +14,7 @@ def main():
     gen.add_argument("--output", required=True)
     gen.add_argument("--recipes-only", action="store_true")
     gen.add_argument("--maps", action="store_true")
+    gen.add_argument("--materials", action="store_true")
     gen.add_argument("--profile", choices=tuple(PROFILES), default="classic")
     rnd = sub.add_parser("render")
     rnd.add_argument("--manifest", required=True)
@@ -25,10 +26,11 @@ def main():
     sheet.add_argument("--batch", required=True)
     sheet.add_argument("--output", required=True)
     sheet.add_argument("--per-family", type=int, default=3)
+    sheet.add_argument("--by-material", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "generate":
-            print(json.dumps(generate(args.output, args.count, args.seed, args.size, args.recipes_only, args.maps, args.profile)))
+            print(json.dumps(generate(args.output, args.count, args.seed, args.size, args.recipes_only, args.maps, args.profile, args.materials)))
         elif args.command == "render":
             replay(args.manifest, args.index, args.output)
         elif args.command == "audit":
@@ -37,7 +39,7 @@ def main():
             if report["exact_duplicates_found"]:
                 parser.exit(1, "exact duplicates found; review before training\n")
         else:
-            review_sheet(args.batch, args.output, args.per_family)
+            review_sheet(args.batch, args.output, args.per_family, args.by_material)
     except (ValueError, OSError, IndexError, KeyError, TypeError) as exc:
         parser.exit(2, f"error: {exc}\n")
 

@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.2.2
+## Piloto v0.3.0
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -41,6 +41,14 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/out:/data" a7-dataset:0.2 ge
 ```
 
 Os dados gerados ficam fora do Git. Transfira lotes revisados ao Drive/Colab por operação explícita. Não publique imagens, pesos ou datasets automaticamente. O repositório é público; nenhuma licença de redistribuição é definida por este piloto.
+
+## Materiais procedurais
+```sh
+python -m a7_dataset generate --profile extended --count 5000 --seed 729 --size 96 --maps --materials --output out/materials
+python -m a7_dataset audit out/materials
+python -m a7_dataset review --batch out/materials --by-material --output out/material-review.png
+```
+Cinco materiais originais (madeira, metal, pedra, couro e tecido), combinados com todas as famílias do perfil. Cada receita guarda a fórmula e os parâmetros da textura. Sem --materials o renderer e a sequência anteriores permanecem inalterados. Consulte [materiais](docs/MATERIALS.md).
 
 ## Auditoria e revisão
 ```sh
