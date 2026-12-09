@@ -15,6 +15,7 @@ from .render import render
 from .maps import supervision_maps
 from .materials import MATERIALS, apply_material
 from .composition import object_recipe
+from .structures import variant_recipe, VARIANTS
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -28,9 +29,13 @@ def recipe_for(seed, index, size, profile="classic", materials=False):
         raise ValueError("unknown geometry profile")
     family = tuple(families)[index % len(families)]
     local = int(digest(f"{seed}:{index}:{family}".encode())[:16], 16)
-    if profile == "objects":
+    if profile in ("objects", "objects-v2"):
         if materials or not 64 <= size <= 256:
             raise ValueError("objects require size 64..256; materials are built in")
+        if profile == "objects-v2":
+            local = int(digest(f"objects-v2:{seed}:{index}:{family}".encode())[:16], 16)
+            variant = VARIANTS[(index // len(families)) % len(VARIANTS)]
+            return local, variant_recipe(family, local, size, variant)
         return local, object_recipe(family, local, size)
     rng = random.Random(local)
     az = rng.uniform(-math.pi, math.pi)
@@ -55,9 +60,11 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
         raise ValueError("unknown geometry profile")
     if maps and recipes_only:
         raise ValueError('maps require images')
-    if profile == "objects" and (materials or not 64 <= size <= 256):
+    if profile in ("objects", "objects-v2") and (materials or not 64 <= size <= 256):
         raise ValueError("objects require size 64..256; materials are built in")
     minimum = len(families) * (len(MATERIALS) if materials else 1)
+    if profile == "objects-v2":
+        minimum *= len(VARIANTS)
     if not minimum <= count <= 100000 or not 32 <= size <= 256:
         raise ValueError(f"count {minimum}..100000; size 32..256")
     output = Path(output)
@@ -99,11 +106,13 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
                     "schema": "A7_DATASET_SAMPLE_V1", "id": key, "family": family,
                     "split": split, "seed": local, "recipe": recipe,
                     "description": (f"{family} composed of " + ", ".join(p["id"] for p in recipe["parts"])
-                                    if profile == "objects" else
+                                    if profile in ("objects", "objects-v2") else
                                     f"{family} relief, radii {recipe['rx']:.3f}/{recipe['ry']:.3f}, depth {recipe['depth']:.3f}, RGB {recipe['color']}, directional lighting"),
                     "provenance": {"source": "original_analytic_formula", "generator": __version__},
                     "image": name, "image_sha256": sha,
                 }
+                if profile == "objects-v2":
+                    row["description"] += f", {recipe['variant']} structure"
                 if materials:
                     name = recipe["material"]["name"]
                     row["description"] += f", {name} procedural material"

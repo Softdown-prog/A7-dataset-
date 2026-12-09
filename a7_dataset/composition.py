@@ -74,9 +74,13 @@ def vector(value, n, low, high):
     return isinstance(value, list) and len(value) == n and all(number(v, low, high) for v in value)
 
 def validate_object(recipe):
-    if (set(recipe) != {"formula", "version", "size", "depth", "light", "parts"}
+    version = recipe.get("version")
+    keys = {"formula", "version", "size", "depth", "light", "parts"}
+    if version == 2:
+        keys |= {"variant", "sockets"}
+    if (set(recipe) != keys
             or recipe["formula"] not in OBJECT_SPLITS
-            or type(recipe["version"]) is not int or recipe["version"] != 1
+            or type(recipe["version"]) is not int or recipe["version"] not in (1, 2)
             or type(recipe["size"]) is not int or not 64 <= recipe["size"] <= 256
             or recipe["depth"] != 1 or not vector(recipe["light"], 3, -1, 1)
             or abs(sum(v*v for v in recipe["light"]) - 1) > 1e-6
@@ -105,6 +109,9 @@ def validate_object(recipe):
                 or not number(p["ambient"], 0, 1) or not number(p["specular"], 0, 1)):
             raise ValueError("invalid part primitive")
         validate_material(p)
+    if version == 2:
+        from .structures import validate_sockets
+        validate_sockets(recipe)
     return parts
 
 def assemble(recipe, shaded=False):
@@ -131,6 +138,9 @@ def assemble(recipe, shaded=False):
         if shaded:
             _, image = render(p)
             rgba[mask] = image[mask]
+    if recipe["version"] == 2:
+        from .structures import check_contacts
+        check_contacts(recipe, masks)
     if any(not np.any(labels == i) for i in range(1, len(parts) + 1)):
         raise ValueError("fully occluded part")
     return height, labels > 0, normals, labels, rgba

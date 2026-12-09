@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.4.0
+## Piloto v0.4.1
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -57,6 +57,13 @@ python -m a7_dataset audit out/objects
 python -m a7_dataset review --batch out/objects --output out/object-review.png
 ```
 Piloto com espada, escudo, árvore, casa, baú e torre. Cada receita registra partes, pais, posições, dimensões, materiais e ordem de camadas. O mapa parts identifica a parte visível por pixel. Materiais são incorporados ao perfil, sem usar --materials. Leia [composição](docs/COMPOSITION.md).
+
+## Variações estruturais e contatos
+```sh
+python -m a7_dataset generate --profile objects-v2 --count 120 --seed 729 --size 96 --maps --output out/structures
+python -m a7_dataset audit out/structures
+```
+Doze combinações categoria/variante, contatos verificáveis por pixel e receitas V2. O perfil objects original permanece disponível. Consulte [estruturas](docs/STRUCTURES.md).
 
 ## Auditoria e revisão
 ```sh

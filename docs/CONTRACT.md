@@ -32,3 +32,7 @@ Fórmulas novas usam u,v locais normalizados: losango pela norma L1; hexágono p
 ## Perfil objects (v0.4)
 
 Receita de composição versionada em vez dos parâmetros de uma única primitiva. O campo parts na receita guarda hierarquia e primitivas; com --maps o conjunto inclui parts (PNG L de IDs visíveis). Ver [COMPOSITION.md](COMPOSITION.md) para semântica de profundidade local, limites e split. Contrato experimental separado do Asset Forge.
+
+## Perfil objects-v2 (v0.4.1)
+
+Receitas de composição V2 acrescentam variant e sockets; os mapas mantêm a semântica V1. Ver [STRUCTURES.md](STRUCTURES.md). Não converter silenciosamente receitas antigas.
