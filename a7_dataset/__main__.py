@@ -5,6 +5,7 @@ from .geometry import PROFILES
 from .audit import audit, review_sheet
 from .supervised import export_supervised
 from .baseline import evaluate
+from .token_export import export_tokens
 
 def main():
     parser = argparse.ArgumentParser(description="A7 Dataset Forge")
@@ -36,6 +37,12 @@ def main():
     baseline.add_argument("--corpus", required=True)
     baseline.add_argument("--split", choices=("validation", "test"), default="validation")
     baseline.add_argument("--final-test", action="store_true")
+    tokens = sub.add_parser("tokenize")
+    tokens.add_argument("--corpus", required=True)
+    tokens.add_argument("--output", required=True)
+    tokens.add_argument("--split", choices=("train", "validation", "test"), default="train")
+    tokens.add_argument("--input-mode", choices=("attributes", "text"), default="attributes")
+    tokens.add_argument("--final-test", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "generate":
@@ -51,6 +58,8 @@ def main():
             print(json.dumps(export_supervised(args.batches, args.output)))
         elif args.command == "baseline":
             print(json.dumps(evaluate(args.corpus, args.split, args.final_test)))
+        elif args.command == "tokenize":
+            print(json.dumps(export_tokens(args.corpus, args.output, args.split, args.final_test, args.input_mode)))
         else:
             review_sheet(args.batch, args.output, args.per_family, args.by_material)
     except (ValueError, OSError, IndexError, KeyError, TypeError) as exc:

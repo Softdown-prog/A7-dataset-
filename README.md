@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.5.1
+## Piloto v0.5.2
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -78,6 +78,13 @@ Exporta train.jsonl, validation.jsonl, test.jsonl e corpus.json com hashes. Entr
 python -m a7_dataset baseline --corpus out/corpus
 ```
 O contrato A7_DRAW_COMMANDS_V1 permite converter receitas em sequências de operações de dados e recuperar a receita sem perda. A referência determinística consulta somente o treino; categorias inéditas geram abstenção. No split OOD atual a cobertura esperada é zero, não uma falha de instalação. Veja [comandos e baseline](docs/COMMANDS.md).
+
+## Tokenização para aprendizado
+```sh
+python -m a7_dataset tokenize --corpus out/corpus --split train --output out/train-tokens
+python -m a7_dataset tokenize --corpus out/corpus --split train --input-mode text --output out/text-tokens
+```
+Vocabulário fixo, tokens categóricos e canal numérico float64 sem quantização das receitas; padding, máscaras NumPy e exportação por split. Não requer PyTorch. Veja [tokenização](docs/TOKENS.md).
 
 ## Auditoria e revisão
 ```sh

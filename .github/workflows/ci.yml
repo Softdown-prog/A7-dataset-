@@ -52,3 +52,5 @@ jobs:
           retention-days: 7
       - run: python -m a7_dataset export-supervised out/extended-smoke out/structures-smoke --output out/supervised-smoke
       - run: python -m a7_dataset baseline --corpus out/supervised-smoke
+      - run: python -m a7_dataset tokenize --corpus out/supervised-smoke --split train --output out/token-smoke
+      - run: python -m a7_dataset tokenize --corpus out/supervised-smoke --split validation --input-mode text --output out/token-validation-smoke
