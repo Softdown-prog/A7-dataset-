@@ -8,7 +8,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 from .batch import digest, json_bytes
-from .geometry import PROFILES, EXTENDED_SPLITS
+from .geometry import PROFILES, EXTENDED_SPLITS, OBJECT_SPLITS
+from .composition import validate_object
 from .materials import MATERIALS, validate_material
 
 MAX_FILE = 4 * 1024 * 1024
@@ -38,7 +39,7 @@ def load_image(raw, size, kind):
         if image.format != "PNG" or image.size != (size, size):
             raise ValueError("unexpected PNG dimensions or format")
         modes = {"image": ("RGBA",), "mask": ("L",),
-                 "normal": ("RGBA",), "depth": ("I;16", "I")}
+                 "normal": ("RGBA",), "depth": ("I;16", "I"), "parts": ("L",)}
         if image.mode not in modes[kind]:
             raise ValueError("unexpected PNG mode")
         return np.array(image)
@@ -72,6 +73,10 @@ def rows(root):
                     or family not in families or row["split"] != families[family]
                     or row["provenance"]["source"] != "original_analytic_formula"):
                 raise ValueError("invalid sample identity or split")
+            if profile == "objects":
+                validate_object(recipe)
+            elif "parts" in recipe:
+                raise ValueError("unexpected composition")
             if ("materials" in summary) != ("material" in recipe):
                 raise ValueError("material presence mismatch")
             if "material" in recipe:
@@ -90,11 +95,14 @@ def rows(root):
                 if summary.get("maps", False) != ("maps" in row):
                     raise ValueError("map presence mismatch")
                 if "maps" in row:
-                    if set(row["maps"]) != {"mask", "depth", "normal"}:
+                    expected_maps = {"mask", "depth", "normal"} | ({"parts"} if profile == "objects" else set())
+                    if set(row["maps"]) != expected_maps:
                         raise ValueError("incomplete map set")
                     for kind, item in row["maps"].items():
                         raw = asset(root, item["path"], f"maps/{key}-{kind}.png", item["sha256"])
                         arr = load_image(raw, size, kind)
+                        if kind == "parts" and (not np.array_equal(arr > 0, mask > 0) or set(np.unique(arr[mask > 0])) != set(range(1, len(recipe["parts"]) + 1))):
+                            raise ValueError("invalid visible part labels")
                         if kind == "mask" and not np.array_equal(arr, mask):
                             raise ValueError("mask differs from alpha")
                         if kind == "normal" and (not np.array_equal(arr[..., 3], mask) or np.any(arr[mask == 0])):
@@ -189,13 +197,14 @@ def review_sheet(root, output, per_family=3, by_material=False):
     tile, header, margin = 112, 20, 8
     sheet = Image.new("RGB", (margin * 2 + tile * per_family, margin * 2 + (header + tile) * len(chosen)), "#303840")
     draw = ImageDraw.Draw(sheet)
-    order = tuple(MATERIALS if by_material else EXTENDED_SPLITS)
+    all_families = {**EXTENDED_SPLITS, **OBJECT_SPLITS}
+    order = tuple(MATERIALS if by_material else all_families)
     for index, family in enumerate(order):
         # Use only present families, in stable formula order.
         if family not in chosen:
             continue
         y = margin + sum(f in chosen for f in order[:index]) * (header + tile)
-        label = family if by_material else f"{family} ({EXTENDED_SPLITS[family]})"
+        label = family if by_material else f"{family} ({all_families[family]})"
         draw.text((margin, y), label, fill="white")
         for j, array in enumerate(chosen[family]):
             img = Image.fromarray(array)

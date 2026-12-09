@@ -6,6 +6,10 @@ from .geometry import surface
 from .materials import appearance
 
 def fields(recipe):
+    if "parts" in recipe:
+        from .composition import assemble
+        height, mask, normals, _, _ = assemble(recipe)
+        return height, mask, normals
     height, mask = surface(recipe)
     if not mask.any():
         raise ValueError("empty geometry")
@@ -16,6 +20,12 @@ def fields(recipe):
     return height, mask, normals
 
 def render(recipe):
+    if "parts" in recipe:
+        from .composition import assemble
+        _, _, _, _, rgba = assemble(recipe, shaded=True)
+        output = BytesIO()
+        Image.fromarray(rgba).save(output, format="PNG", compress_level=6)
+        return output.getvalue(), rgba
     height, mask, normals = fields(recipe)
     light = np.asarray(recipe["light"], dtype=np.float64)
     diffuse = np.clip(normals @ light, 0, 1)

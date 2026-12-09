@@ -28,3 +28,7 @@ Fórmulas novas usam u,v locais normalizados: losango pela norma L1; hexágono p
 ## Materiais opcionais (v0.3)
 
 --materials inclui material versionado dentro da receita e portanto do ID; batch.json inclui contagem por material. Campos e comportamento em [MATERIALS.md](MATERIALS.md). Mapas geométricos não incluem detalhes de textura. Receitas antigas sem material mantêm o renderer original.
+
+## Perfil objects (v0.4)
+
+Receita de composição versionada em vez dos parâmetros de uma única primitiva. O campo parts na receita guarda hierarquia e primitivas; com --maps o conjunto inclui parts (PNG L de IDs visíveis). Ver [COMPOSITION.md](COMPOSITION.md) para semântica de profundidade local, limites e split. Contrato experimental separado do Asset Forge.

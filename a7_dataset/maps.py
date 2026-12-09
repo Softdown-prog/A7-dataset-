@@ -10,7 +10,12 @@ def encode(array):
     return stream.getvalue()
 
 def supervision_maps(recipe):
-    height, mask, normals = fields(recipe)
+    labels = None
+    if "parts" in recipe:
+        from .composition import assemble
+        height, mask, normals, labels, _ = assemble(recipe)
+    else:
+        height, mask, normals = fields(recipe)
     # Depth is normalized to the recipe's declared maximum height,
     # not to each image's sampled maximum; background is zero.
     depth = np.zeros(mask.shape, dtype=np.uint16)
@@ -18,8 +23,11 @@ def supervision_maps(recipe):
     normal = np.zeros((*mask.shape, 4), dtype=np.uint8)
     normal[mask, :3] = np.rint(np.clip((normals[mask] + 1) * 127.5, 0, 255)).astype(np.uint8)
     normal[mask, 3] = 255
-    return {
+    maps = {
         "mask": encode(mask.astype(np.uint8) * 255),
         "depth": encode(depth),
         "normal": encode(normal),
     }
+    if labels is not None:
+        maps["parts"] = encode(labels)
+    return maps

@@ -14,6 +14,7 @@ from .geometry import PROFILES
 from .render import render
 from .maps import supervision_maps
 from .materials import MATERIALS, apply_material
+from .composition import object_recipe
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -27,6 +28,10 @@ def recipe_for(seed, index, size, profile="classic", materials=False):
         raise ValueError("unknown geometry profile")
     family = tuple(families)[index % len(families)]
     local = int(digest(f"{seed}:{index}:{family}".encode())[:16], 16)
+    if profile == "objects":
+        if materials or not 64 <= size <= 256:
+            raise ValueError("objects require size 64..256; materials are built in")
+        return local, object_recipe(family, local, size)
     rng = random.Random(local)
     az = rng.uniform(-math.pi, math.pi)
     elevation = rng.uniform(.55, 1.15)
@@ -50,6 +55,8 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
         raise ValueError("unknown geometry profile")
     if maps and recipes_only:
         raise ValueError('maps require images')
+    if profile == "objects" and (materials or not 64 <= size <= 256):
+        raise ValueError("objects require size 64..256; materials are built in")
     minimum = len(families) * (len(MATERIALS) if materials else 1)
     if not minimum <= count <= 100000 or not 32 <= size <= 256:
         raise ValueError(f"count {minimum}..100000; size 32..256")
@@ -91,7 +98,9 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
                 row = {
                     "schema": "A7_DATASET_SAMPLE_V1", "id": key, "family": family,
                     "split": split, "seed": local, "recipe": recipe,
-                    "description": f"{family} relief, radii {recipe['rx']:.3f}/{recipe['ry']:.3f}, depth {recipe['depth']:.3f}, RGB {recipe['color']}, directional lighting",
+                    "description": (f"{family} composed of " + ", ".join(p["id"] for p in recipe["parts"])
+                                    if profile == "objects" else
+                                    f"{family} relief, radii {recipe['rx']:.3f}/{recipe['ry']:.3f}, depth {recipe['depth']:.3f}, RGB {recipe['color']}, directional lighting"),
                     "provenance": {"source": "original_analytic_formula", "generator": __version__},
                     "image": name, "image_sha256": sha,
                 }

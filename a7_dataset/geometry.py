@@ -11,12 +11,16 @@ EXTENDED_SPLITS = {
     **SPLITS, "diamond": "train", "hexagon": "train", "cross": "train",
     "scallop": "validation", "crescent": "test",
 }
-PROFILES = {"classic": SPLITS, "extended": EXTENDED_SPLITS}
+OBJECT_SPLITS = {"sword": "train", "shield": "train", "tree": "train",
+                 "house": "train", "chest": "validation", "tower": "test"}
+PROFILES = {"classic": SPLITS, "extended": EXTENDED_SPLITS, "objects": OBJECT_SPLITS}
 
 def surface(recipe):
     n = recipe["size"]
     axis = (np.arange(n, dtype=np.float64) + .5) * 2 / n - 1
     x, y = np.meshgrid(axis, axis)
+    if "center" in recipe:
+        x, y = x - recipe["center"][0], y - recipe["center"][1]
     a = recipe["angle"]
     u = (x * np.cos(a) + y * np.sin(a)) / recipe["rx"]
     v = (-x * np.sin(a) + y * np.cos(a)) / recipe["ry"]
@@ -62,6 +66,10 @@ def surface(recipe):
         mask = clearance >= 0
         h = np.clip(clearance / .36, 0, 1)
         return h * recipe["depth"], mask
+    elif family in ("blade", "roof"):
+        width = np.clip((v + 1) / (.65 if family == "blade" else 2), .04, 1)
+        q = np.maximum(np.abs(v), np.abs(u) / width)
+        h = np.clip((1 - q) / .65, 0, 1)
     else:
         raise ValueError("unknown formula")
     return h * recipe["depth"], q <= 1

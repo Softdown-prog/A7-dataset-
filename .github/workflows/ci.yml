@@ -34,3 +34,11 @@ jobs:
           name: material-review
           path: out/material-review.png
           retention-days: 7
+      - run: python -m a7_dataset generate --profile objects --count 18 --seed 729 --size 96 --maps --output out/object-smoke
+      - run: python -m a7_dataset audit out/object-smoke
+      - run: python -m a7_dataset review --batch out/object-smoke --output out/object-review.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: object-review
+          path: out/object-review.png
+          retention-days: 7

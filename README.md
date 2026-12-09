@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.3.0
+## Piloto v0.4.0
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -50,6 +50,14 @@ python -m a7_dataset review --batch out/materials --by-material --output out/mat
 ```
 Cinco materiais originais (madeira, metal, pedra, couro e tecido), combinados com todas as famílias do perfil. Cada receita guarda a fórmula e os parâmetros da textura. Sem --materials o renderer e a sequência anteriores permanecem inalterados. Consulte [materiais](docs/MATERIALS.md).
 
+## Objetos compostos
+```sh
+python -m a7_dataset generate --profile objects --count 60 --seed 729 --size 96 --maps --output out/objects
+python -m a7_dataset audit out/objects
+python -m a7_dataset review --batch out/objects --output out/object-review.png
+```
+Piloto com espada, escudo, árvore, casa, baú e torre. Cada receita registra partes, pais, posições, dimensões, materiais e ordem de camadas. O mapa parts identifica a parte visível por pixel. Materiais são incorporados ao perfil, sem usar --materials. Leia [composição](docs/COMPOSITION.md).
+
 ## Auditoria e revisão
 ```sh
 python -m a7_dataset audit out/pilot out/extended
@@ -63,4 +71,4 @@ A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, 
 - [Roadmap](docs/ROADMAP.md)
 - [Instruções para agentes](AGENTS.md)
 
-Ainda não há importador para o Asset Forge, treinador PyTorch, assets completos, nem validação artística. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
+Ainda não há importador para o Asset Forge, treinador PyTorch nem validação artística. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.

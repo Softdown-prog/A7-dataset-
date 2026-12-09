@@ -49,6 +49,8 @@ def appearance(recipe):
     n = recipe["size"]
     axis = (np.arange(n, dtype=np.float64) + .5) * 2 / n - 1
     x, y = np.meshgrid(axis, axis)
+    if "center" in recipe:
+        x, y = x - recipe["center"][0], y - recipe["center"][1]
     a = recipe["angle"]
     u = (x * np.cos(a) + y * np.sin(a)) / recipe["rx"]
     v = (-x * np.sin(a) + y * np.cos(a)) / recipe["ry"]
