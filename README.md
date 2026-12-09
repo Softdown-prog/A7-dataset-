@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.2.1
+## Piloto v0.2.2
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -41,6 +41,13 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/out:/data" a7-dataset:0.2 ge
 ```
 
 Os dados gerados ficam fora do Git. Transfira lotes revisados ao Drive/Colab por operação explícita. Não publique imagens, pesos ou datasets automaticamente. O repositório é público; nenhuma licença de redistribuição é definida por este piloto.
+
+## Auditoria e revisão
+```sh
+python -m a7_dataset audit out/pilot out/extended
+python -m a7_dataset review --batch out/extended --per-family 3 --output out/review.png
+```
+A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, detecta IDs/pixels repetidos e sinaliza colisões de assinaturas visuais grosseiras. Retorna código 1 para duplicatas exatas, 2 para entrada inválida. Similaridades são avisos, não exclusões. A prévia não aprova arte. Consulte [auditoria](docs/AUDIT.md).
 
 ## Documentação
 

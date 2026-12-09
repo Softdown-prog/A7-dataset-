@@ -2,6 +2,7 @@ import argparse
 import json
 from .batch import generate, replay
 from .geometry import PROFILES
+from .audit import audit, review_sheet
 
 def main():
     parser = argparse.ArgumentParser(description="A7 Dataset Forge")
@@ -18,12 +19,25 @@ def main():
     rnd.add_argument("--manifest", required=True)
     rnd.add_argument("--index", type=int, required=True)
     rnd.add_argument("--output", required=True)
+    check = sub.add_parser("audit")
+    check.add_argument("batches", nargs="+")
+    sheet = sub.add_parser("review")
+    sheet.add_argument("--batch", required=True)
+    sheet.add_argument("--output", required=True)
+    sheet.add_argument("--per-family", type=int, default=3)
     args = parser.parse_args()
     try:
         if args.command == "generate":
             print(json.dumps(generate(args.output, args.count, args.seed, args.size, args.recipes_only, args.maps, args.profile)))
-        else:
+        elif args.command == "render":
             replay(args.manifest, args.index, args.output)
+        elif args.command == "audit":
+            report = audit(args.batches)
+            print(json.dumps(report))
+            if report["exact_duplicates_found"]:
+                parser.exit(1, "exact duplicates found; review before training\n")
+        else:
+            review_sheet(args.batch, args.output, args.per_family)
     except (ValueError, OSError, IndexError, KeyError, TypeError) as exc:
         parser.exit(2, f"error: {exc}\n")
 

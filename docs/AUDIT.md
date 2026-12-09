@@ -1,0 +1,9 @@
+# Auditoria v0.2.2
+
+Use audit com um ou mais diretórios de lotes (máximo 200 mil amostras no total). Lê manifestos em fluxo, valida contagens, hashes do manifesto e arquivos, IDs de receita, perfil/split, dimensões, modos PNG, transparência e coerência básica dos mapas. Não executa receitas nem reconstitui mapas. Hashes confirmam integridade relativa ao manifesto, não autenticidade de autoria. O relatório só é emitido após validação dos lotes completos.
+
+Duplicatas exatas: ID da receita (independente da versão do gerador) ou SHA-256 dos pixels RGBA na mesma resolução. Conta ocorrências posteriores à primeira, não todos os pares. As assinaturas aproximadas usam 8x8 células de cobertura alfa quantizada em cinco níveis e médias RGB quantizadas em passos de 32; coincidência de assinatura sugere revisão, não prova semelhança. Contam também duplicatas exatas; podem ignorar vizinhos de bins, rotações, mudanças de escala e outros casos. Nenhum limiar de aceitação artística é inferido. Registra até 20 pares por tipo; contadores cross_split indicam novas associações de split à mesma assinatura, não número de pares, e o exemplo mostra a primeira ocorrência. Não mover nem excluir amostras automaticamente. Separar famílias continua obrigatório.
+
+O comando review cria uma folha com as primeiras até oito imagens por família em ordem estável, com rótulos e fundo neutro, sem sobrescrever arquivos. Não é amostragem representativa e não prova qualidade. No CI, apenas um pequeno lote sintético gera uma prévia temporária. Não envia dados privados ao CI. Avaliar lotes maiores, desempenho e compatibilidade AVX na VPS separadamente.
+
+Para exportar para treino: resolver duplicatas exatas, revisar colisões entre splits, congelar manifestos e registrar aprovação manual. Não usar o conjunto de teste para escolher parâmetros.
