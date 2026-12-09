@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.5.0
+## Piloto v0.5.1
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -72,6 +72,12 @@ python -m a7_dataset generate --profile objects-v2 --count 120 --seed 729 --size
 python -m a7_dataset export-supervised out/math out/objects-math --output out/corpus
 ```
 Exporta train.jsonl, validation.jsonl, test.jsonl e corpus.json com hashes. Entrada: texto em português e atributos; alvo: receita completa. Não é um treinamento nem uma aprovação de arte. Leia [corpus supervisionado](docs/SUPERVISED.md).
+
+## Comandos de desenho e baseline
+```sh
+python -m a7_dataset baseline --corpus out/corpus
+```
+O contrato A7_DRAW_COMMANDS_V1 permite converter receitas em sequências de operações de dados e recuperar a receita sem perda. A referência determinística consulta somente o treino; categorias inéditas geram abstenção. No split OOD atual a cobertura esperada é zero, não uma falha de instalação. Veja [comandos e baseline](docs/COMMANDS.md).
 
 ## Auditoria e revisão
 ```sh

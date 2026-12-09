@@ -4,6 +4,7 @@ from .batch import generate, replay
 from .geometry import PROFILES
 from .audit import audit, review_sheet
 from .supervised import export_supervised
+from .baseline import evaluate
 
 def main():
     parser = argparse.ArgumentParser(description="A7 Dataset Forge")
@@ -31,6 +32,10 @@ def main():
     export = sub.add_parser("export-supervised")
     export.add_argument("batches", nargs="+")
     export.add_argument("--output", required=True)
+    baseline = sub.add_parser("baseline")
+    baseline.add_argument("--corpus", required=True)
+    baseline.add_argument("--split", choices=("validation", "test"), default="validation")
+    baseline.add_argument("--final-test", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "generate":
@@ -44,6 +49,8 @@ def main():
                 parser.exit(1, "exact duplicates found; review before training\n")
         elif args.command == "export-supervised":
             print(json.dumps(export_supervised(args.batches, args.output)))
+        elif args.command == "baseline":
+            print(json.dumps(evaluate(args.corpus, args.split, args.final_test)))
         else:
             review_sheet(args.batch, args.output, args.per_family, args.by_material)
     except (ValueError, OSError, IndexError, KeyError, TypeError) as exc:

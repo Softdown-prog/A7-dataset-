@@ -51,3 +51,4 @@ jobs:
           path: out/structures-review.png
           retention-days: 7
       - run: python -m a7_dataset export-supervised out/extended-smoke out/structures-smoke --output out/supervised-smoke
+      - run: python -m a7_dataset baseline --corpus out/supervised-smoke
