@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import PIL
 from . import __version__
-from .geometry import SPLITS
+from .geometry import PROFILES
 from .render import render
 from .maps import supervision_maps
 
@@ -20,8 +20,11 @@ def digest(data):
 def json_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
-def recipe_for(seed, index, size):
-    family = tuple(SPLITS)[index % len(SPLITS)]
+def recipe_for(seed, index, size, profile="classic"):
+    families = PROFILES.get(profile)
+    if families is None:
+        raise ValueError("unknown geometry profile")
+    family = tuple(families)[index % len(families)]
     local = int(digest(f"{seed}:{index}:{family}".encode())[:16], 16)
     rng = random.Random(local)
     az = rng.uniform(-math.pi, math.pi)
@@ -36,11 +39,14 @@ def recipe_for(seed, index, size):
     }
     return local, recipe
 
-def generate(output, count, seed, size, recipes_only=False, maps=False):
+def generate(output, count, seed, size, recipes_only=False, maps=False, profile="classic"):
+    families = PROFILES.get(profile)
+    if families is None:
+        raise ValueError("unknown geometry profile")
     if maps and recipes_only:
         raise ValueError('maps require images')
-    if not 5 <= count <= 100000 or not 32 <= size <= 256:
-        raise ValueError("count 5..100000; size 32..256")
+    if not len(families) <= count <= 100000 or not 32 <= size <= 256:
+        raise ValueError(f"count {len(families)}..100000; size 32..256")
     output = Path(output)
     if output.exists():
         raise FileExistsError(output)
@@ -48,6 +54,7 @@ def generate(output, count, seed, size, recipes_only=False, maps=False):
     stage = Path(tempfile.mkdtemp(prefix=".a7-", dir=output.parent))
     seen_recipes, seen_images = set(), set()
     counts = {"train": 0, "validation": 0, "test": 0}
+    family_counts = dict.fromkeys(families, 0)
     try:
         if not recipes_only:
             (stage / "images").mkdir()
@@ -57,13 +64,13 @@ def generate(output, count, seed, size, recipes_only=False, maps=False):
         manifest_hash = hashlib.sha256()
         with manifest.open("wb") as stream:
             for i in range(count):
-                local, recipe = recipe_for(seed, i, size)
+                local, recipe = recipe_for(seed, i, size, profile)
                 key = digest(json_bytes(recipe))
                 if key in seen_recipes:
                     raise ValueError("duplicate recipe")
                 seen_recipes.add(key)
                 family = recipe["formula"]
-                split = SPLITS[family]
+                split = families[family]
                 name, sha = None, None
                 if not recipes_only:
                     png, rgba = render(recipe)
@@ -91,10 +98,14 @@ def generate(output, count, seed, size, recipes_only=False, maps=False):
                 stream.write(line)
                 manifest_hash.update(line)
                 counts[split] += 1
+                family_counts[family] += 1
         summary = {"schema": "A7_DATASET_BATCH_V1", "generator": __version__,
                    "seed": seed, "size": size, "count": count, "splits": counts,
                    "recipes_only": recipes_only, "manifest_sha256": manifest_hash.hexdigest(),
                    "environment": {"python": platform.python_version(), "numpy": np.__version__, "pillow": PIL.__version__}}
+        if profile != "classic":
+            summary["profile"] = profile
+            summary["families"] = family_counts
         if maps:
             summary["maps"] = True
         (stage / "batch.json").write_bytes(json_bytes(summary) + b"\n")

@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.2
+## Piloto v0.2.1
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -20,6 +20,12 @@ Para exportar supervisão geométrica por pixel (máscara binária, profundidade
 ```sh
 python -m a7_dataset generate --count 100 --seed 729 --size 96 --maps --output out/maps
 ```
+Para incluir cinco novas famílias (losango, hexágono, cruz, contorno lobado e crescente), totalizando dez:
+```sh
+python -m a7_dataset generate --profile extended --count 5000 --seed 729 --size 96 --maps --output out/extended
+```
+O perfil padrão classic conserva as cinco famílias originais e sua sequência de receitas. O extended registra contagens por família (60/20/20% por split em lotes múltiplos de dez). Os perfis compartilham fórmulas: não concatenar lotes sem deduplicação entre lotes.
+
 Os mapas são derivados da mesma fórmula e não exigem anotação manual. Não são iluminação física completa nem garantia artística.
 
 Para gerar apenas receitas, use `--recipes-only`. Para reproduzir um PNG a partir de uma linha do manifesto:

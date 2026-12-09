@@ -18,3 +18,9 @@ Com --maps, a linha ganha o campo maps: mask/depth/normal, cada qual com path re
 - Mapas sem perspectiva, sombras projetadas, geometria oculta ou informação semântica de partes. Não confundir altura de superfície com distância métrica da câmera.
 - --maps e --recipes-only são incompatíveis. Cada mapa usa a resolução da receita e tem hash próprio. A reprodução do PNG original continua vinculada ao hash e ambiente; mapas não são um novo renderer.
 
+
+## Perfis de geometria (v0.2.1)
+
+classic (padrão): sequência e receitas originais preservadas; apenas a versão de proveniência muda. extended acrescenta cinco campos de altura, com os mesmos parâmetros da receita: diamond, hexagon, cross (train), scallop (validation), crescent (test). As cinco fórmulas anteriores mantêm seus splits. Lote extended exige pelo menos dez exemplos; a distribuição é cíclica e batch.json inclui profile e families. IDs não incluem perfil, de propósito: uma receita igual continua com o mesmo ID. Pode haver exemplos idênticos entre perfis ou lotes; deduplicar globalmente antes de treinar. A divisão é por fórmula, não prova independência visual de famílias relacionadas. Os splits de teste são desafios fora da distribuição, não classificação supervisionada de rótulos vistos. Não usar imagens/receitas de teste como referências de treino.
+
+Fórmulas novas usam u,v locais normalizados: losango pela norma L1; hexágono por interseção de três pares de semiplanos; cruz por união de duas caixas; scallop por contorno radial de cinco lóbulos; crescente pela diferença entre dois discos. O relevo é analítico, com recortes transparentes reais. Não há sólidos 3D, sombra projetada nem textura neste piloto.
