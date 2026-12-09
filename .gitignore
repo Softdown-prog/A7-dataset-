@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+out/
+datasets/
+*.png
+*.jsonl
+.pytest_cache/
