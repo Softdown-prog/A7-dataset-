@@ -36,3 +36,7 @@ Receita de composição versionada em vez dos parâmetros de uma única primitiv
 ## Perfil objects-v2 (v0.4.1)
 
 Receitas de composição V2 acrescentam variant e sockets; os mapas mantêm a semântica V1. Ver [STRUCTURES.md](STRUCTURES.md). Não converter silenciosamente receitas antigas.
+
+## Corpus supervisionado (v0.5.0)
+
+Exportação A7_SUPERVISED_DRAW_V1 / A7_SUPERVISED_CORPUS_V1, separada dos lotes. Ver [SUPERVISED.md](SUPERVISED.md). Não confundir input com metadados nem target com contrato Canvas do Asset Forge.

@@ -3,6 +3,7 @@ import json
 from .batch import generate, replay
 from .geometry import PROFILES
 from .audit import audit, review_sheet
+from .supervised import export_supervised
 
 def main():
     parser = argparse.ArgumentParser(description="A7 Dataset Forge")
@@ -27,6 +28,9 @@ def main():
     sheet.add_argument("--output", required=True)
     sheet.add_argument("--per-family", type=int, default=3)
     sheet.add_argument("--by-material", action="store_true")
+    export = sub.add_parser("export-supervised")
+    export.add_argument("batches", nargs="+")
+    export.add_argument("--output", required=True)
     args = parser.parse_args()
     try:
         if args.command == "generate":
@@ -38,6 +42,8 @@ def main():
             print(json.dumps(report))
             if report["exact_duplicates_found"]:
                 parser.exit(1, "exact duplicates found; review before training\n")
+        elif args.command == "export-supervised":
+            print(json.dumps(export_supervised(args.batches, args.output)))
         else:
             review_sheet(args.batch, args.output, args.per_family, args.by_material)
     except (ValueError, OSError, IndexError, KeyError, TypeError) as exc:
