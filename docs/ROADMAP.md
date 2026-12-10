@@ -52,3 +52,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.8.2: revisão real da matriz anterior, 11 sentinelas de primitivas/materiais e acabamento candidato separado (sem mudança de suporte). Próximos: conferir pares reais, revisão de objetos/anatomia e rochas, cobertura/antialias versionados quando justificados. Expansão continua pausada.
 
 - V0.8.3: revisão visual de 11 pares primitivas e 12 objetos anteriores; acabamento candidato de espada/escudo/árvore/casa por papel e mais 12 sentinelas legadas. Próximo: pares reais, geometria estrutural e anatomia, revisão orgânica. Sem promoção ou treino.
+
+- V0.8.4: revisão dos 12 pares V0.8.3 e candidatos estruturais tree/house com partes conectadas, mapas recalculados, comparação em três seeds. Próximo: conferir pares reais, anatomia, rochas e revisão de cobertura; não expandir famílias até completar avaliação. Treinadores e Asset Forge inalterados.

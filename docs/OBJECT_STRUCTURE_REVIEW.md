@@ -1,0 +1,11 @@
+# V0.8.4 — refinamento estrutural de árvores e casas
+
+V0.8.3: os dois CIs verdes, 12 pares reais do artifact 16454432989 (run 48645786562) com hashes PNG/RGBA e folha conferidos. Escudos com juntas de tábuas, telhas e alvenaria mais legíveis, copas com textura menos quadriculada. Ainda simplificados: árvores com três massas quase esféricas e tronco rígido, casas planas/frontalizadas. O proprietário considerou a evolução positiva e pediu continuidade, não uma promoção automática dos candidatos.
+
+A7_OBJECT_STRUCTURE_RECIPE_V1: family tree/house, seed global e size 64..256. A receita base vem da família objects V1, com sua escala, translação, luz e paleta. Candidato mantém a identidade de família, mas usa uma nova disposição de partes: árvore com 10 partes (tronco arredondado, duas raízes conectadas e sete massas de copa de tamanhos/formas diferentes); casa com 11 partes (parede lateral escurecida, parede frontal, chaminé, telhado, beiral, duas janelas com molduras e porta com moldura). As massas de copa ainda são aproximações analíticas, não folhas individuais; a lateral é uma sugestão de volume por sobreposição, não projeção física 3D. Texturas usam acabamento anterior com caminho interno explícito apenas para estrutura nova. O caminho público de acabamento mantém comportamento anterior. Geometria e mapas novos são calculados pelo compositor estrito; todos os componentes precisam estar visíveis e conectados, sem clipping. Ordem de camadas autoral, não z-buffer físico. Não usar mapas do objeto antigo para o candidato.
+
+```sh
+python -m a7_dataset.object_structure_review --seeds 729 730 731 --size 96 --output out/structure-review
+```
+
+A7_OBJECT_STRUCTURE_REVIEW_V1: seis pares, três seeds fixadas antes da avaliação, receitas base/candidata, PNGs e mapas mask/depth/normal/parts/albedo do candidato, hashes, IoU de suporte descritivo e contagem de pixels visíveis por parte. IDs correlacionados com a receita base, não amostras independentes. Sem geração em produção, promoção artística ou treinamento. Checagem local de geometria analítica em 64/96/256 px e extremos de escala/translação feita para os layouts propostos; suite completa e imagens reais dependem do CI. Famílias reservadas chest/tower não usadas. Candidatos não fazem parte do exportador de produção. Próximo: inspecionar pares reais e revisar anatomia e rochas, antes de expansão.

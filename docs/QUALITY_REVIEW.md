@@ -17,3 +17,5 @@ O exportador supervisionado também rejeita combinações de revisões correlaci
 V0.8.2: matriz anterior recuperada e 49 PNGs verificados. [Acabamento candidato de primitivas e materiais](PRIMITIVE_FINISH.md) congela 11 hashes adicionais e gera pares com suporte preservado; revisão artística pendente.
 
 V0.8.3: 11 pares de primitivas e 12 objetos existentes inspecionados; [acabamento de objetos](OBJECT_FINISH.md) com 12 novas sentinelas e comparações de suporte preservado. Candidatos não aprovados.
+
+V0.8.4: 12 pares reais de acabamento V0.8.3 inspecionados com hashes conferidos. [Refinamento estrutural](OBJECT_STRUCTURE_REVIEW.md) para árvores e casas; não reutiliza mapas de geometria após mudar silhueta. Revisão visual dos novos candidatos pendente.

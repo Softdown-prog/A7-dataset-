@@ -66,6 +66,9 @@ def contact(labels,i):
     return field
 
 def render(r):
+    return _render(r)
+
+def _render(r, structural=False):
     r=validate(r); b=r["base"]; n=b["size"]
     _,mask,normals,labels,_=assemble(b)
     axis=(np.arange(n,dtype=float)+.5)*2/n-1
@@ -84,7 +87,7 @@ def render(r):
         detail=min(1.,n*min(p["rx"],p["ry"])/24)
         pattern=.055*low+.045*mid+.025*fine*detail
         rough=.65
-        if b["formula"]=="tree" and role!="trunk":
+        if b["formula"]=="tree" and role!="trunk" and not (structural and role.startswith("root_")):
             # Replace cloth-like texture on foliage with clusters at different
             # scales. This is albedo-only; crown silhouettes remain geometric.
             clusters=noise(u,v,4.5,g)
@@ -97,7 +100,7 @@ def render(r):
             seams=np.maximum(groove(row,.10),.8*groove(col,.10))
             pattern+=detail*(.09*np.cos(2*np.pi*col)-.23*seams+.07*mid)
             rough=.75
-        elif role=="walls":
+        elif role=="walls" or (structural and role in ("walls_side","chimney")):
             row=(v+1)*4
             col=(u+1)*3+.5*np.floor(row)
             mortar=np.maximum(groove(row,.09),groove(col,.09))

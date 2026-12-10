@@ -94,3 +94,5 @@ A7_ORGANIC_WOOD_RECIPE_V2 / A7_ORGANIC_WOOD_BATCH_V2 / A7_ORGANIC_WOOD_SAMPLE_V2
 A7_PRIMITIVE_FINISH_RECIPE_V1 / A7_PRIMITIVE_FINISH_REVIEW_V1: acabamento candidato e revisão pareada train-only, [contrato](PRIMITIVE_FINISH.md).
 
 A7_OBJECT_FINISH_RECIPE_V1 / A7_OBJECT_FINISH_REVIEW_V1: acabamento de objetos train-only, [contrato](OBJECT_FINISH.md).
+
+A7_OBJECT_STRUCTURE_RECIPE_V1 / A7_OBJECT_STRUCTURE_REVIEW_V1: candidatos estruturais tree/house train-only, mapas próprios, [contrato](OBJECT_STRUCTURE_REVIEW.md).

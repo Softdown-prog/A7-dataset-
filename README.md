@@ -258,3 +258,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Acabamento de primitivas V0.8.2](docs/PRIMITIVE_FINISH.md): revisão pareada de seis formas e cinco materiais, preserva geometria e raster legado.
 
 - [Acabamento de objetos V0.8.3](docs/OBJECT_FINISH.md): 12 pares train-only, detalhes por papel, suporte preservado.
+
+- [Refinamento estrutural V0.8.4](docs/OBJECT_STRUCTURE_REVIEW.md): árvores e casas, seis pares e mapas recalculados, sem promoção.

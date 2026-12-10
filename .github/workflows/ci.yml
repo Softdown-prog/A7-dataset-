@@ -226,3 +226,10 @@ jobs:
           name: object-finish-review
           path: out/object-finish/
           retention-days: 7
+      - name: Review tree and house structural candidates with regenerated supervision
+        run: python -m a7_dataset.object_structure_review --seeds 729 730 731 --size 96 --output out/object-structure-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: object-structure-review
+          path: out/object-structure-review/
+          retention-days: 7
