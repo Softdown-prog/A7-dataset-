@@ -46,6 +46,9 @@ def recipe_for(family,seed,size=96):
         "ambient":g.uniform(.28,.42)})
 
 def render(r):
+    return _render(r, refined=False)
+
+def _render(r, refined=False):
     r=validate(r)
     n=r["size"]; axis=(np.arange(n,dtype=np.float64)+.5)*2/n-1
     x,y=np.meshgrid(axis,axis)
@@ -55,6 +58,17 @@ def render(r):
     height=np.zeros_like(x); tone=np.zeros_like(x); labels=np.zeros_like(x,dtype=np.uint8)
     def merge(h,t,mask,label):
         visible=mask & ((h>height)|(labels==0))
+        if refined and label==1:
+            # Smooth unions only where two bark supports already overlap.
+            # No extension into empty canvas and no blending into cut wood.
+            joint=mask&(labels==1)
+            width=.095
+            diff=np.abs(h-height)
+            mix=np.clip(.5+(h-height)/(2*width),0,1)
+            fused=np.maximum(height,h)+np.maximum(width-diff,0)**2/(4*width)
+            tone[joint]=(tone*(1-mix)+t*mix)[joint]
+            height[joint]=fused[joint]
+            visible &= ~joint
         height[visible]=h[visible]; tone[visible]=t[visible]; labels[visible]=label
     def sweep(start,end,control,r0,r1,lift):
         # A curved tapered centerline, evaluated by nearest points on short
@@ -71,6 +85,9 @@ def render(r):
                 continue
             t=np.clip(((u-p[0])*dx+(v-p[1])*dy)/norm,0,1)
             tt=(i+t)/16; radius=r0+(r1-r0)*tt
+            if refined:
+                radius*=1+.075*np.sin(11*tt+phase)*(1-tt)
+                radius=np.maximum(radius,.45/n)
             ox,oy=u-p[0]-t*dx,v-p[1]-t*dy
             d=np.hypot(ox,oy)/radius
             better=d<best
@@ -81,6 +98,13 @@ def render(r):
         groove=np.sin(19*across+2.1*np.sin(8*along+phase)+phase)
         fine=np.sin(47*across+10*along+phase)*np.cos(23*along-2*phase)
         ridge=(.55*groove+.24*fine+.21*np.sin(9*across-6*along))
+        if refined:
+            # Warped ridges and broken grain instead of uniform parallel stripes.
+            warp=across+.10*np.sin(8*along+phase)+.045*np.sin(23*along-phase)
+            groove=np.sin(17*warp+1.5*np.sin(5*along+phase))
+            fine=np.sin(35*warp+8*along)*np.cos(19*along+phase)*min(1,n/128)
+            knot=np.exp(-((along-.33)/.12)**2)*np.sin(12*np.hypot(warp-.15,(along-.33)*3))
+            ridge=.48*groove+.22*fine+.20*np.sin(8*warp-4*along)+.10*knot
         dome=np.sqrt(np.maximum(0,1-best*best))
         h=lift*dome*np.clip(1+detail*.16*ridge,.72,1.2)
         merge(h,.65*ridge+.25*fine,support,1)
@@ -90,6 +114,9 @@ def render(r):
         border=1+.035*np.sin(5*theta+phase)
         support=q<border
         ring=np.sin(34*q+1.0*np.sin(3*theta+phase)*q+.45*np.sin(17*q))
+        if refined:
+            ring=np.sin(35*q+1.65*np.sin(3*theta+phase)*q+.72*np.sin(12*q+.4*np.cos(theta)))
+            ring=.78*ring+.22*np.sin(63*q+2*q*np.cos(theta+phase))*min(1,n/128)
         fissure=np.exp(-70*np.sin(3*theta+phase+.6*q)**2)*np.clip((q-.48)*2,0,1)
         h=lift*(.85+.10*np.sqrt(np.maximum(0,1-(q/border)**2))-.025*detail*fissure)
         merge(h,.60*ring-.35*fissure,support,2)
@@ -100,9 +127,21 @@ def render(r):
             theta=2*math.pi*k/r["branches"]+g.uniform(-.16,.16)
             reach=length*g.uniform(.78,1)
             ex,ey=reach*math.cos(theta),reach*math.sin(theta)
-            sweep((0,.08),(ex,ey),(.40*ex-bend*ey,.40*ey+bend*ex),width*.73,width*.15,.40)
-        sweep((0,.12),(0,-.15),(bend*.25,-.02),width*1.42,width*1.30,.78)
-        disk(0,-.15,width*1.18,width*.84,.95)
+            if refined:
+                # Broader irregular buttresses taper naturally into roots.
+                taper=.17+.05*math.sin(theta+phase)
+                sweep((.10*ex,.08+.10*ey),(ex,ey),
+                      (.48*ex-(bend+.10*math.sin(theta+phase))*ey,
+                       .48*ey+(bend+.10*math.sin(theta+phase))*ex),
+                      width*(.87+.09*math.cos(theta+phase)),width*taper,.48)
+            else:
+                sweep((0,.08),(ex,ey),(.40*ex-bend*ey,.40*ey+bend*ex),width*.73,width*.15,.40)
+        if refined:
+            sweep((0,.10),(0,-.09),(bend*.25,-.01),width*1.42,width*1.24,.78)
+            disk(0,-.09,width*1.13,width*.91,.95)
+        else:
+            sweep((0,.12),(0,-.15),(bend*.25,-.02),width*1.42,width*1.30,.78)
+            disk(0,-.15,width*1.18,width*.84,.95)
     elif f=="log_cut":
         sweep((0,-length*.70),(0,length*.70),(bend,0),width,width*.92,.75)
         disk(0,length*.70,width*.82,width*.52,.86)
@@ -127,6 +166,9 @@ def render(r):
     albedo=np.clip(base*(1+detail*.30*tone[...,None]),0,255)
     albedo[~mask]=0
     shade=r["ambient"]+(1-r["ambient"])*np.clip(normals@np.asarray(r["light"]),0,1)
+    if refined:
+        from .organic_finish import contact_factor
+        shade*=contact_factor(height,labels,r["depth"])
     rgba=np.zeros((*mask.shape,4),dtype=np.uint8)
     rgba[mask,:3]=np.rint(np.clip(albedo*shade[...,None],0,255)).astype(np.uint8)[mask]; rgba[mask,3]=255
     normal=np.zeros_like(rgba)

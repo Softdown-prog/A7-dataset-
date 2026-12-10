@@ -28,6 +28,8 @@ def config(profiles,train_seeds,validation_seeds,per_family,size):
             "invalid profile selection")
     require("surface-v1" not in profiles or profiles==("surface-v1",),
             "legacy surface-v1 requires a separate corpus")
+    require(not ({"wood-v1","wood-v2"}<=set(profiles) or {"foliage-v1","foliage-v2"}<=set(profiles)),
+            "correlated renderer revisions require separate corpora")
     require(type(per_family) is int and per_family>0 and type(size) is int and 64<=size<=256,
             "invalid sample count or canvas")
     seeds={"train":list(train_seeds),"validation":list(validation_seeds)}

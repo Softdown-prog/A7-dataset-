@@ -205,3 +205,10 @@ jobs:
             out/organic-domain-train.json
             out/organic-domain-validation.json
           retention-days: 7
+      - name: Review geometry quality on training families and freeze legacy raster baseline
+        run: python -m a7_dataset.quality_review --seed 729 --size 96 --output out/quality-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-quality-review
+          path: out/quality-review/
+          retention-days: 7

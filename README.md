@@ -252,3 +252,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Exportação supervisionada orgânica V0.7.9](docs/ORGANIC_EXPORT.md): quatro perfis, um split por execução, mapas verificados, sem treino.
 
 - [Validação orgânica por grupos de seed V0.8.0](docs/ORGANIC_IN_DOMAIN.md): protocolo intra-domínio separado, madeira/folhagem/rochas, sem acesso ao teste oficial.
+
+- [Revisão de qualidade V0.8.1](docs/QUALITY_REVIEW.md): matriz de famílias de treino, baseline congelado e perfis candidatos wood-v2/foliage-v2.

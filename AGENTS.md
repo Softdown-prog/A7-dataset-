@@ -27,3 +27,7 @@ Leia README.md, docs/CONTRACT.md e docs/ROADMAP.md antes de editar.
 O proprietário definiu em 10/12/2026 que esta frente trabalha somente no Dataset Forge (`A7-dataset-`). A frente Asset Forge é responsabilidade de outro agente; documentar contratos de consumo aqui, sem editar o outro repositório ou perfis de jogos. Não publicar dados ou pesos automaticamente.
 
 Treinadores ficam sob responsabilidade da frente separada indicada pelo proprietário; priorizar geração, contratos, exportação supervisionada e validação de dados nesta frente. Não implementar novo treinador sem solicitação específica.
+
+## Qualidade antes de expandir famílias
+
+Solicitação do proprietário: revisar formas existentes, detalhe, silhuetas, encaixes, materiais e luz antes de criar novos perfis. Usar PNGs reais de famílias de treino; não usar validação/teste reservado para escolher refinamentos. Guardar baseline de raster e versões imutáveis. Mudanças visuais incompatíveis exigem novo contrato, comparação lado a lado e revisão artística explícita. Não tratar aumento de ruído, perda ou CI verde como prova de arte melhor. Não promover candidatos automaticamente.
