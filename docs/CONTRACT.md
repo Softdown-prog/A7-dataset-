@@ -68,3 +68,5 @@ A7_APPEARANCE_VECTOR_V1 / A7_APPEARANCE_MLP_V1: saída numérica e categórica r
 A7_APPEARANCE_INFERENCE_V1: previsão de outfit sobre rig fornecido e hashes de pesos explícitos, ver [APPEARANCE_INFERENCE.md](APPEARANCE_INFERENCE.md).
 
 V0.7.1: camada HTTP Flask/Jinja2 preserva contratos da API v1 e SQLite; ver [PANEL.md](PANEL.md).
+
+A7_DIRECTIONAL_BATCH_V1 / A7_DIRECTIONAL_CHARACTER_V1: quatro projeções autorais agrupadas, render por Asset Forge e separação de famílias; ver [DIRECTIONAL.md](DIRECTIONAL.md).
