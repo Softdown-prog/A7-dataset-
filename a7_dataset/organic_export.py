@@ -102,12 +102,17 @@ def export(batches,output,split="train",final_test=False):
     ids,pixels=set(),set()
     counts=Counter()
     sources=[]
+    selected_profiles=set()
     h=sha256()
     try:
         (stage/"assets").mkdir()
         with (stage/"samples.jsonl").open("wb") as stream:
             for root in roots:
                 profile,meta,meta_sha=metadata(root)
+                selected_profiles.add(profile)
+                require(not ({"wood-v1","wood-v2"}<=selected_profiles or
+                             {"foliage-v1","foliage-v2"}<=selected_profiles),
+                        "correlated renderer revisions require separate exports")
                 source={"profile":profile,"batch_sha256":meta_sha,
                         "manifest_sha256":meta["splits"][split]["sha256"],
                         "generator":meta["generator"],"seed":meta["seed"],

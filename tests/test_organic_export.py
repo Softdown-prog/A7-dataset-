@@ -10,7 +10,7 @@ class OrganicExportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             batches=[]
-            for p in organic_batch.PROFILES:
+            for p in ("surface-v1","wood-v1","foliage-v1","rock-v1"):
                 b=root/p
                 organic_batch.generate(b,4,729,64,recipes_only=p=="wood-v1",profile=p)
                 # An ordinary export must not require access to the test file.
@@ -63,3 +63,14 @@ class OrganicExportTests(unittest.TestCase):
             (root/"a"/row["assets"]["parts"]["path"]).write_bytes(b"bad")
             with self.assertRaisesRegex(ValueError,"source map"):
                 organic_export.export([root/"a"],root/"invalid")
+
+    def test_refinement_profiles_separate_from_legacy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for p in ("wood-v1","wood-v2","foliage-v2"):
+                organic_batch.generate(root/p,4,729,64,profile=p)
+            result=organic_export.export([root/"wood-v2",root/"foliage-v2"],root/"v2")
+            self.assertEqual(result["count"],4)
+            with self.assertRaisesRegex(ValueError,"correlated"):
+                organic_export.export([root/"wood-v1",root/"wood-v2"],root/"mixed")
+            self.assertFalse((root/"mixed").exists())
