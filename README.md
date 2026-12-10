@@ -223,6 +223,7 @@ A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, 
 - [Contrato dos dados](docs/CONTRACT.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Instruções para agentes](AGENTS.md)
+- [MCP instalado, consulta de evidências e retomada de sessões](docs/MCP.md)
 
 O Asset Forge V5.4 tem ponte experimental de primitivas, objetos e anatomia com revisões fixadas; roupas e quatro vistas são autoria procedural, não aprendizado. O executor NumPy anatômico agora pertence ao Dataset Forge; a migração do adaptador V5.0 depende de homologação. Há treinadores PyTorch opcionais para primitivas, objetos, esqueletos e aparência. Não há aprovação artística automática. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
 

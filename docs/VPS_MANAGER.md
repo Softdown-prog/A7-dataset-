@@ -13,3 +13,5 @@ Usam o Dockerfile existente, target generator para gerar/listar e training (PyTo
 Exemplo de ordem: executar generate com ID objects-001; consultar catalog; executar train com dataset objects-001 e run objects-model-001; consultar catalog novamente. Logs mostram recibos JSON e duração total do comando; relatório detalhado fica no volume. Gerar e treinar são decisões independentes do deploy/commit. O antigo VPS neural pilot permanece intacto. O CI normal testa o roteamento com Docker simulado e os treinadores com pequenas fixtures; não é execução real no runner VPS. A primeira homologação deve começar por catalog com o label e caminho confirmados.
 
 V0.7.0: appearance-v1 também está disponível. count é total, validation_count/test_count não usados; train seleciona o quarto treinador por ID. Sem novo runner ou alteração de permissões.
+
+O proprietário informou a instalação do MCP do Dataset Forge. Antes de operar infraestrutura, ler [MCP.md](MCP.md), recuperar a integração existente e verificar acesso autorizado; não criar outro servidor ou runner.

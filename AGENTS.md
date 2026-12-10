@@ -12,3 +12,8 @@ Leia README.md, docs/CONTRACT.md e docs/ROADMAP.md antes de editar.
 - O gerenciador local separa deploy de geração e treino. Não acionar trabalhos de produção em push; não sobrescrever datasets, checkpoints ou registros existentes. Operações explícitas por ID; smoke de CI não é treinamento de produção.
 - Priorizar operação simples para proprietário não desenhista e agentes: presets, receitas JSON, prévias reais, validação explícita e API única. Não tornar desenho manual obrigatório nem usar prévias não aprovadas como treinamento.
 - Frontend web: Flask + Jinja2, HTML/CSS e JavaScript nativo para interação. Não introduzir Angular/React/Node, ORM ou migração de banco sem decisão explícita. Manter API v1, templates carregados por caminho do pacote, URLs via url_for/SCRIPT_NAME, autoescape e testes de compatibilidade do SQLite.
+
+## Integração MCP e continuidade
+
+- Leia [docs/MCP.md](docs/MCP.md) ao iniciar qualquer nova sessão de trabalho. O proprietário já informou a instalação de um MCP para este repositório. Reaproveitar o serviço existente; descobrir ferramentas do cliente e confirmar a consulta externa autorizada antes de declarar conexão funcional. Não instalar outro MCP nem alterar infraestrutura sem necessidade comprovada e autorização.
+- Para evidências reais de treinamento, use o MCP de consulta quando disponível ou o índice privado A7 via GitHub autorizado. Separar leitura real, estado informado, smoke sintético e implantação. Não inventar endpoint, credenciais ou resultados. Atualizar o registro operacional não sensível após mudança verificada.
