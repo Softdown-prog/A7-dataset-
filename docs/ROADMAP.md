@@ -48,3 +48,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.8.0: corpus orgânico intra-domínio, grupos de seed disjuntos, geração balanceada e verificação por split. surface-v1 separado do recorte especializado. Próximo: terrenos e texturas contínuas; montador local de releases do catálogo unificado conforme UNIFIED_DATASET.md. Treinadores externos inalterados.
 
 - V0.8.1: pausa na expansão de famílias por solicitação do proprietário; revisão visual de 18 PNGs de treino, seis hashes históricos, candidatos wood-v2/foliage-v2 e matriz train-only abrangendo primitivas/objetos/materiais/anatomia/orgânicos. Próximo: inspecionar renders V2, refinar famílias restantes e critérios de revisão visual, depois retomar terrenos e catálogo unificado. Sem promoção ou treino.
+
+- V0.8.2: revisão real da matriz anterior, 11 sentinelas de primitivas/materiais e acabamento candidato separado (sem mudança de suporte). Próximos: conferir pares reais, revisão de objetos/anatomia e rochas, cobertura/antialias versionados quando justificados. Expansão continua pausada.

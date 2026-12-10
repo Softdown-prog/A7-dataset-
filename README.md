@@ -254,3 +254,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Validação orgânica por grupos de seed V0.8.0](docs/ORGANIC_IN_DOMAIN.md): protocolo intra-domínio separado, madeira/folhagem/rochas, sem acesso ao teste oficial.
 
 - [Revisão de qualidade V0.8.1](docs/QUALITY_REVIEW.md): matriz de famílias de treino, baseline congelado e perfis candidatos wood-v2/foliage-v2.
+
+- [Acabamento de primitivas V0.8.2](docs/PRIMITIVE_FINISH.md): revisão pareada de seis formas e cinco materiais, preserva geometria e raster legado.
