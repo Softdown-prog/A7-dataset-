@@ -240,3 +240,10 @@ jobs:
           name: anatomy-finish-review
           path: out/anatomy-finish/
           retention-days: 7
+      - name: Review rock relief and moss distribution candidates
+        run: python -m a7_dataset.rock_finish_review --seeds 729 730 731 --size 96 --output out/rock-finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rock-finish-review
+          path: out/rock-finish/
+          retention-days: 7

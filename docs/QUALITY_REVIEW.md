@@ -21,3 +21,5 @@ V0.8.3: 11 pares de primitivas e 12 objetos existentes inspecionados; [acabament
 V0.8.4: 12 pares reais de acabamento V0.8.3 inspecionados com hashes conferidos. [Refinamento estrutural](OBJECT_STRUCTURE_REVIEW.md) para árvores e casas; não reutiliza mapas de geometria após mudar silhueta. Revisão visual dos novos candidatos pendente.
 
 V0.8.5: seis pares de árvore/casa e três humanoides legados inspecionados. [Revisão anatômica frontal](ANATOMY_FINISH_REVIEW.md) adiciona três sentinelas e nove pares candidatos, revisão visual pendente.
+
+V0.8.6: nove pares anatômicos e matriz orgânica inspecionados, hashes conferidos. [Revisão de rochas](ROCK_FINISH_REVIEW.md) com seis pares candidatos e mapas recalculados; revisão visual pendente.

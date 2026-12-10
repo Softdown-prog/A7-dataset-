@@ -262,3 +262,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Refinamento estrutural V0.8.4](docs/OBJECT_STRUCTURE_REVIEW.md): árvores e casas, seis pares e mapas recalculados, sem promoção.
 
 - [Revisão anatômica frontal V0.8.5](docs/ANATOMY_FINISH_REVIEW.md): nove pares candidatos, topologia e pivôs preservados, mapas recalculados.
+
+- [Revisão de rochas V0.8.6](docs/ROCK_FINISH_REVIEW.md): seis pares, facetas, fissuras e musgo condicionado ao relevo, sem promoção.

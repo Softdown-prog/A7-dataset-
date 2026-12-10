@@ -98,3 +98,5 @@ A7_OBJECT_FINISH_RECIPE_V1 / A7_OBJECT_FINISH_REVIEW_V1: acabamento de objetos t
 A7_OBJECT_STRUCTURE_RECIPE_V1 / A7_OBJECT_STRUCTURE_REVIEW_V1: candidatos estruturais tree/house train-only, mapas próprios, [contrato](OBJECT_STRUCTURE_REVIEW.md).
 
 A7_ANATOMY_FINISH_RECIPE_V1 / A7_ANATOMY_FINISH_REVIEW_V1: candidato frontal train-only, topologia preservada, [contrato](ANATOMY_FINISH_REVIEW.md).
+
+A7_ROCK_FINISH_RECIPE_V1 / A7_ROCK_FINISH_REVIEW_V1: refinamento de rochas train-only, [contrato](ROCK_FINISH_REVIEW.md).
