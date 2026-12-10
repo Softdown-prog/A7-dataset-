@@ -80,3 +80,5 @@ A7_ASSET_REQUEST_V1 / A7_ASSET_REQUEST_RESULT_V1: pedido explícito de render or
 A7_ORGANIC_RECIPE_V1 / A7_ORGANIC_BATCH_V1 / A7_ORGANIC_SAMPLE_V1: superfícies orgânicas e mapas de materiais, independentes dos contratos históricos; ver [ORGANIC.md](ORGANIC.md).
 
 A7_ORGANIC_WOOD_RECIPE_V1 / A7_ORGANIC_WOOD_BATCH_V1 / A7_ORGANIC_WOOD_SAMPLE_V1: perfil wood-v1 separado, [contrato](ORGANIC_WOOD.md).
+
+A7_ORGANIC_FOLIAGE_RECIPE_V1 / A7_ORGANIC_FOLIAGE_BATCH_V1 / A7_ORGANIC_FOLIAGE_SAMPLE_V1: perfil foliage-v1, hierarquia determinística, mapas de partes e materiais, [contrato](ORGANIC_FOLIAGE.md).

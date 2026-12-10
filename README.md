@@ -243,3 +243,5 @@ python -m a7_dataset.organic_batch --count 24 --seed 729 --size 96 --review --ou
 Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras de material. [Contrato e revisão](docs/ORGANIC.md).
 
 - [Madeira orgânica V0.7.6](docs/ORGANIC_WOOD.md): `python -m a7_dataset.organic_batch --profile wood-v1 --count 24 --review --output out/wood`.
+
+- [Folhagem hierárquica V0.7.7](docs/ORGANIC_FOLIAGE.md): `python -m a7_dataset.organic_batch --profile foliage-v1 --count 24 --review --output out/foliage`; auditoria dos três perfis com `python -m a7_dataset.organic_audit out/foliage`.

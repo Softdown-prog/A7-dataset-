@@ -38,3 +38,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.7.5: superfícies orgânicas parametrizadas (pedra/folha), mapas de materiais/albedo, corpus por família e revisão real em CI. Próximos: cascas/raízes, composições hierárquicas de folhagem, integração de contratos e treino após avaliação visual. Benchmark direcional anterior 15/15 válido estruturalmente, não aprovação artística.
 
 - V0.7.6: perfil separado wood-v1, casca, anéis, curvas e raízes com mapas supervisionados e prévias RGBA individuais de treino. Próximos: composição hierárquica de folhagem, refinamento pedra/musgo, comparação artística e integração dos contratos. Sem alteração de surface-v1.
+
+- V0.7.7: perfil foliage-v1, hierarquia raiz/ramo/folha, sobreposição analítica, mapa de partes e materiais; auditoria estendida a madeira e folhagem. Próximo: refinamento pedra/musgo, revisão visual e exportação para treinador orgânico; integração painel/Asset Forge pendente.

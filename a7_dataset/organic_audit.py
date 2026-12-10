@@ -7,8 +7,7 @@ import sys
 
 from .batch import digest, json_bytes
 from .maps import encode
-from .organic import FAMILIES, render
-from .organic_batch import SCHEMA
+from .organic_batch import PROFILES, PROFILE_CONTRACTS
 
 SPLITS = ("train", "validation", "test")
 
@@ -32,8 +31,13 @@ def audit(paths):
             return file.read_bytes()
 
         report = json.loads(read("batch.json"))
-        require(report["schema"] == SCHEMA and report["families"] == FAMILIES,
-                "unsupported organic batch contract")
+        profiles = [p for p, c in PROFILE_CONTRACTS.items() if c[0] == report["schema"]]
+        require(len(profiles) == 1, "unsupported organic batch contract")
+        profile = profiles[0]
+        module = PROFILES[profile]
+        _, sample_schema, material_labels = PROFILE_CONTRACTS[profile]
+        require(report["families"] == module.FAMILIES and report["material_labels"] == material_labels,
+                "incorrect profile families or materials")
         require(set(report["splits"]) == set(SPLITS), "invalid splits")
         require(type(report["recipes_only"]) is bool, "invalid recipes_only")
         require(report["training_approved"] is False and report["art_approved"] is False,
@@ -48,8 +52,8 @@ def audit(paths):
                 row = json.loads(line)
                 recipe = row["target"]["recipe"]
                 family = recipe["family"]
-                require(row["schema"] == "A7_ORGANIC_SAMPLE_V1"
-                        and row["split"] == split and FAMILIES.get(family) == split,
+                require(row["schema"] == sample_schema
+                        and row["split"] == split and module.FAMILIES.get(family) == split,
                         "incorrect family split")
                 require(row["input"] == {"kind": "organic", "family": family,
                                         "canvas": recipe["size"]}
@@ -58,7 +62,7 @@ def audit(paths):
                         "unexpected sample approval")
                 key = digest(json_bytes(recipe))
                 require(key == row["sample_id"], "recipe hash mismatch")
-                arrays = render(recipe)
+                arrays = module.render(recipe)
                 pixel = digest(arrays["image"].tobytes())
                 require(pixel == row["rgba_sha256"], "raster hash mismatch")
                 require(key not in ids and pixel not in pixels,

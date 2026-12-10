@@ -11,10 +11,15 @@ from PIL import Image
 from . import __version__
 from .batch import digest,json_bytes
 from .maps import encode
-from . import organic, organic_wood
+from . import organic, organic_wood, organic_foliage
 from .organic import FAMILIES,recipe_for,render
 
-PROFILES={"surface-v1":organic,"wood-v1":organic_wood}
+PROFILES={"surface-v1":organic,"wood-v1":organic_wood,"foliage-v1":organic_foliage}
+PROFILE_CONTRACTS={
+    "surface-v1":("A7_ORGANIC_BATCH_V1","A7_ORGANIC_SAMPLE_V1",{"background":0,"base":1,"accent":2}),
+    "wood-v1":("A7_ORGANIC_WOOD_BATCH_V1","A7_ORGANIC_WOOD_SAMPLE_V1",{"background":0,"bark":1,"cut":2}),
+    "foliage-v1":("A7_ORGANIC_FOLIAGE_BATCH_V1","A7_ORGANIC_FOLIAGE_SAMPLE_V1",{"background":0,"stem":1,"leaf":2,"vein":3}),
+}
 
 SCHEMA="A7_ORGANIC_BATCH_V1"
 
@@ -23,8 +28,7 @@ def generate(output,count,seed,size=96,recipes_only=False,review=False,profile="
         raise ValueError("unknown organic profile")
     module=PROFILES[profile]
     families=module.FAMILIES
-    schema=SCHEMA if profile=="surface-v1" else "A7_ORGANIC_WOOD_BATCH_V1"
-    sample_schema="A7_ORGANIC_SAMPLE_V1" if profile=="surface-v1" else "A7_ORGANIC_WOOD_SAMPLE_V1"
+    schema,sample_schema,material_labels=PROFILE_CONTRACTS[profile]
     if (type(count) is not int or count<len(families) or type(seed) is not int
             or type(size) is not int or not 64<=size<=256 or type(recipes_only) is not bool
             or type(review) is not bool or (review and recipes_only)):
@@ -75,7 +79,7 @@ def generate(output,count,seed,size=96,recipes_only=False,review=False,profile="
                     examples.append(Image.fromarray(arrays["image"]))
         report={"schema":schema,"generator":__version__,"count":count,"seed":seed,"size":size,
                 "recipes_only":recipes_only,"evaluation":"held_out_formula_families",
-                "families":families,"material_labels":({"background":0,"base":1,"accent":2} if profile=="surface-v1" else {"background":0,"bark":1,"cut":2}),
+                "families":families,"material_labels":material_labels,
                 "splits":{s:{"count":counts[s],"sha256":h.hexdigest()} for s,h in hashes.items()},
                 "art_approved":False,"training_approved":False}
         if review:
