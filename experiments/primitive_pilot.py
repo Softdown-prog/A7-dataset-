@@ -59,8 +59,6 @@ def load_split(root, split):
         target = normalize(row["target"]["recipe"])
         reconstruct(attrs, target["values"])
         result.append(row)
-        if len(result) > 50000:
-            raise ValueError("pilot limited to 50000 primitives per split")
     if not result:
         raise ValueError("no primitive samples in split")
     return result, skipped
@@ -134,8 +132,8 @@ def predict(model, attrs):
     result = np.where(active_mask(attrs), result, 0.)
     return reconstruct(attrs, result)
 
-def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=1):
-    if not 1 <= epochs <= 500 or not 1 <= batch_size <= 1024 or not 1 <= threads <= 8 or not 0 <= seed < 2**32:
+def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=None):
+    if epochs < 1 or batch_size < 1 or (threads is not None and threads < 1) or not 0 <= seed < 2**32:
         raise ValueError("invalid pilot configuration")
     root, output = Path(corpus), Path(output)
     if output.exists():
@@ -150,7 +148,9 @@ def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=1):
         raise ValueError("sample leakage")
     if {r["input"]["attributes"]["category"] for r in training} != {r["input"]["attributes"]["category"] for r in validation}:
         raise ValueError("primitive categories differ between splits")
-    torch.set_num_threads(threads)
+    if threads is not None:
+        torch.set_num_threads(threads)
+    threads = torch.get_num_threads()
     torch.manual_seed(seed)
     torch.use_deterministic_algorithms(True)
     model = build_model()
@@ -228,7 +228,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=25)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--seed", type=int, default=729)
-    parser.add_argument("--threads", type=int, default=1)
+    parser.add_argument("--threads", type=int, default=None, help="optional thread count; default uses PyTorch runtime configuration")
     args = parser.parse_args()
     try:
         report = train(args.corpus, args.output, args.epochs, args.batch_size, args.seed, args.threads)
