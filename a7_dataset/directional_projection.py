@@ -113,7 +113,7 @@ def project(body,direction):
     _,_,_,_,rgba=assemble(recipe,shaded=True)
     return recipe,rgba
 
-def propose(family,seed,size):
+def propose(family,seed,size,review_images=None):
     """One attempt per character. No retry, repair or substituted view."""
     if family not in FAMILIES or type(seed) is not int or type(size) is not int or not 64<=size<=256:
         raise ValueError("invalid projection request")
@@ -140,6 +140,8 @@ def propose(family,seed,size):
                       "outfit":{"schema":OUTFIT,"wardrobe":{},"equipment":[]}}
             keys.update((k,m))
             images[d]=rgba
+            if review_images is not None:
+                review_images[d]=rgba
             result["views"][d]={"status":"review_required","bounds":bounds,
                                 "rgba_sha256":digest(rgba.tobytes()),"reason":None}
         except (ValueError,FloatingPointError,np.linalg.LinAlgError) as exc:

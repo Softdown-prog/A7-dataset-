@@ -16,6 +16,7 @@ from .maps import encode as png_encode, supervision_maps
 from .character_appearance import STYLES,render_sample
 from .appearance_inference import AppearanceModel
 from .anatomy_rig import extract_rig
+from .directional_review import review as review_directions
 
 MAX_REQUEST=1024*1024
 STATIC=Path(__file__).resolve().with_name("panel_ui")
@@ -44,7 +45,8 @@ def capabilities():
             "operations":["generate","train"],"preview_is_training":False,
             "api_version":1,"worker_start":"explicit","automatic_promotion":False,
             "generation_profiles":{p:k for k,profiles in manager.PROFILES.items() for p in profiles},
-            "appearance_styles":list(STYLES)}
+            "appearance_styles":list(STYLES),
+            "directional_preview_families":[f for f,s in anatomy.FAMILIES.items() if s=="train"]}
 
 def preset(data):
     if not isinstance(data,dict) or set(data)!={"profile","family","seed","size"}:
@@ -124,6 +126,12 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/directional-preview":
+            if not isinstance(data,dict) or set(data)!={"family","seed","size"}:
+                raise ValueError("expected family, seed and size")
+            if data["family"] not in capabilities()["directional_preview_families"]:
+                raise ValueError("preview restricted to training families")
+            return review_directions(data["family"],data["seed"],data["size"])
         if path=="/api/v1/appearance-inference":
             return appearance_preview(root,data)
         if path=="/api/v1/preset":

@@ -1,0 +1,14 @@
+<section>
+  <h2>Quatro direções — laboratório geométrico</h2>
+  <p>Escolha a família, semente e resolução. O gerador propõe quatro vistas do mesmo personagem, sem equipamento. Uma vista válida isolada não significa que o conjunto está aprovado.</p>
+  <div class="fields">
+    <label>Família <select id="directionFamily"></select></label>
+    <label>Semente <input id="directionSeed" type="number" value="729"></label>
+    <label>Resolução <input id="directionSize" type="number" value="96" min="64" max="256"></label>
+  </div>
+  <button id="directionPreview">Avaliar quatro direções</button>
+  <button id="directionExport" disabled>Exportar job completo (JSON)</button>
+  <output id="directionStatus" role="status"></output>
+  <div class="direction-grid" id="directionViews"></div>
+  <p>Resultados de diagnóstico local; ainda exigem validação do Asset Forge e revisão artística. Nenhum dataset ou peso é alterado.</p>
+</section>

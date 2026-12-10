@@ -88,3 +88,18 @@ jobs:
             out/anatomy-smoke/images/
           retention-days: 7
       - run: python -m a7_dataset.anatomy_rig_export --batch out/anatomy-smoke --output out/rig-smoke --verify-assets
+      - name: Measure directional candidate coverage (synthetic diagnostic)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from a7_dataset.directional_review import benchmark
+          report=benchmark(15,729,96)
+          Path("out/directional-review.json").write_text(json.dumps(report,indent=2,allow_nan=False))
+          print(json.dumps({k:v for k,v in report.items() if k!="records"},allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: directional-coverage-review
+          path: out/directional-review.json
+          retention-days: 7
