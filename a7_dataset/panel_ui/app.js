@@ -1,0 +1,78 @@
+"use strict";
+const $=id=>document.getElementById(id);
+let caps=null,last=null;
+const msg=s=>{$("status").textContent=s;};
+async function api(path,data){
+  const response=await fetch("/api/v1/"+path,{method:data===undefined?"GET":"POST",
+    headers:{"Authorization":"Bearer "+$("token").value,"Content-Type":"application/json"},
+    ...(data===undefined?{}:{body:JSON.stringify(data)})});
+  const value=await response.json();
+  if(!response.ok)throw Error(value.error||response.status);
+  return value;
+}
+function options(node,values){node.replaceChildren(...values.map(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;return o;}));}
+function familyOptions(){options($("family"),caps.presets[$("profile").value].map(x=>x.family));}
+function num(id){const n=Number($(id).value);if(!$(id).value.trim()||!Number.isInteger(n))throw Error("Informe um inteiro em "+id);return n;}
+function recipe(){return JSON.parse($("recipe").value);}
+function currentPart(r){return r.parts?r.parts[Number($("part").value)].primitive:r;}
+function controls(){
+  const r=recipe(),p=currentPart(r),node=$("controls");node.replaceChildren();
+  const fields=[["rx","Largura (raio X)"],["ry","Altura (raio Y)"],["depth","Relevo"],["angle","Rotação (rad)"]];
+  if(p.center)fields.push(["center.0","Centro X"],["center.1","Centro Y"]);
+  for(const [key,label] of fields){
+    const l=document.createElement("label"),i=document.createElement("input");
+    l.textContent=label;i.type="number";i.step=".01";
+    i.value=key.startsWith("center.")?p.center[Number(key.at(-1))]:p[key];
+    i.addEventListener("change",()=>{
+      const updated=recipe(),part=currentPart(updated),v=Number(i.value);
+      if(!i.value.trim()||!Number.isFinite(v))return;
+      if(key.startsWith("center."))part.center[Number(key.at(-1))]=v;else part[key]=v;
+      $("recipe").value=JSON.stringify(updated,null,2);
+      $("review").textContent="Alteração pendente de validação.";
+    });l.append(i);node.append(l);
+  }
+}
+function showPreview(){
+  if(!last)return;
+  const k=$("map").value,p=k==="image"?last.image:last.maps[k];
+  if(!p){$("preview").removeAttribute("src");$("review").textContent="Mapa indisponível nesta prévia.";return;}
+  $("preview").src="data:image/png;base64,"+p.png_base64;
+  $("review").textContent="Prévia válida · revisão artística necessária.";
+}
+function setPreview(v){
+  last=v;$("recipe").value=JSON.stringify(v.recipe,null,2);
+  $("part").replaceChildren(...(v.recipe.parts||[{id:"Superfície"}]).map((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=p.id;return o;}));
+  controls();$("map").value="image";showPreview();
+}
+function bind(id,fn){$(id).addEventListener("click",async()=>{try{await fn();}catch(e){msg(e.message);}});}
+async function refresh(){
+  const [jobs,catalog]=await Promise.all([api("jobs"),api("catalog")]);
+  $("jobs").replaceChildren();
+  for(const j of jobs){
+    const a=document.createElement("article"),t=document.createElement("strong");
+    t.textContent=j.id+" · "+j.status+" · "+j.phase;a.append(t);
+    if(j.total!==null&&j.total>0){const p=document.createElement("progress");p.max=j.total;p.value=j.done;a.append(p);const s=document.createElement("span");s.textContent=j.done+" / "+j.total;a.append(s);}
+    if(j.error){const p=document.createElement("p");p.textContent=j.error;a.append(p);}
+    if(j.status==="queued"){const b=document.createElement("button");b.textContent="Cancelar pendente";b.addEventListener("click",async()=>{try{await api("cancel",{id:j.id});await refresh();}catch(e){msg(e.message);}});a.append(b);}
+    $("jobs").append(a);
+  }
+  if(!jobs.length)$("jobs").textContent="Nenhum trabalho.";
+  $("catalog").replaceChildren();
+  for(const [label,records] of [["Datasets",catalog.datasets],["Treinos",catalog.runs],["Registros inválidos",catalog.invalid]]){
+    const h=document.createElement("h3");h.textContent=label+" ("+records.length+")";$("catalog").append(h);
+    for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
+  }
+}
+bind("connect",async()=>{caps=await api("capabilities");options($("profile"),Object.keys(caps.profiles));familyOptions();await refresh();msg("Conectado · "+caps.version);});
+$("profile").addEventListener("change",()=>{if(caps)familyOptions();});
+$("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
+$("map").addEventListener("change",showPreview);
+$("recipe").addEventListener("input",()=>{$("review").textContent="Alteração pendente de validação.";});
+bind("preset",async()=>setPreview(await api("preset",{profile:$("profile").value,family:$("family").value,seed:num("seed"),size:num("size")})));
+bind("validate",async()=>setPreview(await api("preview",{recipe:recipe()})));
+bind("download",async()=>{const v=await api("preview",{recipe:recipe()});setPreview(v);const a=document.createElement("a");const url=URL.createObjectURL(new Blob([JSON.stringify(v.recipe,null,2)],{type:"application/json"}));a.href=url;a.download="recipe-"+v.recipe_sha256.slice(0,12)+".json";a.click();URL.revokeObjectURL(url);});
+async function enqueue(operation,parameters){await api("jobs",{id:$("job").value,request:{operation,parameters}});await refresh();msg("Trabalho enfileirado; execução ainda não iniciada.");}
+bind("generate",async()=>{const profile=$("profile").value,kind=caps.profiles[profile];const p={name:$("dataset").value,kind,profile,seed:num("seed"),size:num("size"),recipes_only:$("recipesOnly").checked};if(kind==="anatomy")p.count=num("count");else Object.assign(p,{train_count:num("count"),validation_count:num("valCount"),test_count:num("testCount")});await enqueue("generate",p);});
+bind("train",async()=>enqueue("train",{dataset:$("dataset").value,run:$("run").value,epochs:num("epochs"),batch_size:num("batch")}));
+bind("refresh",refresh);
+bind("execute",async()=>{if(!confirm("Executar o próximo trabalho pendente agora?"))return;$("execute").disabled=true;const timer=setInterval(()=>refresh().catch(()=>{}),2000);try{const r=await api("run-next",{confirm:true});msg(r?"Resultado: "+r.status:"Fila vazia.");await refresh();}finally{clearInterval(timer);$("execute").disabled=false;}});

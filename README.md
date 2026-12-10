@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.6.5
+## Piloto v0.6.6
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -165,6 +165,13 @@ Geração e treino são operações independentes, com catálogo persistente, se
 ## Fila local de trabalhos
 
 Enfileirar pedidos de geração/treino, executar explicitamente um trabalho, consultar progresso e falhas sem disparo por commit. Veja [fila persistente](docs/JOBS.md).
+
+## Painel local e API para agentes
+```sh
+# Definir A7_PANEL_TOKEN com segredo forte no ambiente antes de iniciar.
+python -m a7_dataset.panel --root out/library --port 8765
+```
+Abrir http://127.0.0.1:8765. Presets, prévia real, edição de parâmetros, fila e catálogo. Veja [painel e API](docs/PANEL.md).
 
 ## Auditoria e revisão
 ```sh

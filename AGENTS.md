@@ -10,3 +10,4 @@ Leia README.md, docs/CONTRACT.md e docs/ROADMAP.md antes de editar.
 - Não promover dados ao Asset Forge, Drive ou VPS automaticamente. Não definir licença comercial sem decisão do proprietário.
 - Desenvolvimento e pilotos podem avançar em paralelo. Resultado inicial ruim não bloqueia evolução; preservar métricas, critérios, versões, pesos e conjuntos de teste. Não promover candidatos automaticamente.
 - O gerenciador local separa deploy de geração e treino. Não acionar trabalhos de produção em push; não sobrescrever datasets, checkpoints ou registros existentes. Operações explícitas por ID; smoke de CI não é treinamento de produção.
+- Priorizar operação simples para proprietário não desenhista e agentes: presets, receitas JSON, prévias reais, validação explícita e API única. Não tornar desenho manual obrigatório nem usar prévias não aprovadas como treinamento.

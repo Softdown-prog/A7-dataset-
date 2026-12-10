@@ -14,3 +14,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.6.4: workflows manuais independentes para geração, treinamento e consulta ao catálogo no runner VPS existente. Pendentes: homologar runner/volume efetivos, histórico de falhas, fila e painel próprio.
 
 - V0.6.5: fila SQLite local com execução explícita, progresso por amostra/época, estados persistentes, cancelamento de pendentes e recuperação manual de interrupções. Pendentes: API/painel, ligação opcional aos workflows e homologação VPS.
+
+- V0.6.6: API local autenticada e painel web inicial com presets, prévia real, edição de parâmetros, fila e catálogo. Pendentes: editor por arraste, biblioteca de receitas autorais/variações, acesso de agentes e implantação VPS.
