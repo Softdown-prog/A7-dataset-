@@ -11,3 +11,12 @@ python -m a7_dataset.organic_batch --count 24 --seed 729 --size 96 --review --ou
 ```
 
 Batch JSONL por split com receitas, proveniência, hashes e PNGs; falha em duplicatas ou clipping, sem sobrescrever. --recipes-only ainda valida raster. --review gera folha de até 12 amostras exclusivamente de treino, não é limite do corpus. API POST /api/v1/preview aceita a receita orgânica explícita e retorna mapas com commands=null; não existe conversão lossless para A7_DRAW_COMMANDS_V1 nesta etapa. Editor/presets dedicados, integração gerenciador e pedido público de render ainda não implementados. CI gera 12 candidatos sintéticos e publica somente a folha de treino e metadados; não promove para treino/arte. Próximo: revisão visual, casca, raízes e agrupamento orgânico de folhas, depois exportador vetorial e avaliação contra baseline. Sem treino na VPS ou alteração de infraestrutura.
+
+## Auditoria independente de lotes
+
+```sh
+python -m a7_dataset.organic_audit out/organic
+python -m a7_dataset.organic_audit out/organic out/organic-2
+```
+
+Valida manifesto, contagens, split por família, hashes de receita e raster, mapas completos e reprodução dos PNGs no mesmo ambiente NumPy/Pillow. Detecta duplicatas exatas entre lotes, inclusive recipes-only. Não altera arquivos, não aprova treino ou arte. O relatório é JSON; falhas retornam código 2. A comparação de bytes exige ambiente compatível com o gerador. Não é uma medida de similaridade perceptual ou revisão artística.
