@@ -79,3 +79,11 @@ jobs:
             out/diverse-review.png
             out/diversity-report.json
           retention-days: 7
+      - run: python -m a7_dataset.anatomy_batch --count 10 --seed 729 --size 96 --output out/anatomy-smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anatomy-smoke-review
+          path: |
+            out/anatomy-smoke/batch.json
+            out/anatomy-smoke/images/
+          retention-days: 7

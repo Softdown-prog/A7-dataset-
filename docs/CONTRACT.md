@@ -44,3 +44,7 @@ Exportação A7_SUPERVISED_DRAW_V1 / A7_SUPERVISED_CORPUS_V1, separada dos lotes
 ## Perfil objects-diverse-v1 (V0.5.9)
 
 Receitas de composição V2 e mapas existentes, nova sequência independente por seed e índice. Layout completo ou reduzido por componente opcional; não altera os contratos anteriores. Ver [DIVERSITY.md](DIVERSITY.md).
+
+## Anatomia V0.6.0
+
+Contrato separado A7_ANATOMY_RECIPE_V1 / A7_ANATOMY_BATCH_V1, sem alteração do contrato de objetos. Ver [ANATOMY.md](ANATOMY.md).

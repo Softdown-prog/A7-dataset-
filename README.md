@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.5.9
+## Piloto v0.6.0
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -135,6 +135,12 @@ Corpus in-domain separado com perfil objects-v2; consulte [contrato e piloto de 
 python -m a7_dataset.object_inference --model-run out/object-pilot --attributes object-request.json --output out/object-candidate
 ```
 Modo raw preserva a predição original; modo topology restringe apenas escolhas categóricas legais e é avaliado separadamente. Veja [inferência e métricas](docs/OBJECT_INFERENCE.md).
+
+## Anatomia procedural (piloto V0.6)
+```sh
+python -m a7_dataset.anatomy_batch --count 1000 --seed 729 --size 96 --output out/anatomy
+```
+Gerador independente de humanoides estilizados frontais, com 16 partes, 15 contatos, receitas e mapas. Veja [anatomia](docs/ANATOMY.md). Ainda não há treinador de anatomia.
 
 ## Auditoria e revisão
 ```sh
