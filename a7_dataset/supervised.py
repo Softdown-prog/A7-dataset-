@@ -53,14 +53,30 @@ def condition(recipe):
             text += f" Aparência de {MATERIAL_NAMES[name]}."
     return {"language": "pt-BR", "instruction": text, "attributes": attrs}
 
-def export_supervised(batches, output):
+def export_supervised(batches, output, split_batches=None):
     """Check original generator lineage, audit payloads, and publish atomically.
 
     The source corpus must be local and trusted. Output contains no image
     bytes, filesystem paths, model weights, or secrets.
     """
-    if not batches:
+    in_domain = split_batches is not None
+    if in_domain:
+        if batches or set(split_batches) != set(SPLITS) or not all(split_batches.values()):
+            raise ValueError("explicit nonempty batches for each split required")
+        sources = [(Path(root), split) for split in SPLITS for root in split_batches[split]]
+    else:
+        sources = [(Path(root), None) for root in batches]
+    if not sources:
         raise ValueError("at least one batch required")
+    # Group by original generator seed across profiles and resolutions.
+    seed_groups = {}
+    for root, assigned in sources:
+        if in_domain:
+            seed = json.loads(read_small(root / "batch.json"))["seed"]
+            if type(seed) is not int:
+                raise ValueError("invalid group seed")
+            if seed_groups.setdefault(seed, assigned) != assigned:
+                raise ValueError("generator seed group crosses splits")
     output = Path(output)
     if output.exists():
         raise FileExistsError(output)
@@ -76,7 +92,7 @@ def export_supervised(batches, output):
         with ExitStack() as stack:
             streams = {split: stack.enter_context((stage / f"{split}.jsonl").open("wb"))
                        for split in SPLITS}
-            for root in map(Path, batches):
+            for root, assigned in sources:
                 summary = json.loads(read_small(root / "batch.json"))
                 source_hash = summary["manifest_sha256"]
                 source_manifests.append(source_hash)
@@ -89,6 +105,11 @@ def export_supervised(batches, output):
                                                  summary.get("profile", "classic"), "materials" in summary)
                     if row["seed"] != local or json_bytes(row["recipe"]) != json_bytes(expected):
                         raise ValueError("sample differs from original formula schedule")
+                    # Never move the official held-out families into this experiment.
+                    if in_domain and split != "train":
+                        continue
+                    if in_domain:
+                        split = assigned
                     if key in seen_ids:
                         raise ValueError("duplicate recipe across corpus")
                     seen_ids.add(key)
@@ -97,7 +118,7 @@ def export_supervised(batches, output):
                         if pixel_key in seen_pixels:
                             raise ValueError("duplicate pixels across corpus")
                         seen_pixels.add(pixel_key)
-                    if seen_families.setdefault(family, split) != split:
+                    if not in_domain and seen_families.setdefault(family, split) != split:
                         raise ValueError("family crosses splits")
                     record = {
                         "schema": "A7_SUPERVISED_DRAW_V1",
@@ -106,6 +127,8 @@ def export_supervised(batches, output):
                         "provenance": {"manifest_sha256": source_hash, "sample_id": key,
                                        "image_sha256": row["image_sha256"]},
                     }
+                    if in_domain:
+                        record["provenance"]["generator_seed_group"] = summary["seed"]
                     line = json_bytes(record) + b"\n"
                     streams[split].write(line)
                     hashes[split].update(line)
@@ -113,12 +136,17 @@ def export_supervised(batches, output):
                     families[split][family] += 1
             if not all(counts[s] for s in SPLITS):
                 raise ValueError("all three splits must be nonempty")
+        if in_domain and any(set(families[s]) != set(families["train"]) for s in SPLITS):
+            raise ValueError("in-domain categories must match across splits")
         metadata = {"schema": "A7_SUPERVISED_CORPUS_V1",
                     "source_manifests": source_manifests, "count": total,
                     "splits": {s: {"count": counts[s], "sha256": hashes[s].hexdigest(),
                                     "families": dict(families[s])} for s in SPLITS},
                     "art_approved": False, "training_approved": False,
-                    "evaluation": "family_ood", "language": "pt-BR"}
+                    "evaluation": "seed_group_in_domain" if in_domain else "family_ood", "language": "pt-BR"}
+        if in_domain:
+            metadata["seed_groups"] = {s: sorted(k for k, v in seed_groups.items() if v == s) for s in SPLITS}
+            metadata["count"] = sum(counts.values())
         (stage / "corpus.json").write_bytes(json_bytes(metadata) + b"\n")
         if output.exists():
             raise FileExistsError(output)

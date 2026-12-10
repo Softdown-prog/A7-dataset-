@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.5.2
+## Piloto v0.5.3
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -85,6 +85,16 @@ python -m a7_dataset tokenize --corpus out/corpus --split train --output out/tra
 python -m a7_dataset tokenize --corpus out/corpus --split train --input-mode text --output out/text-tokens
 ```
 Vocabulário fixo, tokens categóricos e canal numérico float64 sem quantização das receitas; padding, máscaras NumPy e exportação por split. Não requer PyTorch. Veja [tokenização](docs/TOKENS.md).
+
+## Experimento dentro de categorias conhecidas
+```sh
+python -m a7_dataset generate --profile extended --count 100 --seed 8101 --size 96 --recipes-only --output out/id-train
+python -m a7_dataset generate --profile extended --count 50 --seed 8102 --size 96 --recipes-only --output out/id-validation
+python -m a7_dataset generate --profile extended --count 50 --seed 8103 --size 96 --recipes-only --output out/id-test
+python -m a7_dataset export-in-domain --train-batch out/id-train --validation-batch out/id-validation --test-batch out/id-test --output out/id-corpus
+python -m a7_dataset baseline --corpus out/id-corpus
+```
+Experimento separado: apenas categorias originalmente de treino; grupos por seed global não atravessam splits. Mede variações paramétricas, não autoria de estruturas desconhecidas. Veja [protocolo de avaliação](docs/IN_DOMAIN.md).
 
 ## Auditoria e revisão
 ```sh

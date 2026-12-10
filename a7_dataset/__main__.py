@@ -33,6 +33,11 @@ def main():
     export = sub.add_parser("export-supervised")
     export.add_argument("batches", nargs="+")
     export.add_argument("--output", required=True)
+    domain = sub.add_parser("export-in-domain")
+    domain.add_argument("--train-batch", action="append", required=True)
+    domain.add_argument("--validation-batch", action="append", required=True)
+    domain.add_argument("--test-batch", action="append", required=True)
+    domain.add_argument("--output", required=True)
     baseline = sub.add_parser("baseline")
     baseline.add_argument("--corpus", required=True)
     baseline.add_argument("--split", choices=("validation", "test"), default="validation")
@@ -56,6 +61,9 @@ def main():
                 parser.exit(1, "exact duplicates found; review before training\n")
         elif args.command == "export-supervised":
             print(json.dumps(export_supervised(args.batches, args.output)))
+        elif args.command == "export-in-domain":
+            print(json.dumps(export_supervised([], args.output, {
+                "train": args.train_batch, "validation": args.validation_batch, "test": args.test_batch})))
         elif args.command == "baseline":
             print(json.dumps(evaluate(args.corpus, args.split, args.final_test)))
         elif args.command == "tokenize":

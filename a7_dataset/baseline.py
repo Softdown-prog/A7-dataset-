@@ -11,6 +11,7 @@ from .audit import read_small, MAX_ROWS
 from .batch import digest, json_bytes
 from .commands import encode, decode
 from .supervised import condition
+from .geometry import EXTENDED_SPLITS, OBJECT_SPLITS
 from .render import render
 
 def corpus_rows(root, split):
@@ -18,6 +19,22 @@ def corpus_rows(root, split):
     meta = json.loads(read_small(root / "corpus.json"))
     if meta["schema"] != "A7_SUPERVISED_CORPUS_V1" or split not in ("train", "validation", "test"):
         raise ValueError("invalid corpus or split")
+    mode = meta.get("evaluation", "family_ood")
+    if mode not in ("family_ood", "seed_group_in_domain"):
+        raise ValueError("unknown evaluation protocol")
+    if mode == "seed_group_in_domain":
+        groups = meta["seed_groups"]
+        if set(groups) != {"train", "validation", "test"}:
+            raise ValueError("missing seed groups")
+        flat = [g for values in groups.values() for g in values]
+        if (any(type(g) is not int for g in flat) or len(set(flat)) != len(flat)
+                or not all(groups.values())):
+            raise ValueError("invalid or overlapping seed groups")
+        known = {**EXTENDED_SPLITS, **OBJECT_SPLITS}
+        allowed = set(meta["splits"]["train"]["families"])
+        if (not allowed or any(known.get(f) != "train" for f in allowed)
+                or any(set(v["families"]) != allowed for v in meta["splits"].values())):
+            raise ValueError("invalid in-domain families")
     info = meta["splits"][split]
     expected = info["count"]
     if type(expected) is not int or not 1 <= expected <= MAX_ROWS:
@@ -36,6 +53,8 @@ def corpus_rows(root, split):
                     or digest(json_bytes(recipe)) != key or key in seen
                     or row["input"] != condition(recipe)):
                 raise ValueError("invalid supervised sample")
+            if mode == "seed_group_in_domain" and row["provenance"].get("generator_seed_group") not in groups[split]:
+                raise ValueError("sample outside declared seed group")
             seen.add(key)
             families[recipe["formula"]] += 1
             yield row
@@ -51,11 +70,13 @@ class RetrievalBaseline:
     def __init__(self, training_rows):
         self.groups = defaultdict(list)
         self.families = set()
+        self.sample_ids = set()
         for row in training_rows:
             if row["split"] != "train":
                 raise ValueError("only train rows may fit baseline")
             attrs = row["input"]["attributes"]
             self.families.add(attrs["category"])
+            self.sample_ids.add(row["sample_id"])
             self.groups[group_key(attrs)].append((attrs, row["sample_id"], encode(row["target"]["recipe"])))
 
     def predict(self, attrs):
@@ -82,6 +103,8 @@ def compare_render(predicted, target):
 def evaluate(root, split="validation", allow_test=False):
     if split not in ("validation", "test") or (split == "test" and not allow_test):
         raise ValueError("test requires explicit final-test authorization")
+    meta = json.loads(read_small(Path(root) / "corpus.json"))
+    mode = meta.get("evaluation", "family_ood")
     model = RetrievalBaseline(corpus_rows(root, "train"))
     total, covered, exact_condition = 0, 0, 0
     sums = Counter()
@@ -91,8 +114,12 @@ def evaluate(root, split="validation", allow_test=False):
         family = attrs["category"]
         total += 1
         per_family[family]["total"] += 1
-        if family in model.families:
+        if row["sample_id"] in model.sample_ids:
+            raise ValueError("sample leakage from train")
+        if mode == "family_ood" and family in model.families:
             raise ValueError("family leakage in OOD evaluation")
+        if mode == "seed_group_in_domain" and family not in model.families:
+            raise ValueError("unseen category in in-domain evaluation")
         program = model.predict(attrs)
         if program is None:
             continue
@@ -102,7 +129,7 @@ def evaluate(root, split="validation", allow_test=False):
         exact_condition += condition(recipe)["attributes"] == attrs
         sums.update(compare_render(recipe, row["target"]["recipe"]))
     return {"schema": "A7_RETRIEVAL_REPORT_V1", "split": split,
-            "method": "train_only_exact_group_retrieval", "total": total,
+            "method": "train_only_exact_group_retrieval", "evaluation": mode, "total": total,
             "covered": covered, "coverage": covered / total,
             "abstained": total-covered,
             "condition_match_rate_covered": exact_condition / covered if covered else None,
