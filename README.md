@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.7.2
+## Piloto v0.7.3
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -184,6 +184,12 @@ Veja [inferência de aparência](docs/APPEARANCE_INFERENCE.md). Também disponí
 python -m a7_dataset.directional_batch --manifest authored-jobs.jsonl --asset-checkout /path/asset --dataset-checkout /path/dataset-v062 --output out/directions
 ```
 Renderiza jobs autorais explícitos com o executor fixado do Asset Forge, sem espelhar imagens. Veja [corpus multidirecional](docs/DIRECTIONAL.md).
+
+## Propostas automáticas de quatro direções
+```sh
+python -m a7_dataset.directional_projection --count 50 --seed 729 --size 96 --previews --output out/projections
+```
+Gera jobs completos por identidade, ou diagnósticos de rejeição, sem espelhar PNG. Veja [projeção paramétrica](docs/DIRECTIONAL_PROJECTION.md).
 
 ## Gerenciador central de datasets
 ```sh

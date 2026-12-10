@@ -28,3 +28,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.7.1: migração do painel para Flask/Jinja2 por decisão do proprietário; API v1, fila SQLite e dados mantidos. Templates separados e testes de relocação/prefixo. Corpus de quatro direções continua próximo, sem mudança de infraestrutura.
 
 - V0.7.2: corpus agrupado de quatro vistas a partir de jobs autorais explícitos, executor Asset Forge fixado, validação de identidade/recebimento raster e isolamento de splits. Pendentes: gerador automático de projeções genuínas, homologação visual real, exportador/treinador multidirecional e painel.
+
+- V0.7.3: propostas automáticas de quatro direções com identidade comum, projeção de volumes analíticos, validação raster local e diagnóstico de cobertura. Pendente: medir aceitação/qualidade, paridade ponta a ponta, equipamentos, painel e quinto treinador.
