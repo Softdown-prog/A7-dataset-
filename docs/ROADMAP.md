@@ -58,3 +58,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.8.5: seis pares estruturais V0.8.4 e três humanoides legados inspecionados; acabamento e raios anatômicos candidatos, três hashes adicionais, nove pares com mapas próprios. Próximo: avaliação visual, transições anatômicas e revisão orgânica/rochas. Sem treinamento ou promoção.
 
 - V0.8.6: nove pares anatômicos e matriz orgânica inspecionados; seis pares candidatos rock-v1 com relevo novo, cavidades e blend recalculado. Próximo: inspecionar pares reais, revisão de cobertura e checklist visual; expansão ainda pausada.
+
+- V0.8.7: seis pares reais de rochas conferidos; candidato de cobertura de borda em 13 pares de primitivas/materiais/rochas, fundos claro/escuro, núcleo preservado. Próximo: inspecionar pares, consolidar checklist e cobertura de composições/anatomia com geometria estável. Sem expansão ou treino.

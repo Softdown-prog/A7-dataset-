@@ -100,3 +100,5 @@ A7_OBJECT_STRUCTURE_RECIPE_V1 / A7_OBJECT_STRUCTURE_REVIEW_V1: candidatos estrut
 A7_ANATOMY_FINISH_RECIPE_V1 / A7_ANATOMY_FINISH_REVIEW_V1: candidato frontal train-only, topologia preservada, [contrato](ANATOMY_FINISH_REVIEW.md).
 
 A7_ROCK_FINISH_RECIPE_V1 / A7_ROCK_FINISH_REVIEW_V1: refinamento de rochas train-only, [contrato](ROCK_FINISH_REVIEW.md).
+
+A7_EDGE_COVERAGE_RECIPE_V1 / A7_EDGE_COVERAGE_REVIEW_V1: cobertura visual separada da supervisão nativa, [contrato](EDGE_COVERAGE_REVIEW.md).

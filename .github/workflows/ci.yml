@@ -247,3 +247,10 @@ jobs:
           name: rock-finish-review
           path: out/rock-finish/
           retention-days: 7
+      - name: Review edge-only coverage without modifying native supervision
+        run: python -m a7_dataset.edge_coverage_review --seed 729 --size 96 --factor 2 --output out/edge-coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edge-coverage-review
+          path: out/edge-coverage/
+          retention-days: 7

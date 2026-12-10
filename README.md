@@ -264,3 +264,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Revisão anatômica frontal V0.8.5](docs/ANATOMY_FINISH_REVIEW.md): nove pares candidatos, topologia e pivôs preservados, mapas recalculados.
 
 - [Revisão de rochas V0.8.6](docs/ROCK_FINISH_REVIEW.md): seis pares, facetas, fissuras e musgo condicionado ao relevo, sem promoção.
+
+- [Cobertura de bordas V0.8.7](docs/EDGE_COVERAGE_REVIEW.md): supersampling isolado, núcleo preservado e mapas nativos separados.

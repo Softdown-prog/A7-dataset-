@@ -1,0 +1,13 @@
+# V0.8.7 — cobertura de bordas sem perda do núcleo
+
+V0.8.6: ambos CIs verdes, artifact 16459496408 (run 48651808092). Seis pares de rocha, hashes dos PNGs/mapas e RGBA de cada imagem conferidos. Musgo com agrupamentos mais definidos e relevo irregular, algumas rochas ainda escuras. Gradiente RGB interior aumentou nos três weathered_oval e diminuiu nos três moss_cluster; não é ranking de qualidade.
+
+A7_EDGE_COVERAGE_RECIPE_V1: wrapper de revisão de primitive_finish ou rock_finish_review, factor 2/4. Re-renderiza receita explícita em resolução maior, sem mudar seed, geometria ou materiais. Respeita o contrato existente de até 256 px (por exemplo 96x2, 64x4); não é limite de treinamento. Amostra binária de suporte por subpixel, reduz por média de cobertura, calcula cor com alpha pré-multiplicado em RGB linear e retorna RGBA straight alpha; pixels transparentes RGB zero. Preserva RGBA nativo bit a bit nos pixels de núcleo totalmente cobertos e foreground nativo. Não é blur global. Cores de borda podem variar porque o renderer calcula normais e textura por resolução. O mapa coverage L representa cobertura visual; a máscara nativa binária e mapas de geometria/material continuam center-sampled, prefixados native_. Não tratar coverage como máscara semântica nem interpolar labels. As duas versões são correlacionadas. Não é ainda saída de produção. Não altera os renderizadores anteriores.
+
+```sh
+python -m a7_dataset.edge_coverage_review --seed 729 --size 96 --factor 2 --output out/edge-coverage
+```
+
+A7_EDGE_COVERAGE_REVIEW_V1: 13 pares (11 formas/materiais e 2 rochas) em fundos claro/escuro com zoom nearest, PNGs individuais, mapas nativos, cobertura, hashes, contagens de bordas e núcleo, IoU descritivo do suporte por limiar. Testes sintéticos de mistura linear sem halo, preservação do núcleo e máscaras, determinismo, 64x4 e 96x2. CI ainda precisa executar. Não se estende automaticamente a composições ou anatomia: nesses casos é necessário fixar geometria e contatos em resolução superior sem regenerar poses. Sem avaliação de famílias reservadas, sem treino ou promoção.
+
+Checklist de revisão: legibilidade a tamanho nativo e zoom nearest; contorno sem halo claro/escuro, clipping ou fragmentação; microdetalhes sem ruído excessivo; luz e materiais distinguíveis; mapas coerentes com o contrato; comparar com versão anterior; decisão explícita por família (aceitar para revisão posterior, ajustar, manter legado). CI e métricas não aprovam arte. Preservar versão e evidências. Próximo: conferir pares, checklist consolidado e ampliar cobertura de objetos/anatomia somente após verificar geometria estável.

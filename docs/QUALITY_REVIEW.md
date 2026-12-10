@@ -23,3 +23,5 @@ V0.8.4: 12 pares reais de acabamento V0.8.3 inspecionados com hashes conferidos.
 V0.8.5: seis pares de árvore/casa e três humanoides legados inspecionados. [Revisão anatômica frontal](ANATOMY_FINISH_REVIEW.md) adiciona três sentinelas e nove pares candidatos, revisão visual pendente.
 
 V0.8.6: nove pares anatômicos e matriz orgânica inspecionados, hashes conferidos. [Revisão de rochas](ROCK_FINISH_REVIEW.md) com seis pares candidatos e mapas recalculados; revisão visual pendente.
+
+V0.8.7: seis pares reais de rochas inspecionados, hashes conferidos. [Cobertura de bordas](EDGE_COVERAGE_REVIEW.md) candidata com checklist e 13 pares previstos; sem aprovação automática.
