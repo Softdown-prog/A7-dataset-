@@ -10,6 +10,6 @@ python -m a7_dataset.anatomy_batch --count 1000 --seed 729 --size 96 --output ou
 
 Lotes independentes: train.jsonl, validation.jsonl, test.jsonl com pedidos, receitas, proveniência e hashes. PNG RGBA, máscara, profundidade 16 bits (altura local normalizada a 1), normais RGBA e mapa L de partes visíveis. --recipes-only omite todos os mapas e PNGs. Cada família tem split fixo: balanced/slender/sturdy no treino, compact na validação, long_limbed no teste. Mede extrapolação de proporções em topologia compartilhada, não generalização estrutural inédita. O gerador não treina nem usa o teste para ajustar pesos. A quantidade é configurável; o mínimo de 5 garante um exemplo de cada família. Tamanhos 64..256 são o contrato raster, não limites de CPU/RAM. O código não envia dados ou pesos.
 
-O contrato ainda não é consumido pelos treinadores existentes; próximos passos: exportação vetorial/rig, auditor independente de lote, direções reais, poses e treinador de anatomia. Os conjuntos anteriores permanecem inalterados. Não promover dados ou candidatos automaticamente.
+O contrato de anatomia é independente dos treinadores de primitivas/objetos. Próximos passos: direções reais, poses e avaliação visual. Os conjuntos anteriores permanecem inalterados. Não promover dados ou candidatos automaticamente.
 
-V0.6.1: [representação de esqueleto e exportação verificada por split](ANATOMY_RIG.md) disponíveis. O treinador permanece pendente.
+V0.6.1: [representação de esqueleto e exportação verificada por split](ANATOMY_RIG.md) disponíveis. V0.6.2 acrescenta [treinador de esqueleto](ANATOMY_PILOT.md), não de aparência.

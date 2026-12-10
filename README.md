@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.6.1
+## Piloto v0.6.2
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -140,13 +140,19 @@ Modo raw preserva a predição original; modo topology restringe apenas escolhas
 ```sh
 python -m a7_dataset.anatomy_batch --count 1000 --seed 729 --size 96 --output out/anatomy
 ```
-Gerador independente de humanoides estilizados frontais, com 16 partes, 15 contatos, receitas e mapas. Veja [anatomia](docs/ANATOMY.md). Ainda não há treinador de anatomia.
+Gerador independente de humanoides estilizados frontais, com 16 partes, 15 contatos, receitas e mapas. Veja [anatomia](docs/ANATOMY.md). Há um piloto de regressão de esqueleto, sem render neural completo.
 
 ## Esqueleto matemático
 ```sh
 python -m a7_dataset.anatomy_rig_export --batch out/anatomy --output out/anatomy-rigs --verify-assets
 ```
 Exporta somente treino por padrão, com transforms locais e cinemática direta. Veja [rig](docs/ANATOMY_RIG.md).
+
+## Treino experimental de esqueleto
+```sh
+python -m experiments.anatomy_pilot --batch out/anatomy --output out/anatomy-pilot --epochs 25
+```
+Veja [piloto anatômico](docs/ANATOMY_PILOT.md). Aprende frames locais, não aparência.
 
 ## Auditoria e revisão
 ```sh
@@ -161,4 +167,4 @@ A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, 
 - [Roadmap](docs/ROADMAP.md)
 - [Instruções para agentes](AGENTS.md)
 
-O Asset Forge V4.3 tem ponte experimental para primitivas e objetos com revisões fixadas; anatomia ainda não está integrada. Há treinadores PyTorch opcionais para primitivas e objetos. Não há aprovação artística automática. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
+O Asset Forge V4.3 tem ponte experimental para primitivas e objetos com revisões fixadas; anatomia ainda não está integrada. Há treinadores PyTorch opcionais para primitivas, objetos e esqueletos. Não há aprovação artística automática. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
