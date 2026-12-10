@@ -36,3 +36,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Continuidade operacional: [MCP.md](MCP.md) registra instalação informada do MCP, descoberta e homologação remota pendentes nesta sessão, e fallback privado de evidências verificado. Sem mudança de código ou versão.
 
 - V0.7.5: superfícies orgânicas parametrizadas (pedra/folha), mapas de materiais/albedo, corpus por família e revisão real em CI. Próximos: cascas/raízes, composições hierárquicas de folhagem, integração de contratos e treino após avaliação visual. Benchmark direcional anterior 15/15 válido estruturalmente, não aprovação artística.
+
+- V0.7.6: perfil separado wood-v1, casca, anéis, curvas e raízes com mapas supervisionados e prévias RGBA individuais de treino. Próximos: composição hierárquica de folhagem, refinamento pedra/musgo, comparação artística e integração dos contratos. Sem alteração de surface-v1.

@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.7.5
+## Piloto v0.7.6
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -241,3 +241,5 @@ O painel inclui laboratório de quatro direções com diagnósticos de visibilid
 python -m a7_dataset.organic_batch --count 24 --seed 729 --size 96 --review --output out/organic
 ```
 Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras de material. [Contrato e revisão](docs/ORGANIC.md).
+
+- [Madeira orgânica V0.7.6](docs/ORGANIC_WOOD.md): `python -m a7_dataset.organic_batch --profile wood-v1 --count 24 --review --output out/wood`.

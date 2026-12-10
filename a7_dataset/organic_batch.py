@@ -11,12 +11,21 @@ from PIL import Image
 from . import __version__
 from .batch import digest,json_bytes
 from .maps import encode
+from . import organic, organic_wood
 from .organic import FAMILIES,recipe_for,render
+
+PROFILES={"surface-v1":organic,"wood-v1":organic_wood}
 
 SCHEMA="A7_ORGANIC_BATCH_V1"
 
-def generate(output,count,seed,size=96,recipes_only=False,review=False):
-    if (type(count) is not int or count<len(FAMILIES) or type(seed) is not int
+def generate(output,count,seed,size=96,recipes_only=False,review=False,profile="surface-v1"):
+    if profile not in PROFILES:
+        raise ValueError("unknown organic profile")
+    module=PROFILES[profile]
+    families=module.FAMILIES
+    schema=SCHEMA if profile=="surface-v1" else "A7_ORGANIC_WOOD_BATCH_V1"
+    sample_schema="A7_ORGANIC_SAMPLE_V1" if profile=="surface-v1" else "A7_ORGANIC_WOOD_SAMPLE_V1"
+    if (type(count) is not int or count<len(families) or type(seed) is not int
             or type(size) is not int or not 64<=size<=256 or type(recipes_only) is not bool
             or type(review) is not bool or (review and recipes_only)):
         raise ValueError("invalid organic batch configuration")
@@ -36,11 +45,11 @@ def generate(output,count,seed,size=96,recipes_only=False,review=False):
         with ExitStack() as stack:
             streams={s:stack.enter_context((stage/(s+".jsonl")).open("wb")) for s in hashes}
             for i in range(count):
-                family=tuple(FAMILIES)[i%len(FAMILIES)]
-                split=FAMILIES[family]
-                local=int(digest(json_bytes([SCHEMA,seed,i,family]))[:16],16)
-                recipe=recipe_for(family,local,size)
-                arrays=render(recipe)
+                family=tuple(families)[i%len(families)]
+                split=families[family]
+                local=int(digest(json_bytes([schema,seed,i,family]))[:16],16)
+                recipe=module.recipe_for(family,local,size)
+                arrays=module.render(recipe)
                 key=digest(json_bytes(recipe))
                 pixel=digest(arrays["image"].tobytes())
                 if key in ids or pixel in pixels:
@@ -53,7 +62,7 @@ def generate(output,count,seed,size=96,recipes_only=False,review=False):
                         raw=encode(array)
                         (stage/rel).write_bytes(raw)
                         assets[kind]={"path":rel,"sha256":digest(raw)}
-                row={"schema":"A7_ORGANIC_SAMPLE_V1","sample_id":key,"split":split,
+                row={"schema":sample_schema,"sample_id":key,"split":split,
                      "input":{"kind":"organic","family":family,"canvas":size},
                      "target":{"recipe":recipe},"assets":assets,
                      "rgba_sha256":pixel,"provenance":{"source":"original_analytic_formula",
@@ -64,9 +73,9 @@ def generate(output,count,seed,size=96,recipes_only=False,review=False):
                 # Only training examples are used for the development review sheet.
                 if review and split=="train" and len(examples)<12:
                     examples.append(Image.fromarray(arrays["image"]))
-        report={"schema":SCHEMA,"generator":__version__,"count":count,"seed":seed,"size":size,
+        report={"schema":schema,"generator":__version__,"count":count,"seed":seed,"size":size,
                 "recipes_only":recipes_only,"evaluation":"held_out_formula_families",
-                "families":FAMILIES,"material_labels":{"background":0,"base":1,"accent":2},
+                "families":families,"material_labels":({"background":0,"base":1,"accent":2} if profile=="surface-v1" else {"background":0,"bark":1,"cut":2}),
                 "splits":{s:{"count":counts[s],"sha256":h.hexdigest()} for s,h in hashes.items()},
                 "art_approved":False,"training_approved":False}
         if review:
@@ -95,9 +104,10 @@ def main():
     p.add_argument("--size",type=int,default=96)
     p.add_argument("--recipes-only",action="store_true")
     p.add_argument("--review",action="store_true")
+    p.add_argument("--profile",choices=tuple(PROFILES),default="surface-v1")
     a=p.parse_args()
     try:
-        print(json.dumps(generate(a.output,a.count,a.seed,a.size,a.recipes_only,a.review)))
+        print(json.dumps(generate(a.output,a.count,a.seed,a.size,a.recipes_only,a.review,a.profile)))
     except (ValueError,OSError,TypeError,KeyError) as exc:
         p.exit(2,f"organic batch rejected: {exc}\n")
 

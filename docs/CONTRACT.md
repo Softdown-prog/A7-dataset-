@@ -78,3 +78,5 @@ A7_DIRECTIONAL_REVIEW_V1: diagnósticos de composição e revisão local das qua
 A7_ASSET_REQUEST_V1 / A7_ASSET_REQUEST_RESULT_V1: pedido explícito de render original público e recibo de artefatos, ver [ASSET_REQUESTS.md](ASSET_REQUESTS.md).
 
 A7_ORGANIC_RECIPE_V1 / A7_ORGANIC_BATCH_V1 / A7_ORGANIC_SAMPLE_V1: superfícies orgânicas e mapas de materiais, independentes dos contratos históricos; ver [ORGANIC.md](ORGANIC.md).
+
+A7_ORGANIC_WOOD_RECIPE_V1 / A7_ORGANIC_WOOD_BATCH_V1 / A7_ORGANIC_WOOD_SAMPLE_V1: perfil wood-v1 separado, [contrato](ORGANIC_WOOD.md).

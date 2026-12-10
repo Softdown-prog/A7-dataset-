@@ -112,3 +112,24 @@ jobs:
             out/organic-smoke/train-review.png
             out/organic-smoke/batch.json
           retention-days: 7
+      - name: Render organic wood smoke and stage train-only transparent assets
+        run: |
+          python -m a7_dataset.organic_batch --profile wood-v1 --count 12 --seed 729 --size 96 --review --output out/wood-smoke
+          python - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          root=Path("out/wood-smoke")
+          dst=Path("out/wood-train")
+          (dst/"assets").mkdir(parents=True)
+          for row in map(json.loads,(root/"train.jsonl").read_text().splitlines()):
+              for asset in row["assets"].values():
+                  p=Path(asset["path"])
+                  shutil.copyfile(root/p,dst/p)
+          for name in ("train.jsonl","batch.json","train-review.png"):
+              shutil.copyfile(root/name,dst/name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: organic-wood-train-review
+          path: out/wood-train/
+          retention-days: 7
