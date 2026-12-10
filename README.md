@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.6.7
+## Piloto v0.6.8
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -160,6 +160,12 @@ python -m a7_dataset.anatomy_inference --model-run out/anatomy-pilot --attribute
 ```
 Recebe pesos explicitamente escolhidos e produz rig matemático, sem aparência. Veja [inferência anatômica](docs/ANATOMY_INFERENCE.md).
 
+## Corpus de aparência de personagens
+```sh
+python -m a7_dataset.appearance_batch --count 150 --seed 729 --size 96 --output out/appearance
+```
+Roupas por cor/material e equipamento local de mão, compatíveis com os contratos de autoria do Asset Forge. Veja [aparência](docs/APPEARANCE.md).
+
 ## Gerenciador central de datasets
 ```sh
 python -m a7_dataset.manager --root out/library generate --id geometry-001 --kind primitive --train-count 1000 --validation-count 200 --test-count 200
@@ -192,4 +198,4 @@ A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, 
 - [Roadmap](docs/ROADMAP.md)
 - [Instruções para agentes](AGENTS.md)
 
-O Asset Forge V5.2 tem ponte experimental de primitivas, objetos e anatomia com revisões fixadas; roupas e quatro vistas são autoria procedural, não aprendizado. O executor NumPy anatômico agora pertence ao Dataset Forge; a migração do adaptador V5.0 depende de homologação. Há treinadores PyTorch opcionais para primitivas, objetos e esqueletos. Não há aprovação artística automática. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
+O Asset Forge V5.3 tem ponte experimental de primitivas, objetos e anatomia com revisões fixadas; roupas e quatro vistas são autoria procedural, não aprendizado. O executor NumPy anatômico agora pertence ao Dataset Forge; a migração do adaptador V5.0 depende de homologação. Há treinadores PyTorch opcionais para primitivas, objetos e esqueletos. Não há aprovação artística automática. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.

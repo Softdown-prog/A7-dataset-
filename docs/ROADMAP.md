@@ -18,3 +18,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.6.6: API local autenticada e painel web inicial com presets, prévia real, edição de parâmetros, fila e catálogo. Pendentes: editor por arraste, biblioteca de receitas autorais/variações, acesso de agentes e implantação VPS.
 
 - V0.6.7: inferência NumPy canônica de anatomia, integridade de pesos e teste de paridade com checkpoint sintético treinado. Pendentes: migrar adaptador Asset Forge após CI/paridade, homologar pesos VPS e ampliar corpus de aparência/vistas.
+
+- V0.6.8: corpus frontal de aparência com patches de roupas e equipamento simples local, máscaras e divisão por famílias de proporção; contratos de autoria do Asset Forge V5.1/V5.3. Pendentes: exportação/treinador de aparência, integração gerenciador/painel, paridade raster e corpus multidirecional.
