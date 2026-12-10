@@ -42,17 +42,37 @@ rotas administrativas ou terminal. O Bridge de compilação atual não
 deve ser reutilizado para leitura sem uma política de projetos e uma
 identidade de acesso dedicada. O comando local não é um endpoint externo.
 
-Para o fallback, o publicador deve ler **apenas** o resultado de exportação,
-nunca montar a raiz de modelos ou o arquivo de credenciais. Use um
-repositório privado confirmado no início de cada execução, GitHub App
-instalado somente nele (Contents: write para publicação, Contents: read
-para clientes consumidores). Sem token de destino em workflow público.
+Para o fallback, o publicador lê **apenas** o resultado de exportação,
+nunca montar a raiz de modelos ou o arquivo de credenciais. O destino fixo é `Softdown-prog/A7-training-evidence`, confirmado pela API
+como privado antes da escrita e antes de atualizar a branch. Use GitHub App
+instalado somente nesse destino (Contents: write para publicação, Contents:
+read para clientes consumidores). Não entregue o token de destino a workflows de PR.
 Dispare a partir de um evento autenticado do gerenciador após conclusão
 atômica, não de `pull_request`, e deixe desativado até confirmação do
-runner, visibilidade e credenciais. O índice precisa guardar os caminhos
-por checkpoint e uma referência `latest`; mantenha o histórico e jamais
-adicione NPZ, saídas de terminal ou segredos. Verifique os PNGs e hashes
-após upload. Não está instalado, habilitado ou homologado neste PR.
+runner, visibilidade e credenciais. O publicador adota `managed/v1/index.json` e `managed/v1/runs/<id>/index.json`,
+sem sobrescrever o índice manual. O índice por checkpoint, PNGs e ponteiro
+latest são publicados em um único commit por atualização sem force. Em
+concorrência, relê a branch e adapta o índice; reenvio idêntico verifica
+os arquivos remotos, e reenvio conflitante para o mesmo ID é recusado.
+Latest usa a ordem cronológica dos recibos, sem regressão por uma
+publicação atrasada. O limite de 500 entradas é do índice de consulta,
+não do treinamento. A API confirma os blobs após a publicação.
+
+```sh
+# Padrão: valida artefatos locais, sem credencial e sem rede.
+python -m a7_dataset.evidence_publish --root /data/library --checkpoint run-a
+# Opcional, somente no executor confiável de produção, após aprovar a integração.
+# Injetar o token de instalação apenas como segredo A7_EVIDENCE_GITHUB_TOKEN.
+python -m a7_dataset.evidence_publish --root /data/library --checkpoint run-a \\
+  --compare-to run-anterior --publish
+```
+
+Nenhum workflow foi instalado ou habilitado neste PR. Não use a automação
+sem runner existente validado, branch confiável revisada, destino mantido
+privado e token de curta duração. Não altere a visibilidade do destino
+quando houver dados ou publicação em execução. A primeira publicação de
+produção exige confirmar a leitura externa e checar visibilidade e hashes.
+As prévias e o relatório nunca são enviados ao workflow público.
 
 Para homologar de fora, conecte o GitHub só ao repositório privado e faça
 o ChatGPT ler o índice de um treino real, depois o relatório e o PNG
@@ -66,4 +86,5 @@ Não trate resposta local nem simulação como prova de conexão externa.
 - Proveniência e publicação atômica local: `a7_dataset/manager.py`.
 - Estado vivo da fila persistente: `a7_dataset/job_queue.py`.
 - Contratos de geração e treino: `docs/CONTRACT.md`.
-- Testes da integração: `tests/test_observability.py`.
+- Publicador opt-in: `a7_dataset/evidence_publish.py`.
+- Testes da integração: `tests/test_observability.py` e `tests/test_evidence_publish.py`.
