@@ -157,3 +157,27 @@ jobs:
             out/foliage-train/
             out/organic-integrity.json
           retention-days: 7
+      - name: Render and audit weathered rock smoke
+        run: |
+          python -m a7_dataset.organic_batch --profile rock-v1 --count 12 --seed 729 --size 96 --review --output out/rock-smoke
+          python -m a7_dataset.organic_audit out/rock-smoke > out/rock-integrity.json
+          python - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          root=Path("out/rock-smoke")
+          dst=Path("out/rock-train")
+          (dst/"assets").mkdir(parents=True)
+          for row in map(json.loads,(root/"train.jsonl").read_text().splitlines()):
+              for asset in row["assets"].values():
+                  p=Path(asset["path"])
+                  shutil.copyfile(root/p,dst/p)
+          for name in ("train.jsonl","batch.json","train-review.png"):
+              shutil.copyfile(root/name,dst/name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: organic-rock-train-review
+          path: |
+            out/rock-train/
+            out/rock-integrity.json
+          retention-days: 7

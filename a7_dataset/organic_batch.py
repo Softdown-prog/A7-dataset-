@@ -11,11 +11,12 @@ from PIL import Image
 from . import __version__
 from .batch import digest,json_bytes
 from .maps import encode
-from . import organic, organic_wood, organic_foliage
+from . import organic, organic_wood, organic_foliage, organic_rock
 from .organic import FAMILIES,recipe_for,render
 
-PROFILES={"surface-v1":organic,"wood-v1":organic_wood,"foliage-v1":organic_foliage}
+PROFILES={"surface-v1":organic,"wood-v1":organic_wood,"foliage-v1":organic_foliage,"rock-v1":organic_rock}
 PROFILE_CONTRACTS={
+    "rock-v1":("A7_ORGANIC_ROCK_BATCH_V1","A7_ORGANIC_ROCK_SAMPLE_V1",{"background":0,"stone":1,"moss":2}),
     "surface-v1":("A7_ORGANIC_BATCH_V1","A7_ORGANIC_SAMPLE_V1",{"background":0,"base":1,"accent":2}),
     "wood-v1":("A7_ORGANIC_WOOD_BATCH_V1","A7_ORGANIC_WOOD_SAMPLE_V1",{"background":0,"bark":1,"cut":2}),
     "foliage-v1":("A7_ORGANIC_FOLIAGE_BATCH_V1","A7_ORGANIC_FOLIAGE_SAMPLE_V1",{"background":0,"stem":1,"leaf":2,"vein":3}),

@@ -40,3 +40,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.7.6: perfil separado wood-v1, casca, anéis, curvas e raízes com mapas supervisionados e prévias RGBA individuais de treino. Próximos: composição hierárquica de folhagem, refinamento pedra/musgo, comparação artística e integração dos contratos. Sem alteração de surface-v1.
 
 - V0.7.7: perfil foliage-v1, hierarquia raiz/ramo/folha, sobreposição analítica, mapa de partes e materiais; auditoria estendida a madeira e folhagem. Próximo: refinamento pedra/musgo, revisão visual e exportação para treinador orgânico; integração painel/Asset Forge pendente.
+
+- V0.7.8: rock-v1, micro-relevo multiescala, fissuras/estratos e mistura contínua de materiais com mapa supervisionado; CI e auditoria. Próximo: exportador orgânico verificado e piloto PyTorch com baseline e avaliação por família. Frente restrita ao Dataset Forge.

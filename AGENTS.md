@@ -21,3 +21,7 @@ Leia README.md, docs/CONTRACT.md e docs/ROADMAP.md antes de editar.
 ## Pedidos de assets por GitHub
 
 - Leia [docs/ASSET_REQUESTS.md](docs/ASSET_REQUESTS.md). Só criar pedido novo com autorização explícita; use target github para originais públicos ou vps somente após homologação/ativação pelo operador. Não enviar pesos, dados privados ou comandos arbitrários; não promover arte. Não modificar o workflow manual protegido do runtime existente.
+
+## Escopo de desenvolvimento paralelo
+
+O proprietário definiu em 10/12/2026 que esta frente trabalha somente no Dataset Forge (`A7-dataset-`). A frente Asset Forge é responsabilidade de outro agente; documentar contratos de consumo aqui, sem editar o outro repositório ou perfis de jogos. Não publicar dados ou pesos automaticamente.
