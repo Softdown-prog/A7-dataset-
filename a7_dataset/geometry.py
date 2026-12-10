@@ -13,7 +13,7 @@ EXTENDED_SPLITS = {
 }
 OBJECT_SPLITS = {"sword": "train", "shield": "train", "tree": "train",
                  "house": "train", "chest": "validation", "tower": "test"}
-PROFILES = {"classic": SPLITS, "extended": EXTENDED_SPLITS, "objects": OBJECT_SPLITS, "objects-v2": OBJECT_SPLITS}
+PROFILES = {"classic": SPLITS, "extended": EXTENDED_SPLITS, "objects": OBJECT_SPLITS, "objects-v2": OBJECT_SPLITS, "objects-diverse-v1": OBJECT_SPLITS}
 
 def surface(recipe):
     n = recipe["size"]

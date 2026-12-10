@@ -40,3 +40,7 @@ Receitas de composição V2 acrescentam variant e sockets; os mapas mantêm a se
 ## Corpus supervisionado (v0.5.0)
 
 Exportação A7_SUPERVISED_DRAW_V1 / A7_SUPERVISED_CORPUS_V1, separada dos lotes. Ver [SUPERVISED.md](SUPERVISED.md). Não confundir input com metadados nem target com contrato Canvas do Asset Forge.
+
+## Perfil objects-diverse-v1 (V0.5.9)
+
+Receitas de composição V2 e mapas existentes, nova sequência independente por seed e índice. Layout completo ou reduzido por componente opcional; não altera os contratos anteriores. Ver [DIVERSITY.md](DIVERSITY.md).

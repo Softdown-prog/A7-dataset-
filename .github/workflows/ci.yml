@@ -68,3 +68,14 @@ jobs:
           retention-days: 7
       - run: python -m a7_dataset export-vectors --corpus out/id-corpus --split train --output out/vector-train-smoke
       - run: python -m a7_dataset export-vectors --corpus out/id-corpus --split validation --output out/vector-validation-smoke
+      - run: python -m a7_dataset generate --profile objects-diverse-v1 --count 24 --seed 729 --size 96 --maps --output out/diverse-smoke
+      - run: python -m a7_dataset audit out/diverse-smoke
+      - run: python -m a7_dataset.diversity_report out/diverse-smoke > out/diversity-report.json
+      - run: python -m a7_dataset review --batch out/diverse-smoke --per-family 4 --output out/diverse-review.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diverse-object-review
+          path: |
+            out/diverse-review.png
+            out/diversity-report.json
+          retention-days: 7

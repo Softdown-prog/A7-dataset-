@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 from .batch import digest, json_bytes
 from .geometry import PROFILES, EXTENDED_SPLITS, OBJECT_SPLITS
 from .composition import validate_object, assemble
+from .diverse_objects import PROFILE as DIVERSE_PROFILE
 from .materials import MATERIALS, validate_material
 
 MAX_FILE = 4 * 1024 * 1024
@@ -73,11 +74,11 @@ def rows(root):
                     or family not in families or row["split"] != families[family]
                     or row["provenance"]["source"] != "original_analytic_formula"):
                 raise ValueError("invalid sample identity or split")
-            if profile in ("objects", "objects-v2"):
+            if profile in ("objects", "objects-v2", DIVERSE_PROFILE):
                 validate_object(recipe)
-                if recipe["version"] != (2 if profile == "objects-v2" else 1):
+                if recipe["version"] != (2 if profile in ("objects-v2", DIVERSE_PROFILE) else 1):
                     raise ValueError("object version/profile mismatch")
-                if profile == "objects-v2":
+                if profile in ("objects-v2", DIVERSE_PROFILE):
                     assemble(recipe)
             elif "parts" in recipe:
                 raise ValueError("unexpected composition")
@@ -99,7 +100,7 @@ def rows(root):
                 if summary.get("maps", False) != ("maps" in row):
                     raise ValueError("map presence mismatch")
                 if "maps" in row:
-                    expected_maps = {"mask", "depth", "normal"} | ({"parts"} if profile in ("objects", "objects-v2") else set())
+                    expected_maps = {"mask", "depth", "normal"} | ({"parts"} if profile in ("objects", "objects-v2", DIVERSE_PROFILE) else set())
                     if set(row["maps"]) != expected_maps:
                         raise ValueError("incomplete map set")
                     for kind, item in row["maps"].items():
