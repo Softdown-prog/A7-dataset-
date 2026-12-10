@@ -24,3 +24,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.6.9: exportação verificada por split e quarto piloto neural (aparência), baseline por estilo e métricas de raster condicionadas ao corpo fornecido. Pendentes: inferência NumPy, gerenciador/painel, paridade Asset Forge e corpus de vistas.
 
 - V0.7.0: quarto modelo integrado ao gerenciador, fila, painel e workflow manual; inferência NumPy e prévia de traje condicionada ao corpo explícito. Pendentes: paridade raster Asset Forge, migração do adaptador anatômico, corpus multidirecional, biblioteca de receitas autorais e homologação VPS.
+
+- V0.7.1: migração do painel para Flask/Jinja2 por decisão do proprietário; API v1, fila SQLite e dados mantidos. Templates separados e testes de relocação/prefixo. Corpus de quatro direções continua próximo, sem mudança de infraestrutura.

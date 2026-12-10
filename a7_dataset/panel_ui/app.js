@@ -3,7 +3,8 @@ const $=id=>document.getElementById(id);
 let caps=null,last=null,appearanceRuns=[];
 const msg=s=>{$("status").textContent=s;};
 async function api(path,data){
-  const response=await fetch("/api/v1/"+path,{method:data===undefined?"GET":"POST",
+  const base=document.querySelector('meta[name="a7-api-base"]').content;
+  const response=await fetch(base+path,{method:data===undefined?"GET":"POST",
     headers:{"Authorization":"Bearer "+$("token").value,"Content-Type":"application/json"},
     ...(data===undefined?{}:{body:JSON.stringify(data)})});
   const value=await response.json();

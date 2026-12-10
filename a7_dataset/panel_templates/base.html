@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="a7-api-base" content="{{ request.script_root }}/api/v1/">
+  <title>{% block title %}A7 Dataset Forge{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('asset_file', filename='style.css') }}">
+  <script src="{{ url_for('asset_file', filename='app.js') }}" defer></script>
+</head>
+<body>
+<header><h1>A7 Dataset Forge</h1><p>Estúdio de receitas e datasets · local · CPU · v{{ version }}</p></header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

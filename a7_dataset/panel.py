@@ -2,13 +2,10 @@
 import argparse
 import base64
 import hmac
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import math
 import os
 from pathlib import Path
 import sqlite3
-from urllib.parse import urlsplit
 
 from . import __version__, manager, job_queue, anatomy
 from .batch import recipe_for, digest, json_bytes
@@ -16,12 +13,13 @@ from .commands import encode, decode
 from .geometry import PROFILES as GEOMETRY_PROFILES
 from .render import render
 from .maps import encode as png_encode, supervision_maps
-from .character_appearance import STYLES,make_sample,render_sample
+from .character_appearance import STYLES,render_sample
 from .appearance_inference import AppearanceModel
 from .anatomy_rig import extract_rig
 
 MAX_REQUEST=1024*1024
-STATIC=Path(__file__).with_name("panel_ui")
+STATIC=Path(__file__).resolve().with_name("panel_ui")
+TEMPLATES=Path(__file__).resolve().with_name("panel_templates")
 PROFILES={"extended":"primitive","objects-v2":"object",
           "objects-diverse-v1":"object","anatomy-v1":"anatomy"}
 
@@ -112,6 +110,9 @@ def appearance_preview(root,data):
             result["preview"]={"status":"rejected","reason":str(exc)}
     return result
 
+class UnknownEndpoint(LookupError):
+    pass
+
 def route(root,method,path,data=None):
     if method=="GET":
         if path=="/api/v1/capabilities":
@@ -142,80 +143,101 @@ def route(root,method,path,data=None):
             if data!={"confirm":True}:
                 raise ValueError("explicit execution confirmation required")
             return job_queue.run_next(root)
-    raise LookupError("unknown endpoint")
+    raise UnknownEndpoint("unknown endpoint")
 
-def handler(root,token):
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self,fmt,*args):
-            # Do not log credentials, JSON bodies or raw URL queries.
-            pass
-        def reply(self,status,raw,mime="application/json; charset=utf-8"):
-            self.send_response(status)
-            self.send_header("Content-Type",mime)
-            self.send_header("Content-Length",str(len(raw)))
-            self.send_header("Cache-Control","no-store")
-            self.send_header("X-Content-Type-Options","nosniff")
-            self.send_header("Referrer-Policy","no-referrer")
-            self.send_header("X-Frame-Options","DENY")
-            self.send_header("Content-Security-Policy","default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
-            self.end_headers()
-            try:
-                self.wfile.write(raw)
-            except (BrokenPipeError,ConnectionResetError):
-                pass
-        def response(self,status,data):
-            self.reply(status,json_bytes(data))
-        def handle_request(self,method):
-            path=urlsplit(self.path).path
-            if method=="GET" and path in ("/","/app.js","/style.css"):
-                filename,mime={"/":("index.html","text/html; charset=utf-8"),
-                               "/app.js":("app.js","text/javascript; charset=utf-8"),
-                               "/style.css":("style.css","text/css; charset=utf-8")}[path]
-                self.reply(200,(STATIC/filename).read_bytes(),mime)
-                return
-            authorization=self.headers.get("Authorization","")
-            if not hmac.compare_digest(authorization.encode(),("Bearer "+token).encode()):
-                self.response(401,{"error":"authentication required"})
-                return
-            origin=self.headers.get("Origin")
-            if origin and origin not in ("http://"+self.headers.get("Host",""),"https://"+self.headers.get("Host","")):
-                self.response(403,{"error":"cross-origin request rejected"})
-                return
-            try:
-                data=None
-                if method=="POST":
-                    if self.headers.get_content_type()!="application/json" or self.headers.get("Transfer-Encoding"):
-                        raise ValueError("expected JSON body with content length")
-                    size=int(self.headers.get("Content-Length","0"))
-                    if not 0<size<=MAX_REQUEST:
-                        raise ValueError("invalid request size")
-                    data=strict_json(self.rfile.read(size))
-                result=route(root,method,path,data)
-                self.response(200,result)
-            except LookupError as exc:
-                self.response(404,{"error":str(exc)})
-            except (ValueError,TypeError,KeyError,IndexError,AttributeError,ArithmeticError,RecursionError) as exc:
-                self.response(400,{"error":str(exc)})
-            except (OSError,sqlite3.Error) as exc:
-                self.response(409,{"error":str(exc)})
-        def do_GET(self):
-            self.handle_request("GET")
-        def do_POST(self):
-            self.handle_request("POST")
-    return Handler
+def create_app(root=None,token=None):
+    """Flask factory; opening the app must not modify the persistent library."""
+    from flask import Flask, Response, render_template, request, send_from_directory
+    from jinja2 import StrictUndefined
+    from werkzeug.exceptions import HTTPException
+    if root is None:
+        root=os.environ.get("A7_PANEL_ROOT")
+    if token is None:
+        token=os.environ.get("A7_PANEL_TOKEN","")
+    if not root or not isinstance(token,str) or len(token)<24:
+        raise ValueError("Set A7_PANEL_ROOT and a strong A7_PANEL_TOKEN (at least 24 characters)")
+    root=Path(root).resolve()
+    app=Flask(__name__,static_folder=None,template_folder=str(TEMPLATES))
+    app.config.update(MAX_CONTENT_LENGTH=MAX_REQUEST,DEBUG=False)
+    app.jinja_env.undefined=StrictUndefined
+
+    def response(data,status=200):
+        return Response(json_bytes(data),status=status,content_type="application/json; charset=utf-8")
+
+    @app.after_request
+    def security_headers(r):
+        r.headers["Cache-Control"]="no-store"
+        r.headers["X-Content-Type-Options"]="nosniff"
+        r.headers["Referrer-Policy"]="no-referrer"
+        r.headers["X-Frame-Options"]="DENY"
+        r.headers["Content-Security-Policy"]="default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+        return r
+
+    @app.get("/")
+    def index():
+        return render_template("index.html",version=__version__)
+
+    @app.get("/<any(app.js,style.css):filename>")
+    def asset_file(filename):
+        return send_from_directory(STATIC,filename)
+
+    @app.before_request
+    def protect_api():
+        if request.path=="/api/v1" or request.path.startswith("/api/v1/"):
+            if not hmac.compare_digest(request.headers.get("Authorization","").encode(),
+                                       ("Bearer "+token).encode()):
+                return response({"error":"authentication required"},401)
+            origin=request.headers.get("Origin")
+            if origin and origin not in ("http://"+request.host,"https://"+request.host):
+                return response({"error":"cross-origin request rejected"},403)
+        return None
+
+    @app.route("/api/v1/<path:endpoint>",methods=["GET","POST"],provide_automatic_options=False)
+    def api(endpoint):
+        try:
+            data=None
+            if request.method=="POST":
+                if request.mimetype!="application/json" or request.headers.get("Transfer-Encoding"):
+                    raise ValueError("expected JSON body with content length")
+                size=request.content_length
+                if size is None or size<=0:
+                    raise ValueError("invalid request size")
+                if size>MAX_REQUEST:
+                    return response({"error":"request exceeds format budget"},413)
+                raw=request.get_data(cache=False)
+                if len(raw)!=size:
+                    raise ValueError("incomplete JSON body")
+                data=strict_json(raw)
+            return response(route(root,request.method,"/api/v1/"+endpoint,data))
+        except UnknownEndpoint as exc:
+            return response({"error":str(exc)},404)
+        except (ValueError,TypeError,KeyError,IndexError,AttributeError,ArithmeticError,RecursionError) as exc:
+            return response({"error":str(exc)},400)
+        except (OSError,sqlite3.Error) as exc:
+            return response({"error":str(exc)},409)
+
+    @app.errorhandler(HTTPException)
+    def http_error(exc):
+        return response({"error":exc.name},exc.code)
+
+    return app
 
 def main():
-    p=argparse.ArgumentParser(description="Local A7 Dataset Forge panel")
+    p=argparse.ArgumentParser(description="Local A7 Dataset Forge panel (Flask/Jinja2)")
     p.add_argument("--root",required=True)
     p.add_argument("--port",type=int,default=8765)
     a=p.parse_args()
-    token=os.environ.get("A7_PANEL_TOKEN","")
-    if len(token)<24:
-        p.exit(2,"Set a strong A7_PANEL_TOKEN (at least 24 characters).\n")
-    # Local only, including inside a container. Use an authorized SSH tunnel.
-    with ThreadingHTTPServer(("127.0.0.1",a.port),handler(Path(a.root).resolve(),token)) as server:
-        print(f"Dataset Forge panel: http://127.0.0.1:{server.server_port}",flush=True)
-        server.serve_forever()
+    try:
+        app=create_app(a.root)
+    except (ValueError,ImportError) as exc:
+        p.exit(2,f"error: {exc}\nInstall requirements-panel.txt and configure A7_PANEL_TOKEN.\n")
+    # Local development server only. No debugger/reloader or public bind.
+    from werkzeug.serving import WSGIRequestHandler
+    class QuietHandler(WSGIRequestHandler):
+        def log_request(self,code="-",size="-"):
+            pass
+    app.run(host="127.0.0.1",port=a.port,debug=False,use_reloader=False,
+            threaded=True,request_handler=QuietHandler)
 
 if __name__=="__main__":
     main()

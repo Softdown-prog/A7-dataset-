@@ -1,12 +1,10 @@
 import base64
 import json
 import tempfile
-import threading
+import os
+import sqlite3
 import unittest
 from pathlib import Path
-from http.server import ThreadingHTTPServer
-from urllib.request import Request,urlopen
-from urllib.error import HTTPError
 from a7_dataset import panel,job_queue
 from a7_dataset.batch import digest
 
@@ -24,34 +22,62 @@ class PanelTests(unittest.TestCase):
             panel.strict_json(b'{"a":1,"a":2}')
     def test_http_auth_and_explicit_job(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp)
+            root=Path(tmp)/"library"
             token="local-test-token-1234567890"
-            server=ThreadingHTTPServer(("127.0.0.1",0),panel.handler(root,token))
-            thread=threading.Thread(target=server.serve_forever,daemon=True)
-            thread.start()
-            base="http://127.0.0.1:"+str(server.server_port)
-            def call(path,data=None,auth=True):
-                headers={"Content-Type":"application/json"}
-                if auth:
-                    headers["Authorization"]="Bearer "+token
-                with urlopen(Request(base+path,None if data is None else json.dumps(data).encode(),headers)) as r:
-                    return json.load(r)
+            app=panel.create_app(root,token)
+            app.testing=True
+            client=app.test_client()
+            headers={"Authorization":"Bearer "+token}
+            self.assertEqual(client.get("/api/v1/catalog").status_code,401)
+            self.assertEqual(client.get("/api/v1/jobs",headers=headers).json,[])
+            self.assertFalse(root.exists())
+            self.assertEqual(client.post("/api/v1/jobs",headers=headers,
+                json={"id":"j","request":{"operation":"generate","parameters":
+                    {"name":"a","kind":"anatomy","size":64,"count":5,"recipes_only":True}}}).status_code,200)
+            self.assertEqual(job_queue.get(root,"j")["status"],"queued")
+            self.assertFalse((root/"datasets").exists())
+            self.assertEqual(client.post("/api/v1/run-next",headers=headers,json={}).status_code,400)
+            self.assertEqual(client.post("/api/v1/run-next",headers=headers,json={"confirm":True}).json["status"],"completed")
+            self.assertEqual(len(client.get("/api/v1/catalog",headers=headers).json["datasets"]),1)
+            self.assertEqual(client.post("/api/v1/jobs",headers={**headers,"Origin":"https://other.example"},json={}).status_code,403)
+            self.assertEqual(client.post("/api/v1/preview",headers=headers,content_type="application/json",data=b'{"recipe":{},"recipe":{}}').status_code,400)
+            self.assertEqual(client.post("/api/v1/preview",headers=headers,content_type="application/json",data=b"x"*(panel.MAX_REQUEST+1)).status_code,413)
+            self.assertEqual(client.get("/api/v1/missing",headers=headers).status_code,404)
+            self.assertEqual(client.get("/api/v1/jobs/j",headers=headers).json["status"],"completed")
+            html=client.get("/")
+            self.assertIn(b"A7 Dataset Forge",html.data)
+            self.assertNotIn(token.encode(),html.data)
+            self.assertIn("frame-ancestors 'none'",html.headers["Content-Security-Policy"])
+            self.assertEqual(client.get("/app.js").status_code,200)
+            self.assertEqual(client.get("/style.css").status_code,200)
+            self.assertEqual(client.get("/panel_templates/base.html").status_code,404)
+
+    def test_template_relocation_and_existing_sqlite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="local-test-token-1234567890"
+            job_queue.enqueue(root,"existing",{"operation":"generate","parameters":
+                {"name":"a","kind":"anatomy","count":5,"recipes_only":True}})
+            db=root/"jobs/queue.sqlite3"
+            before=db.read_bytes()
+            cwd=os.getcwd()
             try:
-                with self.assertRaises(HTTPError) as err:
-                    call("/api/v1/catalog",auth=False)
-                self.assertEqual(err.exception.code,401)
-                self.assertEqual(call("/api/v1/jobs"),[])
-                call("/api/v1/jobs",{"id":"j","request":{"operation":"generate","parameters":
-                     {"name":"a","kind":"anatomy","size":64,"count":5,"recipes_only":True}}})
-                self.assertEqual(job_queue.get(root,"j")["status"],"queued")
-                self.assertFalse((root/"datasets").exists())
-                with self.assertRaises(HTTPError):
-                    call("/api/v1/run-next",{})
-                self.assertEqual(call("/api/v1/run-next",{"confirm":True})["status"],"completed")
-                self.assertEqual(len(call("/api/v1/catalog")["datasets"]),1)
-                with urlopen(base+"/") as r:
-                    self.assertIn(b"A7 Dataset Forge",r.read())
+                os.chdir(tmp)
+                app=panel.create_app(root,token)
+                app.testing=True
+                client=app.test_client()
+                # WSGI SCRIPT_NAME models an authorized mount below a prefix.
+                mounted=client.get("/",environ_overrides={"SCRIPT_NAME":"/dataset-forge"})
+                self.assertEqual(mounted.status_code,200)
+                for needle in (b'/dataset-forge/app.js',b'/dataset-forge/style.css',
+                               b'/dataset-forge/api/v1/',b'id="appearancePredict"',b'id="generationProfile"'):
+                    self.assertIn(needle,mounted.data)
+                self.assertNotIn(b"{%",mounted.data)
+                self.assertEqual(client.get("/api/v1/jobs",headers={"Authorization":"Bearer "+token},
+                    environ_overrides={"SCRIPT_NAME":"/dataset-forge"}).json[0]["id"],"existing")
+                self.assertEqual(db.read_bytes(),before)
+                self.assertEqual(job_queue.get(root,"existing")["status"],"queued")
             finally:
-                server.shutdown()
-                server.server_close()
-                thread.join()
+                os.chdir(cwd)
+            with self.assertRaises(ValueError):
+                panel.create_app(root,"short")

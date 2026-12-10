@@ -7,12 +7,14 @@ on:
       - 'a7_dataset/**'
       - '.github/workflows/neural-smoke.yml'
       - 'requirements.txt'
+      - 'requirements-panel.txt'
   pull_request:
     paths:
       - 'experiments/**'
       - 'a7_dataset/**'
       - '.github/workflows/neural-smoke.yml'
       - 'requirements.txt'
+      - 'requirements-panel.txt'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements.txt -r requirements-panel.txt
       - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu -r experiments/requirements.txt
       - run: python -m unittest discover -s experiments/tests -v
       - run: |
