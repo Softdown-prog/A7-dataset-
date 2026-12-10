@@ -23,30 +23,10 @@ from a7_dataset.audit import read_small
 from a7_dataset.baseline import corpus_rows, RetrievalBaseline, compare_render
 from a7_dataset.batch import json_bytes, digest
 from a7_dataset.commands import decode
-from a7_dataset.geometry import EXTENDED_SPLITS
-from a7_dataset.materials import MATERIALS
+from a7_dataset.model_contract import SCHEMA, WIDTH, HIDDEN, features, architecture, feature_order, support_key
 from a7_dataset.primitive_vector import FIELDS, active_mask, normalize, reconstruct, validate_attributes
 from a7_dataset.render import render
 from a7_dataset.supervised import condition
-
-SCHEMA = "A7_PRIMITIVE_MLP_V1"
-CATEGORIES = tuple(EXTENDED_SPLITS)
-MATERIAL_NAMES = ("none", *MATERIALS)
-ASPECTS = ("wide", "balanced", "tall")
-RELIEFS = ("low", "medium", "high")
-WIDTH = len(CATEGORIES) + len(MATERIAL_NAMES) + len(ASPECTS) + len(RELIEFS) + 4
-HIDDEN = 64
-
-def features(attrs):
-    validate_attributes(attrs)
-    # No target, sample ID, generator seed or held-out statistics.
-    return np.asarray(
-        [float(attrs["category"] == c) for c in CATEGORIES]
-        + [float(attrs.get("material", "none") == m) for m in MATERIAL_NAMES]
-        + [float(attrs["aspect"] == a) for a in ASPECTS]
-        + [float(attrs["relief"] == r) for r in RELIEFS]
-        + [(attrs["canvas"] - 32) / 224]
-        + [c / 255 for c in attrs["color"]], dtype=np.float32)
 
 def build_model():
     return nn.Sequential(nn.Linear(WIDTH, HIDDEN), nn.GELU(),
@@ -202,10 +182,10 @@ def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=None):
             previews.append({"sample_id": sample_id, "image": name,
                              "image_sha256": digest(png), "recipe": recipe})
         report = {"schema": SCHEMA, "evaluation": meta["evaluation"], "input_mode": "attributes",
-                  "architecture": {"input": WIDTH, "hidden": [HIDDEN,HIDDEN], "output": len(FIELDS)},
-                  "feature_order": {"categories": list(CATEGORIES), "materials": list(MATERIAL_NAMES),
-                                    "aspects": list(ASPECTS), "reliefs": list(RELIEFS),
-                                    "numeric": ["canvas", "red", "green", "blue"]},
+                  "architecture": architecture(),
+                  "feature_order": feature_order(),
+                  "training_support": [list(pair) for pair in sorted({
+                      support_key(row["input"]["attributes"]) for row in training})],
                   "target_fields": list(FIELDS),
                   "config": {"epochs": epochs, "batch_size": batch_size, "seed": seed,
                              "threads": threads, "learning_rate": .001, "device": "cpu"},

@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.5.5
+## Piloto v0.5.6
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -109,6 +109,12 @@ python -m pip install --index-url https://download.pytorch.org/whl/cpu -r experi
 python -m experiments.primitive_pilot --corpus out/id-corpus --output out/neural-pilot --epochs 25
 ```
 No Colab, use o PyTorch já disponível se compatível. O experimento é separado do gerador e não requer GPU. Usa atributos estruturados, não linguagem livre. Salva relatório, pesos NumPy locais e até seis previsões renderizadas. Consulte [piloto neural](docs/NEURAL_PILOT.md) antes de executar.
+
+## Inferência experimental sem PyTorch
+```sh
+python -m a7_dataset.inference --model-run out/neural-pilot --attributes request.json --output out/candidate
+```
+Carrega pesos NPZ e relatório de uma execução explicitamente escolhida, verifica o contrato e gera receita, comandos e PNG (ou registra rejeição). Veja [contrato de inferência](docs/INFERENCE.md).
 
 ## Auditoria e revisão
 ```sh

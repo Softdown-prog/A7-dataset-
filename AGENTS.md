@@ -8,3 +8,4 @@ Leia README.md, docs/CONTRACT.md e docs/ROADMAP.md antes de editar.
 - Manter lotes reproduzíveis, receitas versionadas, proveniência e hashes. Não versionar outputs massivos.
 - Testar com unittest; não afirmar aprovação artística com métricas sintéticas.
 - Não promover dados ao Asset Forge, Drive ou VPS automaticamente. Não definir licença comercial sem decisão do proprietário.
+- Desenvolvimento e pilotos podem avançar em paralelo. Resultado inicial ruim não bloqueia evolução; preservar métricas, critérios, versões, pesos e conjuntos de teste. Não promover candidatos automaticamente.
