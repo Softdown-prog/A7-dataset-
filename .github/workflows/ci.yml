@@ -181,3 +181,14 @@ jobs:
             out/rock-train/
             out/rock-integrity.json
           retention-days: 7
+      - name: Verify four-profile organic supervision without reading test manifests
+        run: |
+          python -m a7_dataset.organic_export out/organic-smoke out/wood-smoke out/foliage-smoke out/rock-smoke --split train --output out/organic-supervised-train
+          python -m a7_dataset.organic_export out/organic-smoke out/wood-smoke out/foliage-smoke out/rock-smoke --split validation --output out/organic-supervised-validation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: organic-supervision-contract-smoke
+          path: |
+            out/organic-supervised-train/supervision.json
+            out/organic-supervised-validation/supervision.json
+          retention-days: 7

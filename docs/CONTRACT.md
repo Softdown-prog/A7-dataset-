@@ -84,3 +84,5 @@ A7_ORGANIC_WOOD_RECIPE_V1 / A7_ORGANIC_WOOD_BATCH_V1 / A7_ORGANIC_WOOD_SAMPLE_V1
 A7_ORGANIC_FOLIAGE_RECIPE_V1 / A7_ORGANIC_FOLIAGE_BATCH_V1 / A7_ORGANIC_FOLIAGE_SAMPLE_V1: perfil foliage-v1, hierarquia determinística, mapas de partes e materiais, [contrato](ORGANIC_FOLIAGE.md).
 
 A7_ORGANIC_ROCK_RECIPE_V1 / A7_ORGANIC_ROCK_BATCH_V1 / A7_ORGANIC_ROCK_SAMPLE_V1: rock-v1, mapa blend L de mistura contínua, [contrato](ORGANIC_ROCK.md).
+
+A7_ORGANIC_SUPERVISION_V1 / A7_ORGANIC_SUPERVISION_SAMPLE_V1: exportação por split, recibos e mapas individuais de quatro perfis; [contrato](ORGANIC_EXPORT.md).

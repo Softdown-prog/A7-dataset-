@@ -247,3 +247,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Folhagem hierárquica V0.7.7](docs/ORGANIC_FOLIAGE.md): `python -m a7_dataset.organic_batch --profile foliage-v1 --count 24 --review --output out/foliage`; auditoria dos três perfis com `python -m a7_dataset.organic_audit out/foliage`.
 
 - [Rochas e transições de materiais V0.7.8](docs/ORGANIC_ROCK.md): `python -m a7_dataset.organic_batch --profile rock-v1 --count 24 --review --output out/rock`.
+
+- [Exportação supervisionada orgânica V0.7.9](docs/ORGANIC_EXPORT.md): quatro perfis, um split por execução, mapas verificados, sem treino.
