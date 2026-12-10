@@ -7,6 +7,10 @@ import json
 import math
 from pathlib import Path
 import platform
+try:
+    import resource
+except ImportError:
+    resource = None
 import shutil
 import tempfile
 import time
@@ -135,6 +139,8 @@ def predict(model, attrs):
 def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=None):
     if epochs < 1 or batch_size < 1 or (threads is not None and threads < 1) or not 0 <= seed < 2**32:
         raise ValueError("invalid pilot configuration")
+    process_start = time.process_time()
+    run_start = time.perf_counter()
     root, output = Path(corpus), Path(output)
     if output.exists():
         raise FileExistsError(output)
@@ -209,6 +215,10 @@ def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=None):
                   "train_samples": len(training), "validation_samples": len(validation),
                   "skipped_compositions": {"train": skipped_train, "validation": skipped_val},
                   "training_loss": history, "training_seconds": train_seconds,
+                  "process_metrics": {"wall_seconds": time.perf_counter() - run_start,
+                                      "cpu_seconds": time.process_time() - process_start,
+                                      "peak_rss_bytes": (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+                                                         if resource is not None and platform.system() == "Linux" else None)},
                   "neural": neural, "retrieval_baseline": reference, "predictions": previews,
                   "weights_sha256": digest((stage/"weights.npz").read_bytes()),
                   "test_evaluated": False, "art_approved": False, "promotion_approved": False}
