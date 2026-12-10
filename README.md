@@ -260,3 +260,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Acabamento de objetos V0.8.3](docs/OBJECT_FINISH.md): 12 pares train-only, detalhes por papel, suporte preservado.
 
 - [Refinamento estrutural V0.8.4](docs/OBJECT_STRUCTURE_REVIEW.md): árvores e casas, seis pares e mapas recalculados, sem promoção.
+
+- [Revisão anatômica frontal V0.8.5](docs/ANATOMY_FINISH_REVIEW.md): nove pares candidatos, topologia e pivôs preservados, mapas recalculados.

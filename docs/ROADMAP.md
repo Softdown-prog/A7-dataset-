@@ -54,3 +54,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.8.3: revisão visual de 11 pares primitivas e 12 objetos anteriores; acabamento candidato de espada/escudo/árvore/casa por papel e mais 12 sentinelas legadas. Próximo: pares reais, geometria estrutural e anatomia, revisão orgânica. Sem promoção ou treino.
 
 - V0.8.4: revisão dos 12 pares V0.8.3 e candidatos estruturais tree/house com partes conectadas, mapas recalculados, comparação em três seeds. Próximo: conferir pares reais, anatomia, rochas e revisão de cobertura; não expandir famílias até completar avaliação. Treinadores e Asset Forge inalterados.
+
+- V0.8.5: seis pares estruturais V0.8.4 e três humanoides legados inspecionados; acabamento e raios anatômicos candidatos, três hashes adicionais, nove pares com mapas próprios. Próximo: avaliação visual, transições anatômicas e revisão orgânica/rochas. Sem treinamento ou promoção.

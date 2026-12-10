@@ -233,3 +233,10 @@ jobs:
           name: object-structure-review
           path: out/object-structure-review/
           retention-days: 7
+      - name: Review frontal anatomy refinements with regenerated maps
+        run: python -m a7_dataset.anatomy_finish_review --seeds 729 730 731 --size 96 --output out/anatomy-finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anatomy-finish-review
+          path: out/anatomy-finish/
+          retention-days: 7
