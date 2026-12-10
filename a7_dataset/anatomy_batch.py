@@ -20,7 +20,7 @@ def recipe_for(seed,index,size):
     local=int(digest(f"anatomy-v1:{seed}:{index}:{family}".encode())[:16],16)
     return local,generate_recipe(family,local,size)
 
-def generate(output,count,seed,size=96,recipes_only=False):
+def generate(output,count,seed,size=96,recipes_only=False,progress=None):
     if type(count) is not int or count<len(FAMILIES) or type(seed) is not int or type(size) is not int or not 64<=size<=256:
         raise ValueError("invalid anatomy batch configuration")
     output=Path(output)
@@ -75,6 +75,8 @@ def generate(output,count,seed,size=96,recipes_only=False):
                 hashes[split].update(line)
                 splits[split]+=1
                 families[family]+=1
+                if progress is not None:
+                    progress(i+1,count)
         report={"schema":SCHEMA,"generator":__version__,"seed":seed,"size":size,"count":count,
                 "recipes_only":recipes_only,"families":dict(families),
                 "splits":{s:{"count":splits[s],"sha256":hashes[s].hexdigest()} for s in hashes},

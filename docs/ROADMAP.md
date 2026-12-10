@@ -12,3 +12,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.6.3: gerenciador central CLI, geração e treino explícitos e separados, catálogo persistente com identidade dos dados e pesos. Pendentes: fila/histórico de operações, API/painel local, homologação na VPS e importação de acervos anteriores.
 
 - V0.6.4: workflows manuais independentes para geração, treinamento e consulta ao catálogo no runner VPS existente. Pendentes: homologar runner/volume efetivos, histórico de falhas, fila e painel próprio.
+
+- V0.6.5: fila SQLite local com execução explícita, progresso por amostra/época, estados persistentes, cancelamento de pendentes e recuperação manual de interrupções. Pendentes: API/painel, ligação opcional aos workflows e homologação VPS.

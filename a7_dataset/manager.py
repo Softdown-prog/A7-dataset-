@@ -67,7 +67,7 @@ def publish(stage,dest):
 
 def generate_dataset(root,name,kind,profile=None,seed=729,size=96,
                      count=None,train_count=None,validation_count=None,test_count=None,
-                     recipes_only=False,materials=False):
+                     recipes_only=False,materials=False,progress=None):
     if kind not in PROFILES:
         raise ValueError("unknown dataset kind")
     profile=profile or PROFILES[kind][0]
@@ -90,7 +90,10 @@ def generate_dataset(root,name,kind,profile=None,seed=729,size=96,
     try:
         if kind=="anatomy":
             payload=stage/"batch"
-            meta=generate_anatomy(payload,count,seed,size,recipes_only)
+            if progress is not None:
+                progress("generate:anatomy",0,count)
+            meta=generate_anatomy(payload,count,seed,size,recipes_only,
+                                  progress=None if progress is None else lambda n,t:progress("generate:anatomy",n,t))
             metadata="batch.json"
             seeds={"batch":seed}
         else:
@@ -98,10 +101,15 @@ def generate_dataset(root,name,kind,profile=None,seed=729,size=96,
             seeds={s:seed+i for i,s in enumerate(SPLITS)}
             for s in SPLITS:
                 p=stage/"batches"/s
+                if progress is not None:
+                    progress("generate:"+s,0,counts[s])
                 generate_geometry(p,counts[s],seeds[s],size,recipes_only,
-                                  not recipes_only,profile,materials)
+                                  not recipes_only,profile,materials,
+                                  progress=None if progress is None else lambda n,t:progress("generate:"+s,n,t))
                 groups[s]=[p]
             payload=stage/"corpus"
+            if progress is not None:
+                progress("export",0,None)
             meta=export_supervised([],payload,groups)
             metadata="corpus.json"
         record={"schema":DATASET_SCHEMA,"id":name,"kind":kind,"profile":profile,
@@ -140,7 +148,7 @@ def load_dataset(root,name):
         raise ValueError("dataset metadata differs from catalog")
     return path,record,p
 
-def train_dataset(root,dataset,run,epochs=25,batch_size=64,seed=729,threads=None):
+def train_dataset(root,dataset,run,epochs=25,batch_size=64,seed=729,threads=None,progress=None):
     if (type(epochs) is not int or epochs<1 or type(batch_size) is not int or batch_size<1
             or type(seed) is not int or not 0<=seed<2**32
             or (threads is not None and (type(threads) is not int or threads<1))):
@@ -161,8 +169,14 @@ def train_dataset(root,dataset,run,epochs=25,batch_size=64,seed=729,threads=None
     stage=Path(tempfile.mkdtemp(prefix=".training-",dir=dest.parent))
     started=timestamp()
     try:
-        result=trainer.train(payload,stage/"model",epochs=epochs,batch_size=batch_size,
-                             seed=seed,threads=threads)
+        if progress is not None:
+            progress("load_and_verify",0,None)
+        kwargs={"epochs":epochs,"batch_size":batch_size,"seed":seed,"threads":threads}
+        if progress is not None:
+            kwargs["progress"]=progress
+        result=trainer.train(payload,stage/"model",**kwargs)
+        if progress is not None:
+            progress("publish",0,None)
         report=read_json(stage/"model"/"report.json")
         weights_hash=hash_file(stage/"model"/"weights.npz")
         if (result!=report or report.get("schema")!=schema

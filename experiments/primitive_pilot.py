@@ -116,7 +116,7 @@ def predict(model, attrs):
     result = np.where(active_mask(attrs), result, 0.)
     return reconstruct(attrs, result)
 
-def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=None):
+def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=None,progress=None):
     if epochs < 1 or batch_size < 1 or (threads is not None and threads < 1) or not 0 <= seed < 2**32:
         raise ValueError("invalid pilot configuration")
     process_start = time.process_time()
@@ -160,7 +160,11 @@ def train(corpus, output, epochs=25, batch_size=64, seed=729, threads=None):
             loss_sum += float(loss.detach()) * weight
             active += weight
         history.append(loss_sum / active)
+        if progress is not None:
+            progress("training",len(history),epochs)
     train_seconds = time.perf_counter()-start
+    if progress is not None:
+        progress("validation",0,None)
     model.eval()
     neural, examples = evaluate_predictions(validation, lambda attrs: predict(model, attrs))
     baseline = RetrievalBaseline(training)

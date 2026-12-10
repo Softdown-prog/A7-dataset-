@@ -72,7 +72,7 @@ def evaluate(rows,predictor):
             "coverage":valid/len(rows),"errors_valid_only":{k:sums[k]/valid if valid else None for k in names},
             "failure_reasons":dict(failures)},previews
 
-def train(batch,output,epochs=25,batch_size=64,seed=729,threads=None):
+def train(batch,output,epochs=25,batch_size=64,seed=729,threads=None,progress=None):
     if epochs<1 or batch_size<1 or (threads is not None and threads<1) or not 0<=seed<2**32:
         raise ValueError("invalid pilot configuration")
     output=Path(output)
@@ -110,7 +110,11 @@ def train(batch,output,epochs=25,batch_size=64,seed=729,threads=None):
             opt.step()
             total+=float(loss.detach())*len(ix)
         history.append(total/len(x))
+        if progress is not None:
+            progress("training",len(history),epochs)
     seconds=time.perf_counter()-start
+    if progress is not None:
+        progress("validation",0,None)
     model.eval()
     neural,examples=evaluate(validation,lambda a:predict(model,a))
     # Baseline transfers a training rig from the nearest nominal condition.

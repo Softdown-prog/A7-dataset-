@@ -21,3 +21,5 @@ docker run --rm -v /caminho/persistente:/data --entrypoint python IMAGEM_TRAININ
 Trocar list por generate ou train com os parâmetros acima para operação explícita. A imagem generator também atende generate/list, mas não train. O entrypoint antigo permanece. Nenhuma mudança no workflow manual VPS ou no auto-deploy; commits podem disparar apenas smoke existente. A implantação e homologação na VPS ainda são necessárias. Próximos passos: histórico de falhas, fila de trabalhos persistente, painel/API local e importação controlada de acervos existentes.
 
 V0.6.4 acrescenta [workflows manuais separados](VPS_MANAGER.md) para generate, train e list. O workflow piloto anterior continua disponível.
+
+V0.6.5: [fila persistente opcional](JOBS.md), sem mudar operações diretas ou workflows.

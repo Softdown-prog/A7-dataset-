@@ -54,3 +54,5 @@ A7_ANATOMY_VECTOR_V1 e A7_ANATOMY_MLP_V1: parâmetros de rig normalizados e pilo
 ## Catálogo local V0.6.3
 
 A7_MANAGED_DATASET_V1 e A7_MANAGED_TRAINING_V1 vinculam resultados dos contratos anteriores sem alterá-los. Ver [MANAGER.md](MANAGER.md).
+
+A7_LOCAL_JOB_V1 registra pedidos, estados, progresso e resultado do catálogo em SQLite local. Ver [JOBS.md](JOBS.md).

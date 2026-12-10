@@ -60,7 +60,7 @@ def recipe_for(seed, index, size, profile="classic", materials=False):
         recipe = apply_material(recipe, name, material_seed)
     return local, recipe
 
-def generate(output, count, seed, size, recipes_only=False, maps=False, profile="classic", materials=False):
+def generate(output, count, seed, size, recipes_only=False, maps=False, profile="classic", materials=False, progress=None):
     families = PROFILES.get(profile)
     if families is None:
         raise ValueError("unknown geometry profile")
@@ -136,6 +136,8 @@ def generate(output, count, seed, size, recipes_only=False, maps=False, profile=
                 manifest_hash.update(line)
                 counts[split] += 1
                 family_counts[family] += 1
+                if progress is not None:
+                    progress(i+1,count)
         summary = {"schema": "A7_DATASET_BATCH_V1", "generator": __version__,
                    "seed": seed, "size": size, "count": count, "splits": counts,
                    "recipes_only": recipes_only, "manifest_sha256": manifest_hash.hexdigest(),

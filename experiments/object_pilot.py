@@ -137,7 +137,7 @@ def evaluate(rows,predictor):
             "contact_distance_px_matched":distance_sum/contact_count if contact_count else None,
             "failure_reasons":dict(failures)},previews
 
-def train(corpus,output,epochs=25,batch_size=64,seed=729,threads=None):
+def train(corpus,output,epochs=25,batch_size=64,seed=729,threads=None,progress=None):
     if epochs<1 or batch_size<1 or (threads is not None and threads<1) or not 0<=seed<2**32:
         raise ValueError("invalid training configuration")
     root,output=Path(corpus),Path(output)
@@ -176,7 +176,11 @@ def train(corpus,output,epochs=25,batch_size=64,seed=729,threads=None):
             optimizer.step()
             accumulated+=float(loss.detach())*len(indices)
         history.append(accumulated/len(x))
+        if progress is not None:
+            progress("training",len(history),epochs)
     train_seconds=time.perf_counter()-start
+    if progress is not None:
+        progress("validation",0,None)
     model.eval()
     neural,examples=evaluate(val_rows,lambda a:predict(model,a))
     topology,_=evaluate(val_rows,lambda a:predict(model,a,"topology"))
