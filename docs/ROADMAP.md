@@ -44,3 +44,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.7.8: rock-v1, micro-relevo multiescala, fissuras/estratos e mistura contínua de materiais com mapa supervisionado; CI e auditoria. Próximo: exportador orgânico verificado e piloto PyTorch com baseline e avaliação por família. Frente restrita ao Dataset Forge.
 
 - V0.7.9: exportação supervisionada portátil para quatro perfis, com reconstituição determinística, mapas verificados e separação de leitura por split. Treinadores são frente externa; próximo: corpus de validação intra-domínio independente por seeds, ampliar famílias de terrenos e composições originais, revisão visual.
+
+- V0.8.0: corpus orgânico intra-domínio, grupos de seed disjuntos, geração balanceada e verificação por split. surface-v1 separado do recorte especializado. Próximo: terrenos e texturas contínuas; montador local de releases do catálogo unificado conforme UNIFIED_DATASET.md. Treinadores externos inalterados.

@@ -192,3 +192,16 @@ jobs:
             out/organic-supervised-train/supervision.json
             out/organic-supervised-validation/supervision.json
           retention-days: 7
+      - name: Verify isolated in-domain organic seed groups
+        run: |
+          python -m a7_dataset.organic_in_domain build --train-seeds 729 730 --validation-seeds 8101 --size 64 --output out/organic-domain-smoke
+          python -m a7_dataset.organic_in_domain verify --corpus out/organic-domain-smoke --split train > out/organic-domain-train.json
+          python -m a7_dataset.organic_in_domain verify --corpus out/organic-domain-smoke --split validation > out/organic-domain-validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: organic-in-domain-smoke
+          path: |
+            out/organic-domain-smoke/corpus.json
+            out/organic-domain-train.json
+            out/organic-domain-validation.json
+          retention-days: 7

@@ -250,3 +250,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Rochas e transições de materiais V0.7.8](docs/ORGANIC_ROCK.md): `python -m a7_dataset.organic_batch --profile rock-v1 --count 24 --review --output out/rock`.
 
 - [Exportação supervisionada orgânica V0.7.9](docs/ORGANIC_EXPORT.md): quatro perfis, um split por execução, mapas verificados, sem treino.
+
+- [Validação orgânica por grupos de seed V0.8.0](docs/ORGANIC_IN_DOMAIN.md): protocolo intra-domínio separado, madeira/folhagem/rochas, sem acesso ao teste oficial.

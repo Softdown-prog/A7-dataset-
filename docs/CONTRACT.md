@@ -86,3 +86,5 @@ A7_ORGANIC_FOLIAGE_RECIPE_V1 / A7_ORGANIC_FOLIAGE_BATCH_V1 / A7_ORGANIC_FOLIAGE_
 A7_ORGANIC_ROCK_RECIPE_V1 / A7_ORGANIC_ROCK_BATCH_V1 / A7_ORGANIC_ROCK_SAMPLE_V1: rock-v1, mapa blend L de mistura contínua, [contrato](ORGANIC_ROCK.md).
 
 A7_ORGANIC_SUPERVISION_V1 / A7_ORGANIC_SUPERVISION_SAMPLE_V1: exportação por split, recibos e mapas individuais de quatro perfis; [contrato](ORGANIC_EXPORT.md).
+
+A7_ORGANIC_IN_DOMAIN_V1 / A7_ORGANIC_IN_DOMAIN_SAMPLE_V1: protocolo seed_group_in_domain separado dos splits OOD, [contrato](ORGANIC_IN_DOMAIN.md).

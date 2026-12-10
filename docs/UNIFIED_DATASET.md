@@ -35,3 +35,7 @@ Primeiro recorte: madeira (`wood-v1`), folhagem (`foliage-v1`) e rocha (`rock-v1
 - Selecionar só rocha em uma release congelada; conferir quais arquivos foram lidos, sem abrir teste, e repetir após publicar uma release nova.
 - Conferir que um commit apenas documental não dispara geração; validar contagem, bytes e hashes em modo local antes de solicitar a primeira publicação privada.
 - Sem alteração do treinamento, VPS ou R2 nesta etapa. O passo seguinte é implementar e validar localmente o montador de catálogo usando os exportadores existentes. A execução real no Asset Forge só entra após validar o consumidor para os perfis escolhidos.
+
+## Progresso V0.8.0
+
+[Corpus orgânico intra-domínio](ORGANIC_IN_DOMAIN.md) implementa o protocolo separado de grupos de seeds para wood-v1, foliage-v1 e rock-v1. Não é release do catálogo unificado nem altera exportadores OOD. Montador local de releases, auditoria entre versões, integração R2 e autorização de publicação continuam pendentes.
