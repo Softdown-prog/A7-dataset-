@@ -1,0 +1,77 @@
+name: VPS dataset generate
+on:
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: Existing authorized VPS runner label
+        required: true
+        type: string
+      dataset_id:
+        description: New dataset ID (never overwritten)
+        required: true
+        type: string
+      profile:
+        description: Generator profile
+        type: choice
+        required: true
+        options:
+          - extended
+          - objects-v2
+          - objects-diverse-v1
+          - anatomy-v1
+        default: extended
+      count:
+        description: Train candidates or total anatomy candidates
+        required: true
+        default: '1000'
+        type: string
+      validation_count:
+        description: Validation candidates (not used for anatomy)
+        required: true
+        default: '200'
+        type: string
+      test_count:
+        description: Test candidates (not used for anatomy)
+        required: true
+        default: '200'
+        type: string
+      seed:
+        description: Global seed
+        required: true
+        default: '729'
+        type: string
+      size:
+        description: Canvas pixels
+        required: true
+        default: '96'
+        type: string
+      recipes_only:
+        description: Store recipes only, without PNGs and maps
+        type: boolean
+        default: false
+      materials:
+        description: Add procedural materials to extended only
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  manager:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, "${{ inputs.runner_label }}"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate and catalog dataset (no training)
+        env:
+          DATASET_ID: ${{ inputs.dataset_id }}
+          DATASET_PROFILE: ${{ inputs.profile }}
+          DATASET_COUNT: ${{ inputs.count }}
+          VALIDATION_COUNT: ${{ inputs.validation_count }}
+          TEST_COUNT: ${{ inputs.test_count }}
+          DATASET_SEED: ${{ inputs.seed }}
+          DATASET_SIZE: ${{ inputs.size }}
+          RECIPES_ONLY: ${{ inputs.recipes_only }}
+          DATASET_MATERIALS: ${{ inputs.materials }}
+        run: bash scripts/vps-manager.sh generate

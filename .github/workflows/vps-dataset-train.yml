@@ -1,0 +1,51 @@
+name: VPS dataset train
+on:
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: Existing authorized VPS runner label
+        required: true
+        type: string
+      dataset_id:
+        description: Existing managed dataset ID
+        required: true
+        type: string
+      run_id:
+        description: New training run ID
+        required: true
+        type: string
+      epochs:
+        required: true
+        default: '25'
+        type: string
+      batch_size:
+        required: true
+        default: '64'
+        type: string
+      seed:
+        required: true
+        default: '729'
+        type: string
+      threads:
+        description: Optional explicit thread count; blank uses runtime default
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  manager:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, "${{ inputs.runner_label }}"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Train existing dataset (no generation)
+        env:
+          DATASET_ID: ${{ inputs.dataset_id }}
+          TRAINING_ID: ${{ inputs.run_id }}
+          EPOCHS: ${{ inputs.epochs }}
+          BATCH_SIZE: ${{ inputs.batch_size }}
+          TRAINING_SEED: ${{ inputs.seed }}
+          THREADS: ${{ inputs.threads }}
+        run: bash scripts/vps-manager.sh train

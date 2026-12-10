@@ -1,0 +1,20 @@
+name: VPS dataset catalog
+on:
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: Existing authorized VPS runner label
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  manager:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, "${{ inputs.runner_label }}"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read catalog without training or generation
+        run: bash scripts/vps-manager.sh list

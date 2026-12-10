@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.6.3
+## Piloto v0.6.4
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -160,7 +160,7 @@ python -m a7_dataset.manager --root out/library generate --id geometry-001 --kin
 python -m a7_dataset.manager --root out/library list
 python -m a7_dataset.manager --root out/library train --dataset geometry-001 --run model-001 --epochs 25
 ```
-Geração e treino são operações independentes, com catálogo persistente, sem disparo por commit. Veja [gerenciador](docs/MANAGER.md).
+Geração e treino são operações independentes, com catálogo persistente, sem disparo por commit. Veja [gerenciador](docs/MANAGER.md). Para operar pela aba Actions com o runner existente, use os [workflows manuais da VPS](docs/VPS_MANAGER.md).
 
 ## Auditoria e revisão
 ```sh

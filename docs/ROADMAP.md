@@ -10,3 +10,5 @@
 Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e transferência para assets reais. Não usar teste para ajustar parâmetros; congelar um conjunto independente antes de avaliação final.
 
 - V0.6.3: gerenciador central CLI, geração e treino explícitos e separados, catálogo persistente com identidade dos dados e pesos. Pendentes: fila/histórico de operações, API/painel local, homologação na VPS e importação de acervos anteriores.
+
+- V0.6.4: workflows manuais independentes para geração, treinamento e consulta ao catálogo no runner VPS existente. Pendentes: homologar runner/volume efetivos, histórico de falhas, fila e painel próprio.
