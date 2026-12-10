@@ -31,3 +31,7 @@ Treinadores ficam sob responsabilidade da frente separada indicada pelo propriet
 ## Qualidade antes de expandir famílias
 
 Solicitação do proprietário: revisar formas existentes, detalhe, silhuetas, encaixes, materiais e luz antes de criar novos perfis. Usar PNGs reais de famílias de treino; não usar validação/teste reservado para escolher refinamentos. Guardar baseline de raster e versões imutáveis. Mudanças visuais incompatíveis exigem novo contrato, comparação lado a lado e revisão artística explícita. Não tratar aumento de ruído, perda ou CI verde como prova de arte melhor. Não promover candidatos automaticamente.
+
+## Currículo geométrico primeiro
+
+Solicitação do proprietário: preparar primeiro corpus de comandos/receitas geométricas sem imagens, depois associação visual por identidade e split, e só então acabamento. O treinador é responsabilidade da outra frente; não alterar Asset Forge, VPS ou pesos. Não promover candidatos de revisão visual. Preservar hashes e teste oficial. Ver docs/GEOMETRY_FIRST.md.

@@ -102,3 +102,5 @@ A7_ANATOMY_FINISH_RECIPE_V1 / A7_ANATOMY_FINISH_REVIEW_V1: candidato frontal tra
 A7_ROCK_FINISH_RECIPE_V1 / A7_ROCK_FINISH_REVIEW_V1: refinamento de rochas train-only, [contrato](ROCK_FINISH_REVIEW.md).
 
 A7_EDGE_COVERAGE_RECIPE_V1 / A7_EDGE_COVERAGE_REVIEW_V1: cobertura visual separada da supervisão nativa, [contrato](EDGE_COVERAGE_REVIEW.md).
+
+A7_GEOMETRY_FIRST_CORPUS_V1 / A7_GEOMETRY_FIRST_SAMPLE_V1 / A7_GEOMETRY_PROGRAM_V1: comandos geométricos sem RGB, [contrato](GEOMETRY_FIRST.md).

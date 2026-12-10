@@ -60,3 +60,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.8.6: nove pares anatômicos e matriz orgânica inspecionados; seis pares candidatos rock-v1 com relevo novo, cavidades e blend recalculado. Próximo: inspecionar pares reais, revisão de cobertura e checklist visual; expansão ainda pausada.
 
 - V0.8.7: seis pares reais de rochas conferidos; candidato de cobertura de borda em 13 pares de primitivas/materiais/rochas, fundos claro/escuro, núcleo preservado. Próximo: inspecionar pares, consolidar checklist e cobertura de composições/anatomia com geometria estável. Sem expansão ou treino.
+
+- V0.8.8: prioridade do proprietário para currículo geometry-first. Corpus declarativo sem PNG, 19 famílias padrão, seeds disjuntas, hash da receita completa. Próximo: validar smoke, ampliar representação explícita de curvas orgânicas e construir associação visual por replay; revisão artística anterior continua separada. Nenhum treinador modificado.

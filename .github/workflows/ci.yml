@@ -254,3 +254,13 @@ jobs:
           name: edge-coverage-review
           path: out/edge-coverage/
           retention-days: 7
+      - name: Build and verify geometry-first corpus without RGB rendering
+        run: |
+          python -m a7_dataset.geometry_first build --train-seeds 729 730 --validation-seeds 8101 --size 96 --output out/geometry-first
+          python -m a7_dataset.geometry_first verify --corpus out/geometry-first --split train
+          python -m a7_dataset.geometry_first verify --corpus out/geometry-first --split validation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-first-smoke
+          path: out/geometry-first/
+          retention-days: 7
