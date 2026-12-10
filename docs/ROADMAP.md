@@ -16,3 +16,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.6.5: fila SQLite local com execução explícita, progresso por amostra/época, estados persistentes, cancelamento de pendentes e recuperação manual de interrupções. Pendentes: API/painel, ligação opcional aos workflows e homologação VPS.
 
 - V0.6.6: API local autenticada e painel web inicial com presets, prévia real, edição de parâmetros, fila e catálogo. Pendentes: editor por arraste, biblioteca de receitas autorais/variações, acesso de agentes e implantação VPS.
+
+- V0.6.7: inferência NumPy canônica de anatomia, integridade de pesos e teste de paridade com checkpoint sintético treinado. Pendentes: migrar adaptador Asset Forge após CI/paridade, homologar pesos VPS e ampliar corpus de aparência/vistas.

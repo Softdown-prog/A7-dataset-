@@ -58,3 +58,5 @@ A7_MANAGED_DATASET_V1 e A7_MANAGED_TRAINING_V1 vinculam resultados dos contratos
 A7_LOCAL_JOB_V1 registra pedidos, estados, progresso e resultado do catálogo em SQLite local. Ver [JOBS.md](JOBS.md).
 
 API local /api/v1 e painel compartilham contratos existentes, sem aprovar prévias como dados. Ver [PANEL.md](PANEL.md).
+
+A7_ANATOMY_INFERENCE_V1: inferência portátil de rig com hashes explícitos, domínio e abstenção; ver [ANATOMY_INFERENCE.md](ANATOMY_INFERENCE.md).
