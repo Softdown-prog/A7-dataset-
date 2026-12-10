@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.5.4
+## Piloto v0.5.5
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -103,6 +103,13 @@ python -m a7_dataset export-vectors --corpus out/id-corpus --split validation --
 ```
 Onze campos numéricos em [-1,1], máscara de campos ativos e decoder restrito a primitivas, sem modificar o codec de tokens anterior. Composições ficam fora deste piloto. Veja [vetores](docs/VECTORS.md).
 
+## Piloto neural opcional (CPU / Colab)
+```sh
+python -m pip install --index-url https://download.pytorch.org/whl/cpu -r experiments/requirements.txt
+python -m experiments.primitive_pilot --corpus out/id-corpus --output out/neural-pilot --epochs 25
+```
+No Colab, use o PyTorch já disponível se compatível. O experimento é separado do gerador e não requer GPU. Usa atributos estruturados, não linguagem livre. Salva relatório, pesos NumPy locais e até seis previsões renderizadas. Consulte [piloto neural](docs/NEURAL_PILOT.md) antes de executar.
+
 ## Auditoria e revisão
 ```sh
 python -m a7_dataset audit out/pilot out/extended
@@ -116,4 +123,4 @@ A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, 
 - [Roadmap](docs/ROADMAP.md)
 - [Instruções para agentes](AGENTS.md)
 
-Ainda não há importador para o Asset Forge, treinador PyTorch nem validação artística. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
+Ainda não há importador para o Asset Forge nem validação artística. Há um treinador PyTorch opcional experimental para primitivas. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.

@@ -6,3 +6,6 @@ datasets/
 *.png
 *.jsonl
 .pytest_cache/
+*.npz
+*.pt
+*.pth

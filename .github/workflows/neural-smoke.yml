@@ -1,0 +1,44 @@
+name: Optional neural pilot smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/**'
+      - 'a7_dataset/**'
+      - '.github/workflows/neural-smoke.yml'
+      - 'requirements.txt'
+  pull_request:
+    paths:
+      - 'experiments/**'
+      - 'a7_dataset/**'
+      - '.github/workflows/neural-smoke.yml'
+      - 'requirements.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu -r experiments/requirements.txt
+      - run: python -m unittest discover -s experiments/tests -v
+      - run: |
+          python -m a7_dataset generate --profile extended --count 100 --seed 9101 --size 64 --recipes-only --output out/train
+          python -m a7_dataset generate --profile extended --count 30 --seed 9102 --size 64 --recipes-only --output out/validation
+          python -m a7_dataset generate --profile extended --count 30 --seed 9103 --size 64 --recipes-only --output out/test
+          python -m a7_dataset export-in-domain --train-batch out/train --validation-batch out/validation --test-batch out/test --output out/corpus
+          rm out/corpus/test.jsonl
+          python -m experiments.primitive_pilot --corpus out/corpus --output out/pilot --epochs 3 --threads 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neural-smoke-report
+          path: |
+            out/pilot/report.json
+            out/pilot/prediction-*.png
+          retention-days: 7

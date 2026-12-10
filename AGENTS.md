@@ -3,7 +3,7 @@
 Leia README.md, docs/CONTRACT.md e docs/ROADMAP.md antes de editar.
 - Produzir fórmulas e exemplos originais, sem copiar datasets, desenhos ou pesos externos.
 - Não confundir geometria de suporte com visual final: preservar profundidade, iluminação e alpha.
-- Usar Python CPU; PyTorch pertence à fase futura de treinamento, não ao gerador.
+- Usar Python CPU; PyTorch pertence ao experimento opcional experiments, não ao gerador. CI neural é smoke sintético; não promover pesos ou iniciar treino de produção automaticamente.
 - Cada família de fórmula deve ter identificação, documentação e teste. Variantes da mesma família não atravessam splits oficiais OOD. O experimento separado seed_group_in_domain usa apenas categorias originalmente de treino, com seeds globais disjuntas; não é avaliação estrutural independente.
 - Manter lotes reproduzíveis, receitas versionadas, proveniência e hashes. Não versionar outputs massivos.
 - Testar com unittest; não afirmar aprovação artística com métricas sintéticas.

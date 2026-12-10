@@ -1,0 +1,2 @@
+# Optional CPU trainer; generator dependencies remain separate.
+torch>=2.4,<3
