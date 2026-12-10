@@ -14,15 +14,18 @@ from .audit import read_small
 from .batch import generate as generate_geometry, digest, json_bytes
 from .anatomy_batch import generate as generate_anatomy
 from .supervised import export_supervised
+from .appearance_batch import generate as generate_appearance, SCHEDULE as APPEARANCE_SCHEDULE
 
 DATASET_SCHEMA="A7_MANAGED_DATASET_V1"
 RUN_SCHEMA="A7_MANAGED_TRAINING_V1"
 SPLITS=("train","validation","test")
 PROFILES={"primitive":("extended",),"object":("objects-v2","objects-diverse-v1"),
-          "anatomy":("anatomy-v1",)}
+          "anatomy":("anatomy-v1",),"appearance":("appearance-v1",)}
 TRAINERS={"primitive":("experiments.primitive_pilot","A7_PRIMITIVE_MLP_V1"),
           "object":("experiments.object_pilot","A7_OBJECT_MLP_V1"),
-          "anatomy":("experiments.anatomy_pilot","A7_ANATOMY_MLP_V1")}
+          "anatomy":("experiments.anatomy_pilot","A7_ANATOMY_MLP_V1"),
+          "appearance":("experiments.appearance_pilot","A7_APPEARANCE_MLP_V1")}
+BATCH_KINDS={"anatomy","appearance"}
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat()
@@ -76,9 +79,10 @@ def generate_dataset(root,name,kind,profile=None,seed=729,size=96,
     if type(seed) is not int or type(size) is not int or type(recipes_only) is not bool or type(materials) is not bool:
         raise ValueError("invalid generation configuration")
     counts=dict(zip(SPLITS,(train_count,validation_count,test_count)))
-    if kind=="anatomy":
-        if type(count) is not int or count<5 or any(v is not None for v in counts.values()) or materials:
-            raise ValueError("anatomy requires --count; materials are built in")
+    if kind in BATCH_KINDS:
+        minimum=5 if kind=="anatomy" else len(APPEARANCE_SCHEDULE)
+        if type(count) is not int or count<minimum or any(v is not None for v in counts.values()) or materials:
+            raise ValueError(kind+" requires --count; materials are built in")
     elif count is not None or any(type(v) is not int or v<1 for v in counts.values()) or (materials and kind!="primitive"):
         raise ValueError("geometry requires three positive split candidate counts")
     dest=directory(root,"datasets",name)
@@ -88,12 +92,14 @@ def generate_dataset(root,name,kind,profile=None,seed=729,size=96,
     stage=Path(tempfile.mkdtemp(prefix=".generating-",dir=dest.parent))
     started=timestamp()
     try:
-        if kind=="anatomy":
+        if kind in BATCH_KINDS:
             payload=stage/"batch"
+            phase="generate:"+kind
             if progress is not None:
-                progress("generate:anatomy",0,count)
-            meta=generate_anatomy(payload,count,seed,size,recipes_only,
-                                  progress=None if progress is None else lambda n,t:progress("generate:anatomy",n,t))
+                progress(phase,0,count)
+            generator=generate_anatomy if kind=="anatomy" else generate_appearance
+            meta=generator(payload,count,seed,size,recipes_only,
+                           progress=None if progress is None else lambda n,t:progress(phase,n,t))
             metadata="batch.json"
             seeds={"batch":seed}
         else:
@@ -115,7 +121,7 @@ def generate_dataset(root,name,kind,profile=None,seed=729,size=96,
         record={"schema":DATASET_SCHEMA,"id":name,"kind":kind,"profile":profile,
                 "generator":__version__,"started_at":started,"completed_at":timestamp(),
                 "status":"ready","configuration":{"seed":seed,"seeds":seeds,"size":size,
-                "count":count,"candidate_counts":counts if kind!="anatomy" else None,
+                "count":count,"candidate_counts":counts if kind not in BATCH_KINDS else None,
                 "recipes_only":recipes_only,"materials":materials},
                 "payload":payload.name,"metadata":metadata,"metadata_sha256":hash_file(payload/metadata),
                 "evaluation":meta["evaluation"],"splits":meta["splits"],
@@ -135,7 +141,7 @@ def load_dataset(root,name):
             or record.get("status")!="ready" or kind not in PROFILES
             or record.get("profile") not in PROFILES[kind]):
         raise ValueError("invalid dataset catalog record")
-    payload,metadata=("batch","batch.json") if kind=="anatomy" else ("corpus","corpus.json")
+    payload,metadata=("batch","batch.json") if kind in BATCH_KINDS else ("corpus","corpus.json")
     if record.get("payload")!=payload or record.get("metadata")!=metadata:
         raise ValueError("invalid dataset payload")
     p=path/payload

@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.6.9
+## Piloto v0.7.0
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -172,6 +172,12 @@ python -m a7_dataset.appearance_export --batch out/appearance --output out/appea
 python -m experiments.appearance_pilot --batch out/appearance --output out/appearance-pilot --epochs 25
 ```
 Veja [treino de aparência](docs/APPEARANCE_PILOT.md).
+
+## Inferência portátil de aparência
+```sh
+python -m a7_dataset.appearance_inference --model-run out/appearance-pilot --attributes request.json --rig rig.json --report-sha HASH_REPORT --weights-sha HASH_WEIGHTS --output out/outfit
+```
+Veja [inferência de aparência](docs/APPEARANCE_INFERENCE.md). Também disponível no painel com um treino gerenciado.
 
 ## Gerenciador central de datasets
 ```sh

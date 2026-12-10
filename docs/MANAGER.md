@@ -23,3 +23,5 @@ Trocar list por generate ou train com os parâmetros acima para operação expl�
 V0.6.4 acrescenta [workflows manuais separados](VPS_MANAGER.md) para generate, train e list. O workflow piloto anterior continua disponível.
 
 V0.6.5: [fila persistente opcional](JOBS.md), sem mudar operações diretas ou workflows.
+
+V0.7.0: --kind appearance --profile appearance-v1 --count 150 gera corpus frontal independente (mínimo estrutural 15 para cobrir as combinações). Train escolhe experiments.appearance_pilot pelo catálogo. Fila e workflow manual aceitam o perfil sem iniciar treino automaticamente.

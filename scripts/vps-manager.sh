@@ -20,12 +20,15 @@ case "$operation" in
       anatomy-v1)
         args+=(--kind anatomy --profile anatomy-v1)
         ;;
+      appearance-v1)
+        args+=(--kind appearance --profile appearance-v1)
+        ;;
       *)
         printf 'Unsupported dataset profile\n' >&2
         exit 2
         ;;
     esac
-    if [[ "$DATASET_PROFILE" == anatomy-v1 ]]; then
+    if [[ "$DATASET_PROFILE" == anatomy-v1 || "$DATASET_PROFILE" == appearance-v1 ]]; then
       args+=(--count "${DATASET_COUNT:?Total count required}")
     else
       args+=(--train-count "${DATASET_COUNT:?Train candidate count required}"
@@ -40,7 +43,7 @@ case "$operation" in
     case "${DATASET_MATERIALS:-false}" in
       true)
         if [[ "$DATASET_PROFILE" != extended ]]; then
-          printf 'Materials are built into objects and anatomy\n' >&2
+          printf 'Materials are built into objects, anatomy and appearance\n' >&2
           exit 2
         fi
         args+=(--materials)

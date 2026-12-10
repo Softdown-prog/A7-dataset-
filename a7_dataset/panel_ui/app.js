@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-let caps=null,last=null;
+let caps=null,last=null,appearanceRuns=[];
 const msg=s=>{$("status").textContent=s;};
 async function api(path,data){
   const response=await fetch("/api/v1/"+path,{method:data===undefined?"GET":"POST",
@@ -57,13 +57,17 @@ async function refresh(){
     $("jobs").append(a);
   }
   if(!jobs.length)$("jobs").textContent="Nenhum trabalho.";
+  const selected=$("appearanceRun").value;
+  appearanceRuns=catalog.runs.filter(r=>r.kind==="appearance"&&r.status==="completed");
+  options($("appearanceRun"),appearanceRuns.map(r=>r.id));
+  if(appearanceRuns.some(r=>r.id===selected))$("appearanceRun").value=selected;
   $("catalog").replaceChildren();
   for(const [label,records] of [["Datasets",catalog.datasets],["Treinos",catalog.runs],["Registros inválidos",catalog.invalid]]){
     const h=document.createElement("h3");h.textContent=label+" ("+records.length+")";$("catalog").append(h);
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{caps=await api("capabilities");options($("profile"),Object.keys(caps.profiles));familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{caps=await api("capabilities");options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -72,7 +76,23 @@ bind("preset",async()=>setPreview(await api("preset",{profile:$("profile").value
 bind("validate",async()=>setPreview(await api("preview",{recipe:recipe()})));
 bind("download",async()=>{const v=await api("preview",{recipe:recipe()});setPreview(v);const a=document.createElement("a");const url=URL.createObjectURL(new Blob([JSON.stringify(v.recipe,null,2)],{type:"application/json"}));a.href=url;a.download="recipe-"+v.recipe_sha256.slice(0,12)+".json";a.click();URL.revokeObjectURL(url);});
 async function enqueue(operation,parameters){await api("jobs",{id:$("job").value,request:{operation,parameters}});await refresh();msg("Trabalho enfileirado; execução ainda não iniciada.");}
-bind("generate",async()=>{const profile=$("profile").value,kind=caps.profiles[profile];const p={name:$("dataset").value,kind,profile,seed:num("seed"),size:num("size"),recipes_only:$("recipesOnly").checked};if(kind==="anatomy")p.count=num("count");else Object.assign(p,{train_count:num("count"),validation_count:num("valCount"),test_count:num("testCount")});await enqueue("generate",p);});
+bind("generate",async()=>{const profile=$("generationProfile").value,kind=caps.generation_profiles[profile];const p={name:$("dataset").value,kind,profile,seed:num("seed"),size:num("size"),recipes_only:$("recipesOnly").checked};if(kind==="anatomy"||kind==="appearance")p.count=num("count");else Object.assign(p,{train_count:num("count"),validation_count:num("valCount"),test_count:num("testCount")});await enqueue("generate",p);});
 bind("train",async()=>enqueue("train",{dataset:$("dataset").value,run:$("run").value,epochs:num("epochs"),batch_size:num("batch")}));
 bind("refresh",refresh);
 bind("execute",async()=>{if(!confirm("Executar o próximo trabalho pendente agora?"))return;$("execute").disabled=true;const timer=setInterval(()=>refresh().catch(()=>{}),2000);try{const r=await api("run-next",{confirm:true});msg(r?"Resultado: "+r.status:"Fila vazia.");await refresh();}finally{clearInterval(timer);$("execute").disabled=false;}});
+bind("appearancePredict",async()=>{
+  $("appearanceImage").removeAttribute("src");
+  $("appearanceOutfit").value="";
+  $("appearanceStatus").textContent="Validando e prevendo...";
+  try{
+    const body=recipe();
+    const run=appearanceRuns.find(r=>r.id===$("appearanceRun").value);
+    if(!run)throw Error("Selecione um treino de aparência concluído.");
+    if(body.schema!=="A7_ANATOMY_RECIPE_V1")throw Error("Escolha e valide uma prévia de anatomia.");
+    const r=await api("appearance-inference",{body,style:$("appearanceStyle").value,run:run.id,
+      report_sha256:run.report_sha256,weights_sha256:run.weights_sha256});
+    $("appearanceOutfit").value=r.outfit?JSON.stringify(r.outfit,null,2):"";
+    $("appearanceStatus").textContent=r.preview?.status==="review_required"?"Prévia válida; revisão necessária.":r.preview?.reason||r.reason||r.status;
+    if(r.preview?.png_base64)$("appearanceImage").src="data:image/png;base64,"+r.preview.png_base64;
+  }catch(e){$("appearanceStatus").textContent=e.message;throw e;}
+});

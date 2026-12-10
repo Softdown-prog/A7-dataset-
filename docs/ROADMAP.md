@@ -22,3 +22,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.6.8: corpus frontal de aparência com patches de roupas e equipamento simples local, máscaras e divisão por famílias de proporção; contratos de autoria do Asset Forge V5.1/V5.3. Pendentes: exportação/treinador de aparência, integração gerenciador/painel, paridade raster e corpus multidirecional.
 
 - V0.6.9: exportação verificada por split e quarto piloto neural (aparência), baseline por estilo e métricas de raster condicionadas ao corpo fornecido. Pendentes: inferência NumPy, gerenciador/painel, paridade Asset Forge e corpus de vistas.
+
+- V0.7.0: quarto modelo integrado ao gerenciador, fila, painel e workflow manual; inferência NumPy e prévia de traje condicionada ao corpo explícito. Pendentes: paridade raster Asset Forge, migração do adaptador anatômico, corpus multidirecional, biblioteca de receitas autorais e homologação VPS.

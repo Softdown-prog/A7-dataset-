@@ -16,6 +16,9 @@ from .commands import encode, decode
 from .geometry import PROFILES as GEOMETRY_PROFILES
 from .render import render
 from .maps import encode as png_encode, supervision_maps
+from .character_appearance import STYLES,make_sample,render_sample
+from .appearance_inference import AppearanceModel
+from .anatomy_rig import extract_rig
 
 MAX_REQUEST=1024*1024
 STATIC=Path(__file__).with_name("panel_ui")
@@ -41,7 +44,9 @@ def capabilities():
             "coordinate_system":{"x":"right","y":"down","normalized_canvas":[-1,1],
                                  "angle":"radians"},
             "operations":["generate","train"],"preview_is_training":False,
-            "api_version":1,"worker_start":"explicit","automatic_promotion":False}
+            "api_version":1,"worker_start":"explicit","automatic_promotion":False,
+            "generation_profiles":{p:k for k,profiles in manager.PROFILES.items() for p in profiles},
+            "appearance_styles":list(STYLES)}
 
 def preset(data):
     if not isinstance(data,dict) or set(data)!={"profile","family","seed","size"}:
@@ -80,6 +85,33 @@ def preview(data):
             "image":payload(png),"maps":{k:payload(v) for k,v in maps.items()},
             "status":"review_required","training_approved":False,"art_approved":False}
 
+def appearance_preview(root,data):
+    if not isinstance(data,dict) or set(data)!={"body","style","run","report_sha256","weights_sha256"}:
+        raise ValueError("expected body, style and explicit managed model identity")
+    body=data["body"]
+    # Base rig and appearance come from the supplied recipe, never a target corpus.
+    from .character_appearance import appearance
+    rig=extract_rig(body)
+    attrs={**anatomy.condition(body),"style":data["style"]}
+    path=manager.directory(root,"runs",data["run"])
+    receipt=manager.read_json(path/"run.json")
+    if (receipt.get("schema")!=manager.RUN_SCHEMA or receipt.get("id")!=data["run"]
+            or receipt.get("kind")!="appearance" or receipt.get("status")!="completed"
+            or receipt.get("model_path")!="model"
+            or any(receipt.get(k)!=data[k] for k in ("report_sha256","weights_sha256"))
+            or (path/"model").is_symlink()):
+        raise ValueError("appearance run identity mismatch")
+    result=AppearanceModel(path/"model",data["report_sha256"],data["weights_sha256"]).predict(attrs,rig)
+    if result["status"]=="predicted":
+        try:
+            rgba,_,_,_,_=render_sample(body,rig,appearance(body),result["outfit"])
+            raw=png_encode(rgba)
+            result["preview"]={"status":"review_required","sha256":digest(raw),
+                               "png_base64":base64.b64encode(raw).decode("ascii")}
+        except ValueError as exc:
+            result["preview"]={"status":"rejected","reason":str(exc)}
+    return result
+
 def route(root,method,path,data=None):
     if method=="GET":
         if path=="/api/v1/capabilities":
@@ -91,6 +123,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/appearance-inference":
+            return appearance_preview(root,data)
         if path=="/api/v1/preset":
             return preview({"recipe":preset(data)})
         if path=="/api/v1/preview":

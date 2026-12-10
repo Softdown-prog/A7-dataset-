@@ -32,7 +32,7 @@ def sample(seed,index,size):
     return row,{"image":rgba,"body_mask":mask.astype(np.uint8)*255,
                 "parts":parts,"equipment_mask":equipment.astype(np.uint8)*255}
 
-def generate(output,count,seed,size=96,recipes_only=False):
+def generate(output,count,seed,size=96,recipes_only=False,progress=None):
     if (type(count) is not int or count<len(SCHEDULE) or type(seed) is not int
             or type(size) is not int or not 64<=size<=256 or type(recipes_only) is not bool):
         raise ValueError("invalid appearance configuration")
@@ -75,6 +75,8 @@ def generate(output,count,seed,size=96,recipes_only=False):
                 hashes[split].update(line)
                 counts[split]+=1
                 groups[split][row["input"]["attributes"]["style"]]+=1
+                if progress is not None:
+                    progress(i+1,count)
         report={"schema":SCHEMA,"generator":__version__,"seed":seed,"size":size,
                 "count":count,"recipes_only":recipes_only,
                 "evaluation":"held_out_proportion_families",

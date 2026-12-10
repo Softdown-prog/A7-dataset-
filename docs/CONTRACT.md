@@ -64,3 +64,5 @@ A7_ANATOMY_INFERENCE_V1: inferência portátil de rig com hashes explícitos, do
 A7_APPEARANCE_BATCH_V1 / A7_APPEARANCE_SAMPLE_V1: dados de aparência e equipamento local em contratos de autoria do Asset Forge. Ver [APPEARANCE.md](APPEARANCE.md).
 
 A7_APPEARANCE_VECTOR_V1 / A7_APPEARANCE_MLP_V1: saída numérica e categórica restrita, encaixe explícito de rig, ver [APPEARANCE_PILOT.md](APPEARANCE_PILOT.md).
+
+A7_APPEARANCE_INFERENCE_V1: previsão de outfit sobre rig fornecido e hashes de pesos explícitos, ver [APPEARANCE_INFERENCE.md](APPEARANCE_INFERENCE.md).
