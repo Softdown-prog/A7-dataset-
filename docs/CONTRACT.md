@@ -76,3 +76,5 @@ A7_DIRECTIONAL_PROJECTION_V1: propostas e diagnósticos de quatro projeções or
 A7_DIRECTIONAL_REVIEW_V1: diagnósticos de composição e revisão local das quatro projeções, sem aprovação; ver [DIRECTIONAL_REVIEW.md](DIRECTIONAL_REVIEW.md).
 
 A7_ASSET_REQUEST_V1 / A7_ASSET_REQUEST_RESULT_V1: pedido explícito de render original público e recibo de artefatos, ver [ASSET_REQUESTS.md](ASSET_REQUESTS.md).
+
+A7_ORGANIC_RECIPE_V1 / A7_ORGANIC_BATCH_V1 / A7_ORGANIC_SAMPLE_V1: superfícies orgânicas e mapas de materiais, independentes dos contratos históricos; ver [ORGANIC.md](ORGANIC.md).

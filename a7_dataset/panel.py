@@ -17,6 +17,7 @@ from .character_appearance import STYLES,render_sample
 from .appearance_inference import AppearanceModel
 from .anatomy_rig import extract_rig
 from .directional_review import review as review_directions
+from . import organic
 
 MAX_REQUEST=1024*1024
 STATIC=Path(__file__).resolve().with_name("panel_ui")
@@ -69,7 +70,12 @@ def preview(data):
     if not isinstance(data,dict) or set(data)!={"recipe"} or not isinstance(data["recipe"],dict):
         raise ValueError("expected recipe object")
     recipe=data["recipe"]
-    if recipe.get("schema")==anatomy.SCHEMA:
+    if recipe.get("schema")==organic.SCHEMA:
+        arrays=organic.render(recipe)
+        png=png_encode(arrays["image"])
+        maps={k:png_encode(v) for k,v in arrays.items() if k!="image"}
+        commands=None
+    elif recipe.get("schema")==anatomy.SCHEMA:
         _,mask,_,labels,rgba=anatomy.assemble(recipe,shaded=True)
         png=png_encode(rgba)
         maps={"mask":png_encode(mask.astype("uint8")*255),"parts":png_encode(labels)}

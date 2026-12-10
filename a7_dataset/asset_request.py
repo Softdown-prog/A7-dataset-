@@ -35,6 +35,8 @@ def validate(request):
         raise ValueError("expected recipe")
     # Reuse the panel validation and analytic renderer. No arbitrary command,
     # URL, model path, external image, or filesystem path accepted.
+    if recipe.get("schema")=="A7_ORGANIC_RECIPE_V1":
+        raise ValueError("organic recipe not yet supported by public asset request")
     return preview({"recipe":recipe})
 
 def execute(request,output,revision):

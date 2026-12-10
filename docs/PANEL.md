@@ -23,3 +23,5 @@ Templates resolvidos a partir do pacote, autoescape HTML e StrictUndefined; nenh
 V0.7.4: laboratório de quatro direções e endpoint autenticado /api/v1/directional-preview; ver [DIRECTIONAL_REVIEW.md](DIRECTIONAL_REVIEW.md). Operação de revisão sem gravação.
 
 Para o MCP instalado e a consulta de evidências privadas, consulte [MCP.md](MCP.md). A API v1 autenticada do Flask não equivale ao transporte MCP; manter separadas as permissões de leitura e operação.
+
+V0.7.5: POST /api/v1/preview aceita A7_ORGANIC_RECIPE_V1 explícito, com mapa materials/albedo e commands=null. Sem preset ou editor visual dedicado ainda.

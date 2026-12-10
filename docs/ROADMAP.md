@@ -34,3 +34,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.7.4: revisão de quatro direções no painel Flask, diagnóstico de oclusão/contatos e benchmark sintético com evidência no CI. Pendente: analisar cobertura real e introduzir compositor/perfil de oclusão versionado, homologar Asset Forge e treinar quinto modelo.
 
 - Continuidade operacional: [MCP.md](MCP.md) registra instalação informada do MCP, descoberta e homologação remota pendentes nesta sessão, e fallback privado de evidências verificado. Sem mudança de código ou versão.
+
+- V0.7.5: superfícies orgânicas parametrizadas (pedra/folha), mapas de materiais/albedo, corpus por família e revisão real em CI. Próximos: cascas/raízes, composições hierárquicas de folhagem, integração de contratos e treino após avaliação visual. Benchmark direcional anterior 15/15 válido estruturalmente, não aprovação artística.
