@@ -219,3 +219,7 @@ A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, 
 - [Instruções para agentes](AGENTS.md)
 
 O Asset Forge V5.4 tem ponte experimental de primitivas, objetos e anatomia com revisões fixadas; roupas e quatro vistas são autoria procedural, não aprendizado. O executor NumPy anatômico agora pertence ao Dataset Forge; a migração do adaptador V5.0 depende de homologação. Há treinadores PyTorch opcionais para primitivas, objetos, esqueletos e aparência. Não há aprovação artística automática. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
+
+## Observabilidade neural
+
+[Consultas, hashes e exportação privada de evidências de treino](docs/NEURAL_OBSERVABILITY.md).
