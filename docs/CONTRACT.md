@@ -62,3 +62,5 @@ API local /api/v1 e painel compartilham contratos existentes, sem aprovar prévi
 A7_ANATOMY_INFERENCE_V1: inferência portátil de rig com hashes explícitos, domínio e abstenção; ver [ANATOMY_INFERENCE.md](ANATOMY_INFERENCE.md).
 
 A7_APPEARANCE_BATCH_V1 / A7_APPEARANCE_SAMPLE_V1: dados de aparência e equipamento local em contratos de autoria do Asset Forge. Ver [APPEARANCE.md](APPEARANCE.md).
+
+A7_APPEARANCE_VECTOR_V1 / A7_APPEARANCE_MLP_V1: saída numérica e categórica restrita, encaixe explícito de rig, ver [APPEARANCE_PILOT.md](APPEARANCE_PILOT.md).
