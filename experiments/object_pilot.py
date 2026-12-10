@@ -22,8 +22,8 @@ from a7_dataset.object_vector import (SCHEMA, MAX_PARTS, FIELDS, HEADS, INPUT_WI
 from a7_dataset.render import render
 from a7_dataset.supervised import condition
 
-MODEL_SCHEMA="A7_OBJECT_MLP_V1"
-HIDDEN=128
+from a7_dataset.object_model_contract import MODEL_SCHEMA,HIDDEN,decode_heads,support_key
+from a7_dataset.object_metrics import compare_structure
 
 class ObjectModel(nn.Module):
     def __init__(self):
@@ -92,21 +92,11 @@ def loss_function(pred,target):
     loss=loss+F.mse_loss(pred["contacts"][child],target["contacts"][child])
     return loss
 
-def predict(model,attrs):
+def predict(model,attrs,policy="raw"):
     with torch.no_grad():
-        p=model(torch.from_numpy(features(attrs)).unsqueeze(0))
-    count=int(p["count"][0].argmax())+2
-    parts=[]
-    for i in range(count):
-        # Root parent/contact are structural constants. Every other choice
-        # comes from the network. No template or target recipe is consulted.
-        slot={k:int(p[k][0,i].argmax()) for k in HEADS}
-        if i==0:
-            slot["parent"]=0
-        slot["values"]=p["values"][0,i].tolist()
-        slot["contact"]=p["contacts"][0,i].tolist() if i else [0.,0.]
-        parts.append(slot)
-    return reconstruct_object(attrs,{"schema":SCHEMA,"light":p["light"][0].tolist(),"parts":parts})
+        heads={k:v[0].cpu().numpy() for k,v in model(torch.from_numpy(features(attrs)).unsqueeze(0)).items()}
+    graph,_=decode_heads(attrs,heads,policy)
+    return reconstruct_object(attrs,graph)
 
 def evaluate(rows,predictor):
     failures=Counter()
@@ -114,6 +104,9 @@ def evaluate(rows,predictor):
     valid=matched=0
     iou=f1=mae=0.
     previews=[]
+    structural=Counter()
+    distance_sum=0.
+    contact_count=0
     for row in rows:
         attrs=row["input"]["attributes"]
         try:
@@ -121,6 +114,7 @@ def evaluate(rows,predictor):
             if recipe is None:
                 raise ValueError("no candidate")
             metrics=compare_render(recipe,row["target"]["recipe"])
+            structure=compare_structure(recipe,row["target"]["recipe"])
         except (ValueError,TypeError,KeyError,IndexError) as exc:
             failures[str(exc)]+=1
             continue
@@ -130,11 +124,17 @@ def evaluate(rows,predictor):
         iou+=j
         f1+=2*j/(1+j)
         mae+=metrics["rgba_mae"]
+        contact_count+=structure["contact_edges_matched"]
+        distance_sum+=(structure["contact_distance_px_matched"] or 0.)*structure["contact_edges_matched"]
+        structural.update({k:v for k,v in structure.items() if k not in ("contact_edges_matched","contact_distance_px_matched")})
         if len(previews)<6:
             previews.append((row["sample_id"],recipe))
     return {"total":total,"rendered":valid,"rejected":total-valid,"coverage":valid/total,
             "condition_match_rate_all":matched/total,"mask_iou_all_invalid_zero":iou/total,
             "mask_f1_all_invalid_zero":f1/total,"rgba_mae_rendered":mae/valid if valid else None,
+            "structure_all_invalid_zero":{k:structural[k]/total for k in ("part_count_exact","role_f1","edge_f1","visible_part_iou","shape_match_all_roles","material_match_all_roles","contact_edge_coverage")},
+            "contact_edges_matched":contact_count,
+            "contact_distance_px_matched":distance_sum/contact_count if contact_count else None,
             "failure_reasons":dict(failures)},previews
 
 def train(corpus,output,epochs=25,batch_size=64,seed=729,threads=None):
@@ -179,6 +179,7 @@ def train(corpus,output,epochs=25,batch_size=64,seed=729,threads=None):
     train_seconds=time.perf_counter()-start
     model.eval()
     neural,examples=evaluate(val_rows,lambda a:predict(model,a))
+    topology,_=evaluate(val_rows,lambda a:predict(model,a,"topology"))
     baseline=RetrievalBaseline(train_rows)
     def retrieve(attrs):
         p=baseline.predict(attrs)
@@ -202,6 +203,8 @@ def train(corpus,output,epochs=25,batch_size=64,seed=729,threads=None):
                 "skipped":{"train":skipped_train,"validation":skipped_val},
                 "training_seconds":train_seconds,"training_loss":history,"neural":neural,
                 "retrieval_baseline":reference,"predictions":previews,
+                "neural_topology":topology,
+                "training_support":[next(r["input"]["attributes"] for r in train_rows if support_key(r["input"]["attributes"])==key) for key in sorted({support_key(r["input"]["attributes"]) for r in train_rows})],
                 "weights_sha256":digest((stage/"weights.npz").read_bytes()),
                 "test_evaluated":False,"art_approved":False,"promotion_approved":False}
         (stage/"report.json").write_bytes(json_bytes(report)+b"\n")

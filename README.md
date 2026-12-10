@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.5.7
+## Piloto v0.5.8
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -122,6 +122,12 @@ python -m a7_dataset.object_export --corpus out/objects-corpus --output out/obje
 python -m experiments.object_pilot --corpus out/objects-corpus --output out/object-pilot --epochs 25
 ```
 Corpus in-domain separado com perfil objects-v2; consulte [contrato e piloto de objetos](docs/OBJECT_LEARNING.md). Não reutiliza pesos de primitivas.
+
+## Inferência de objetos compostos sem PyTorch
+```sh
+python -m a7_dataset.object_inference --model-run out/object-pilot --attributes object-request.json --output out/object-candidate
+```
+Modo raw preserva a predição original; modo topology restringe apenas escolhas categóricas legais e é avaliado separadamente. Veja [inferência e métricas](docs/OBJECT_INFERENCE.md).
 
 ## Auditoria e revisão
 ```sh
