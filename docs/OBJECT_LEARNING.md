@@ -1,0 +1,16 @@
+# V0.5.7 — aprendizado de objetos compostos
+
+Novo contrato A7_OBJECT_GRAPH_V1, independente das primitivas e do codec exato anterior. A entrada é categoria, variante, materiais solicitados e canvas; nunca inclui seed, quantidade de partes, papéis, conexões ou receita. Alvo: luz global, quantidade de partes, papel, pai, forma, material, 14 parâmetros numéricos por parte e dois valores de contato por filho. Vocabulário de papéis fixo do acervo atual; não aprendido no teste. Máximo de 16 partes vem do contrato de composição existente. Coordenadas, tamanhos, relevo, ângulo, RGB, iluminação e textura normalizados em [-1,1]; contato é quantizado ao pixel mais próximo. O primeiro pai e contato são constantes estruturais. Nenhuma busca por template, correção de contato ou fallback. Decoder verifica hierarquia, duplicatas de papéis, limites, visibilidade, sobreposição, contatos e materiais por meio do renderer existente. Não garante que o papel seja semanticamente adequado nem que o desenho seja bonito. A representação numérica não é codec de bits; o codec anterior permanece.
+
+```sh
+python -m a7_dataset generate --profile objects-v2 --count 120 --seed 9101 --size 96 --recipes-only --output out/obj-train
+python -m a7_dataset generate --profile objects-v2 --count 24 --seed 9102 --size 96 --recipes-only --output out/obj-val
+python -m a7_dataset generate --profile objects-v2 --count 24 --seed 9103 --size 96 --recipes-only --output out/obj-test
+python -m a7_dataset export-in-domain --train-batch out/obj-train --validation-batch out/obj-val --test-batch out/obj-test --output out/objects-corpus
+python -m a7_dataset.object_export --corpus out/objects-corpus --split train --output out/object-graphs
+python -m experiments.object_pilot --corpus out/objects-corpus --output out/object-pilot --epochs 25
+```
+
+Contagens são candidatos, não limites; in-domain retém somente espada, escudo, árvore e casa em duas variantes. Baú e torre permanecem OOD. Exportador separado valida os hashes de um split e publica contrato, JSONL e metadados. O treinador opcional usa corpus original verificado, MLP 128/128 com cabeças categóricas e numéricas, cross entropy e regressão mascarada por partes ativas; ângulos periódicos, sockets apenas nos filhos. Usa PyTorch instalado no target training e configuração de threads do runtime por padrão. Treino/validação com grupos de seed separados e mesmas categorias/variantes, teste não é aberto. O smoke de CI usa dados sintéticos pequenos, não homologa qualidade. Rejeições entram no denominador de IoU/F1; relatório compara recuperação de treino, mede cobertura, compatibilidade, MAE dos renderizados e motivos de falha. Não há garantia de que o primeiro modelo produza candidatos válidos. Pesos NPZ locais, relatório e até seis PNGs válidos. Sem publicação ou promoção automática. Não altera workflow da VPS, modelo de primitivas ou checkpoints anteriores.
+
+Próxima etapa: inferência de grafo carregando pesos, restrições de topologia durante predição sem substituir resultados por templates, métricas de partes e contatos e avaliação estrutural inédita. O vocabulário atual não permite inventar novos papéis; precisa de expansão explícita e novas famílias antes de generalização estrutural.
