@@ -1,0 +1,81 @@
+name: VPS neural pilot
+on:
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: Existing VPS runner label (must be enabled for this repository)
+        required: true
+        type: string
+      train_count:
+        description: Generated training-batch candidates (only training families enter corpus)
+        default: '1000'
+        required: true
+        type: string
+      validation_count:
+        description: Generated validation-batch candidates
+        default: '200'
+        required: true
+        type: string
+      test_count:
+        description: Generated held-out candidates (not evaluated by trainer)
+        default: '200'
+        required: true
+        type: string
+      epochs:
+        default: '25'
+        required: true
+        type: string
+      batch_size:
+        default: '64'
+        required: true
+        type: string
+      threads:
+        description: Optional PyTorch thread count; blank uses runtime default
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, "${{ inputs.runner_label }}"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify CPU training image
+        env:
+          IMAGE: a7-dataset-training:${{ github.sha }}
+        run: |
+          docker build --target training -t "$IMAGE" .
+          docker run --rm --entrypoint python "$IMAGE" -c 'import torch, numpy, PIL; print("torch", torch.__version__, "numpy", numpy.__version__, "Pillow", PIL.__version__); assert torch.__version__.split("+")[0] == "2.9.1"; m=torch.nn.Linear(2,1); x=torch.ones(2,2); o=torch.optim.AdamW(m.parameters()); o.zero_grad(); m(x).sum().backward(); o.step()'
+          docker run --rm --entrypoint python "$IMAGE" -m unittest discover -s experiments/tests -v
+      - name: Generate independent corpus and train
+        env:
+          IMAGE: a7-dataset-training:${{ github.sha }}
+          TRAIN_COUNT: ${{ inputs.train_count }}
+          VALIDATION_COUNT: ${{ inputs.validation_count }}
+          TEST_COUNT: ${{ inputs.test_count }}
+          EPOCHS: ${{ inputs.epochs }}
+          BATCH_SIZE: ${{ inputs.batch_size }}
+          THREADS: ${{ inputs.threads }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="${A7_DATASET_RUNS_DIR:-$HOME/a7-dataset-runs}"
+          mkdir -p "$root"
+          out="$root/$RUN_ID-$RUN_ATTEMPT"
+          mkdir "$out"
+          out="$(realpath "$out")"
+          py() {
+            docker run --rm --user "$(id -u):$(id -g)" -v "$out:/data" --entrypoint python "$IMAGE" "$@"
+          }
+          py -m a7_dataset generate --profile extended --count "$TRAIN_COUNT" --seed 8101 --size 96 --recipes-only --output /data/train
+          py -m a7_dataset generate --profile extended --count "$VALIDATION_COUNT" --seed 8102 --size 96 --recipes-only --output /data/validation
+          py -m a7_dataset generate --profile extended --count "$TEST_COUNT" --seed 8103 --size 96 --recipes-only --output /data/test
+          py -m a7_dataset export-in-domain --train-batch /data/train --validation-batch /data/validation --test-batch /data/test --output /data/corpus
+          args=(--corpus /data/corpus --output /data/pilot --epochs "$EPOCHS" --batch-size "$BATCH_SIZE")
+          if [[ -n "$THREADS" ]]; then args+=(--threads "$THREADS"); fi
+          time py -m experiments.primitive_pilot "${args[@]}" > "$out/training.log"
+          printf 'Local results: %s\n' "$out" >> "$GITHUB_STEP_SUMMARY"
+          printf 'No weights or dataset uploaded; test split not evaluated.\n' >> "$GITHUB_STEP_SUMMARY"
