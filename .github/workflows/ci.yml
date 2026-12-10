@@ -87,3 +87,4 @@ jobs:
             out/anatomy-smoke/batch.json
             out/anatomy-smoke/images/
           retention-days: 7
+      - run: python -m a7_dataset.anatomy_rig_export --batch out/anatomy-smoke --output out/rig-smoke --verify-assets
