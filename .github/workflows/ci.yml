@@ -219,3 +219,10 @@ jobs:
           name: primitive-finish-review
           path: out/primitive-finish/
           retention-days: 7
+      - name: Compare role-aware object finish candidates with verified baseline
+        run: python -m a7_dataset.object_finish --seed 729 --size 96 --output out/object-finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: object-finish-review
+          path: out/object-finish/
+          retention-days: 7

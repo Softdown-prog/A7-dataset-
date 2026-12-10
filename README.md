@@ -256,3 +256,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Revisão de qualidade V0.8.1](docs/QUALITY_REVIEW.md): matriz de famílias de treino, baseline congelado e perfis candidatos wood-v2/foliage-v2.
 
 - [Acabamento de primitivas V0.8.2](docs/PRIMITIVE_FINISH.md): revisão pareada de seis formas e cinco materiais, preserva geometria e raster legado.
+
+- [Acabamento de objetos V0.8.3](docs/OBJECT_FINISH.md): 12 pares train-only, detalhes por papel, suporte preservado.

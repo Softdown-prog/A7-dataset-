@@ -15,3 +15,5 @@ Matriz de revisão gera apenas famílias oficiais train de primitivas classic/ex
 O exportador supervisionado também rejeita combinações de revisões correlacionadas wood-v1/wood-v2 ou foliage-v1/foliage-v2 na mesma exportação; versões são avaliadas separadamente.
 
 V0.8.2: matriz anterior recuperada e 49 PNGs verificados. [Acabamento candidato de primitivas e materiais](PRIMITIVE_FINISH.md) congela 11 hashes adicionais e gera pares com suporte preservado; revisão artística pendente.
+
+V0.8.3: 11 pares de primitivas e 12 objetos existentes inspecionados; [acabamento de objetos](OBJECT_FINISH.md) com 12 novas sentinelas e comparações de suporte preservado. Candidatos não aprovados.
