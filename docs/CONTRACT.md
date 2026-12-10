@@ -50,3 +50,7 @@ Receitas de composição V2 e mapas existentes, nova sequência independente por
 Contrato separado A7_ANATOMY_RECIPE_V1 / A7_ANATOMY_BATCH_V1, sem alteração do contrato de objetos. Ver [ANATOMY.md](ANATOMY.md).
 
 A7_ANATOMY_VECTOR_V1 e A7_ANATOMY_MLP_V1: parâmetros de rig normalizados e piloto independente de aparência. Ver [ANATOMY_PILOT.md](ANATOMY_PILOT.md).
+
+## Catálogo local V0.6.3
+
+A7_MANAGED_DATASET_V1 e A7_MANAGED_TRAINING_V1 vinculam resultados dos contratos anteriores sem alterá-los. Ver [MANAGER.md](MANAGER.md).

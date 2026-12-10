@@ -8,3 +8,5 @@
 - V0.6.0: gerador frontal de anatomia, 16 partes, 15 contatos e dataset independente por famílias de proporção. V0.6.1: rig local, cinemática direta e exportação verificada por split. V0.6.2: regressão neural de esqueleto e avaliação por famílias de proporção, com baselines. Pendentes: inferência de rig, aparência, quatro direções reais, revisão visual e avaliação inédita por famílias.
 
 Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e transferência para assets reais. Não usar teste para ajustar parâmetros; congelar um conjunto independente antes de avaliação final.
+
+- V0.6.3: gerenciador central CLI, geração e treino explícitos e separados, catálogo persistente com identidade dos dados e pesos. Pendentes: fila/histórico de operações, API/painel local, homologação na VPS e importação de acervos anteriores.

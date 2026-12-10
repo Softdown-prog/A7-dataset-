@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.6.2
+## Piloto v0.6.3
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -153,6 +153,14 @@ Exporta somente treino por padrão, com transforms locais e cinemática direta. 
 python -m experiments.anatomy_pilot --batch out/anatomy --output out/anatomy-pilot --epochs 25
 ```
 Veja [piloto anatômico](docs/ANATOMY_PILOT.md). Aprende frames locais, não aparência.
+
+## Gerenciador central de datasets
+```sh
+python -m a7_dataset.manager --root out/library generate --id geometry-001 --kind primitive --train-count 1000 --validation-count 200 --test-count 200
+python -m a7_dataset.manager --root out/library list
+python -m a7_dataset.manager --root out/library train --dataset geometry-001 --run model-001 --epochs 25
+```
+Geração e treino são operações independentes, com catálogo persistente, sem disparo por commit. Veja [gerenciador](docs/MANAGER.md).
 
 ## Auditoria e revisão
 ```sh
