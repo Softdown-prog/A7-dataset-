@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.5.3
+## Piloto v0.5.4
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -95,6 +95,13 @@ python -m a7_dataset export-in-domain --train-batch out/id-train --validation-ba
 python -m a7_dataset baseline --corpus out/id-corpus
 ```
 Experimento separado: apenas categorias originalmente de treino; grupos por seed global não atravessam splits. Mede variações paramétricas, não autoria de estruturas desconhecidas. Veja [protocolo de avaliação](docs/IN_DOMAIN.md).
+
+## Vetores normalizados para o piloto neural
+```sh
+python -m a7_dataset export-vectors --corpus out/id-corpus --split train --output out/vector-train
+python -m a7_dataset export-vectors --corpus out/id-corpus --split validation --output out/vector-validation
+```
+Onze campos numéricos em [-1,1], máscara de campos ativos e decoder restrito a primitivas, sem modificar o codec de tokens anterior. Composições ficam fora deste piloto. Veja [vetores](docs/VECTORS.md).
 
 ## Auditoria e revisão
 ```sh

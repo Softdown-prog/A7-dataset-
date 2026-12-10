@@ -66,3 +66,5 @@ jobs:
           name: in-domain-baseline
           path: out/id-baseline.json
           retention-days: 7
+      - run: python -m a7_dataset export-vectors --corpus out/id-corpus --split train --output out/vector-train-smoke
+      - run: python -m a7_dataset export-vectors --corpus out/id-corpus --split validation --output out/vector-validation-smoke
