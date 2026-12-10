@@ -230,3 +230,7 @@ O Asset Forge V5.4 tem ponte experimental de primitivas, objetos e anatomia com 
 O painel inclui laboratório de quatro direções com diagnósticos de visibilidade e exportação de job completo; veja [revisão multidirecional](docs/DIRECTIONAL_REVIEW.md).
 
 - [Pedidos de renderização de assets via GitHub Actions](docs/ASSET_REQUESTS.md): JSON original público, receita/PNG/mapas/recibo, VPS opcional condicionada à configuração autorizada.
+
+## Observabilidade neural
+
+[Consultas, hashes e exportação privada de evidências de treino](docs/NEURAL_OBSERVABILITY.md).
