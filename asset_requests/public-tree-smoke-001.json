@@ -1,0 +1,16 @@
+{
+  "schema": "A7_ASSET_REQUEST_V1",
+  "id": "public-tree-smoke-001",
+  "operation": "render",
+  "target": "github",
+  "visibility": "public_synthetic",
+  "source": "original_procedural",
+  "input": {
+    "preset": {
+      "profile": "objects-v2",
+      "family": "tree",
+      "seed": 729,
+      "size": 96
+    }
+  }
+}

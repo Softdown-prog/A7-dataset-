@@ -17,3 +17,7 @@ Leia README.md, docs/CONTRACT.md e docs/ROADMAP.md antes de editar.
 
 - Leia [docs/MCP.md](docs/MCP.md) ao iniciar qualquer nova sessão de trabalho. O proprietário já informou a instalação de um MCP para este repositório. Reaproveitar o serviço existente; descobrir ferramentas do cliente e confirmar a consulta externa autorizada antes de declarar conexão funcional. Não instalar outro MCP nem alterar infraestrutura sem necessidade comprovada e autorização.
 - Para evidências reais de treinamento, use o MCP de consulta quando disponível ou o índice privado A7 via GitHub autorizado. Separar leitura real, estado informado, smoke sintético e implantação. Não inventar endpoint, credenciais ou resultados. Atualizar o registro operacional não sensível após mudança verificada.
+
+## Pedidos de assets por GitHub
+
+- Leia [docs/ASSET_REQUESTS.md](docs/ASSET_REQUESTS.md). Só criar pedido novo com autorização explícita; use target github para originais públicos ou vps somente após homologação/ativação pelo operador. Não enviar pesos, dados privados ou comandos arbitrários; não promover arte. Não modificar o workflow manual protegido do runtime existente.

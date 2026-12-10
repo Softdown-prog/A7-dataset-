@@ -44,3 +44,7 @@ Usar filtros por modelo, checkpoint, categoria, versão e período quando realme
 ## Registro de homologação futura
 
 Ao confirmar com o Dot, registrar de forma não sensível: data, identificação lógica do serviço, versão/contrato, transporte, operações efetivamente descobertas, consulta externa realizada, origem do relatório/preview, estado da publicação privada e limitações. Endereço de acesso e configuração privada permanecem no local aprovado pelo operador. Até lá: MCP instalado segundo o proprietário; leitura privada pelo GitHub verificada; MCP remoto ainda não verificado por esta sessão.
+
+## Geração por GitHub Actions
+
+O canal de pedidos tipados [ASSET_REQUESTS.md](ASSET_REQUESTS.md) é separado do MCP de leitura. Um JSON novo autorizado aciona render público sem despacho manual; VPS condicionada a runner e ambiente aprovados. Não presume acesso aos pesos nem substitui o runtime protegido.

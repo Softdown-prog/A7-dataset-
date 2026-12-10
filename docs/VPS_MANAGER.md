@@ -15,3 +15,5 @@ Exemplo de ordem: executar generate com ID objects-001; consultar catalog; execu
 V0.7.0: appearance-v1 também está disponível. count é total, validation_count/test_count não usados; train seleciona o quarto treinador por ID. Sem novo runner ou alteração de permissões.
 
 O proprietário informou a instalação do MCP do Dataset Forge. Antes de operar infraestrutura, ler [MCP.md](MCP.md), recuperar a integração existente e verificar acesso autorizado; não criar outro servidor ou runner.
+
+Canal opcional separado de render de assets públicos por arquivo JSON: [ASSET_REQUESTS.md](ASSET_REQUESTS.md). Não dispara geração de datasets/treino nem usa biblioteca persistente; VPS desabilitada até configuração explícita do operador.
