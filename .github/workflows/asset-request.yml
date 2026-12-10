@@ -1,0 +1,97 @@
+name: A7 asset requests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'asset_requests/*.json'
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      github: ${{ steps.select.outputs.github }}
+      vps: ${{ steps.select.outputs.vps }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - id: select
+        name: Validate only new typed requests
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          PYTHONPATH: .
+        run: python scripts/select-asset-requests.py --before "$BEFORE" --after "$AFTER" --output out/selected
+      - uses: actions/upload-artifact@v4
+        if: steps.select.outputs.github == 'true' || steps.select.outputs.vps == 'true'
+        with:
+          name: validated-public-requests
+          path: out/selected/
+          retention-days: 7
+          if-no-files-found: error
+  github-render:
+    needs: validate
+    if: needs.validate.outputs.github == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-public-requests
+          path: out/selected
+      - name: Render public original assets
+        run: |
+          mkdir -p out/assets
+          for request in out/selected/github/*.json; do
+            id="$(basename "$request" .json)"
+            python -m a7_dataset.asset_request --request "$request" --output "out/assets/$id" --revision "$GITHUB_SHA"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a7-public-assets
+          path: out/assets/
+          retention-days: 7
+          if-no-files-found: error
+  vps-render:
+    needs: validate
+    # Disabled until operator confirms existing runner label and protected environment.
+    if: needs.validate.outputs.vps == 'true' && vars.A7_ASSET_VPS_ENABLED == 'true' && vars.A7_ASSET_VPS_RUNNER != ''
+    environment: a7-asset-vps
+    runs-on: [self-hosted, "${{ vars.A7_ASSET_VPS_RUNNER }}"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-public-requests
+          path: out/selected
+      - name: Render in isolated generator container
+        run: bash scripts/vps-asset-render.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a7-public-assets-vps
+          path: out/assets/
+          retention-days: 7
+          if-no-files-found: error
+  vps-disabled:
+    needs: validate
+    if: needs.validate.outputs.vps == 'true' && (vars.A7_ASSET_VPS_ENABLED != 'true' || vars.A7_ASSET_VPS_RUNNER == '')
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "VPS not enabled by operator; no request executed on VPS."
+          exit 1

@@ -2,7 +2,7 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
-## Piloto v0.7.2
+## Piloto v0.7.4
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
 - Cinco famílias de superfícies 2D com relevo analítico, normais e iluminação: domo elipsoidal, cápsula, placa chanfrada, cone e anel.
@@ -185,6 +185,12 @@ python -m a7_dataset.directional_batch --manifest authored-jobs.jsonl --asset-ch
 ```
 Renderiza jobs autorais explícitos com o executor fixado do Asset Forge, sem espelhar imagens. Veja [corpus multidirecional](docs/DIRECTIONAL.md).
 
+## Propostas automáticas de quatro direções
+```sh
+python -m a7_dataset.directional_projection --count 50 --seed 729 --size 96 --previews --output out/projections
+```
+Gera jobs completos por identidade, ou diagnósticos de rejeição, sem espelhar PNG. Veja [projeção paramétrica](docs/DIRECTIONAL_PROJECTION.md).
+
 ## Gerenciador central de datasets
 ```sh
 python -m a7_dataset.manager --root out/library generate --id geometry-001 --kind primitive --train-count 1000 --validation-count 200 --test-count 200
@@ -217,8 +223,13 @@ A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, 
 - [Contrato dos dados](docs/CONTRACT.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Instruções para agentes](AGENTS.md)
+- [MCP instalado, consulta de evidências e retomada de sessões](docs/MCP.md)
 
 O Asset Forge V5.4 tem ponte experimental de primitivas, objetos e anatomia com revisões fixadas; roupas e quatro vistas são autoria procedural, não aprendizado. O executor NumPy anatômico agora pertence ao Dataset Forge; a migração do adaptador V5.0 depende de homologação. Há treinadores PyTorch opcionais para primitivas, objetos, esqueletos e aparência. Não há aprovação artística automática. A receita v0.1 não é o contrato de produção do A7. A execução na VPS sem AVX exige teste do NumPy e suas bibliotecas nativas no host.
+
+O painel inclui laboratório de quatro direções com diagnósticos de visibilidade e exportação de job completo; veja [revisão multidirecional](docs/DIRECTIONAL_REVIEW.md).
+
+- [Pedidos de renderização de assets via GitHub Actions](docs/ASSET_REQUESTS.md): JSON original público, receita/PNG/mapas/recibo, VPS opcional condicionada à configuração autorizada.
 
 ## Observabilidade neural
 

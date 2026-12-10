@@ -70,3 +70,9 @@ A7_APPEARANCE_INFERENCE_V1: previsão de outfit sobre rig fornecido e hashes de 
 V0.7.1: camada HTTP Flask/Jinja2 preserva contratos da API v1 e SQLite; ver [PANEL.md](PANEL.md).
 
 A7_DIRECTIONAL_BATCH_V1 / A7_DIRECTIONAL_CHARACTER_V1: quatro projeções autorais agrupadas, render por Asset Forge e separação de famílias; ver [DIRECTIONAL.md](DIRECTIONAL.md).
+
+A7_DIRECTIONAL_PROJECTION_V1: propostas e diagnósticos de quatro projeções ortográficas sobre prior autoral de profundidade; ver [DIRECTIONAL_PROJECTION.md](DIRECTIONAL_PROJECTION.md).
+
+A7_DIRECTIONAL_REVIEW_V1: diagnósticos de composição e revisão local das quatro projeções, sem aprovação; ver [DIRECTIONAL_REVIEW.md](DIRECTIONAL_REVIEW.md).
+
+A7_ASSET_REQUEST_V1 / A7_ASSET_REQUEST_RESULT_V1: pedido explícito de render original público e recibo de artefatos, ver [ASSET_REQUESTS.md](ASSET_REQUESTS.md).

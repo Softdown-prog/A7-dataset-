@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-let caps=null,last=null,appearanceRuns=[];
+let caps=null,last=null,appearanceRuns=[],directionJob=null;
 const msg=s=>{$("status").textContent=s;};
 async function api(path,data){
   const base=document.querySelector('meta[name="a7-api-base"]').content;
@@ -68,7 +68,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{caps=await api("capabilities");options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{caps=await api("capabilities");options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -96,4 +96,42 @@ bind("appearancePredict",async()=>{
     $("appearanceStatus").textContent=r.preview?.status==="review_required"?"Prévia válida; revisão necessária.":r.preview?.reason||r.reason||r.status;
     if(r.preview?.png_base64)$("appearanceImage").src="data:image/png;base64,"+r.preview.png_base64;
   }catch(e){$("appearanceStatus").textContent=e.message;throw e;}
+});
+
+const directionLabels={south:"Sul — frente",east:"Leste — perfil",north:"Norte — costas",west:"Oeste — perfil"};
+function directionReset(){
+  directionJob=null;$("directionExport").disabled=true;
+  $("directionViews").replaceChildren();
+}
+for(const id of ["directionFamily","directionSeed","directionSize"]){
+  $(id).addEventListener("input",()=>{directionReset();$("directionStatus").textContent="Parâmetros alterados; avalie novamente.";});
+}
+bind("directionPreview",async()=>{
+  directionReset();
+  const button=$("directionPreview");
+  const inputs=["directionFamily","directionSeed","directionSize"].map($);
+  button.disabled=true;inputs.forEach(el=>el.disabled=true);
+  $("directionStatus").textContent="Avaliando as projeções...";
+  try{
+    const r=await api("directional-preview",{family:$("directionFamily").value,seed:num("directionSeed"),size:num("directionSize")});
+    directionJob=r.job;
+    $("directionExport").disabled=!directionJob;
+    $("directionStatus").textContent=directionJob?"Conjunto completo para revisão local.":"Conjunto bloqueado: "+(r.proposal.reason||"rejeição");
+    for(const d of ["south","east","north","west"]){
+      const v=r.views[d],a=document.createElement("article"),h=document.createElement("h3");
+      h.textContent=directionLabels[d];a.append(h);
+      if(v.image){const im=document.createElement("img");im.alt="Diagnóstico "+directionLabels[d];im.src="data:image/png;base64,"+v.image.png_base64;a.append(im);}
+      const state=document.createElement("p");state.textContent=v.result.status==="review_required"?"Vista local válida; revisão necessária.":"Rejeitada: "+v.result.reason;a.append(state);
+      for(const [key,label] of [["fully_occluded","Partes ocultas"],["clipped","Cortadas"],["disconnected","Desconectadas"],["contact_outside_tolerance","Contato fora da tolerância"]]){
+        const p=document.createElement("p");p.textContent=label+": "+(v.geometry[key].join(", ")||"nenhuma");a.append(p);
+      }
+      $("directionViews").append(a);
+    }
+  }catch(e){$("directionStatus").textContent=e.message;throw e;}
+  finally{button.disabled=false;inputs.forEach(el=>el.disabled=false);}
+});
+bind("directionExport",async()=>{
+  if(!directionJob)throw Error("Nenhum conjunto completo.");
+  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(directionJob,null,2)],{type:"application/json"}));
+  a.href=url;a.download=directionJob.characterId+"-views.json";a.click();URL.revokeObjectURL(url);
 });
