@@ -222,6 +222,7 @@ A auditoria lê os lotes sem modificá-los; verifica hashes, formatos e splits, 
 
 - [Contrato dos dados](docs/CONTRACT.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Proposta de dataset unificado e versionado](docs/UNIFIED_DATASET.md)
 - [Instruções para agentes](AGENTS.md)
 - [MCP instalado, consulta de evidências e retomada de sessões](docs/MCP.md)
 
