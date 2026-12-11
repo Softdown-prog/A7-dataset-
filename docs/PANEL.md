@@ -247,3 +247,12 @@ e construa B com os parâmetros da família desejada. Em uma camada já
 editada, Reutilizar B aplicado permite trocar a operação sem modificar B.
 Valide e aplique; renderize para avaliar a cobertura e exportar PNG/JSON.
 Remover booleana recupera A. O resultado permanece aproximado pela grade.
+
+#### Extrusão de fundamentos (4A.1)
+
+O kernel foundation_extrusion converte uma forma fechada simples em
+polygonSolid nativo com profundidade centrada, transformações aplicadas,
+cor RGB e câmera explícitas. A receita volumétrica é validada pelo motor
+existente, com métricas de seção e malha. Não aceita regiões com cavidades
+ou booleanas; não renderiza nesta etapa. Consulte GEOMETRY_AUTHORING.md
+para o contrato; projeções e controles gráficos seguem em 4A.2.

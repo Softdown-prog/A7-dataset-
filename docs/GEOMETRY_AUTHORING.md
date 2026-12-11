@@ -291,3 +291,26 @@ shape_boolean continuam mutuamente exclusivas. Renderização explícita e
 exportação preservam a receita. Não é solver vetorial exato, nem editor
 de caminhos livres. Dois testes de inspeção e extensão do teste de HTML
 preparados; validação funcional na VPS. Sem CI ou deploy.
+
+## Refinamento 4A.1 — extrusão nativa de formas fechadas
+
+Kernel foundation_extrusion em POST geometry-operation. Source contém
+family, program, transform [a,b,c,d,e,f], offset [dx,dy], thickness
+(0 < valor <= 10), curve_segments (8..128 para círculo/elipse, null para
+polígonos), color RGB8 e camera nativa explícita (elevation/span/target).
+Reutiliza o validador dos fundamentos e mesh/polygonSolid do motor
+volumétrico, sem alterar o motor existente. A matriz e o deslocamento
+atuam antes da passagem do canvas para o plano vertical XZ:
+X=x-.5, Z=.5-y, Y=0. Extrusão centrada no eixo Y, em unidades de malha.
+Círculos e elipses usam polígono inscrito com número explícito de
+segmentos; não reduz resolução automaticamente. Retângulos, triângulos
+e polígonos preservam todos os vértices. Não realiza clipping do canvas;
+os limites nativos da malha são validados. Retorna receita A7_VOLUMETRIC_V1,
+hashes, área da seção poligonal, volume e contagens de vértices, arestas
+e triângulos, verificando incidência de duas faces por aresta e contagens
+esperadas do prisma. Não confundir essa verificação com homologação visual.
+Sem contornos, transparência, cavidades, booleanas ou caminhos abertos
+nesta etapa; requer cor sólida explícita, não importa implicitamente estilo.
+Sem gravação ou renderização; a próxima etapa conecta a projeção real
+e os controles do estúdio. Cinco testes unittest preparados, execução
+pendente na VPS. Sem CI, deploy, treino ou promoção.

@@ -4,7 +4,7 @@ This API does not render, generate corpus rows or modify the asset library.
 """
 import math
 
-from . import canvas_geometry, region_geometry, foundation_authoring, foundation_transform, foundation_region, foundation_shape_boolean
+from . import canvas_geometry, region_geometry, foundation_authoring, foundation_transform, foundation_region, foundation_shape_boolean, foundation_extrusion
 
 SCHEMA = "A7_GEOMETRY_OPERATION_V1"
 REGION_OPERATIONS = (*region_geometry.BOOL, "segment_relation", "circle_boundary_relation")
@@ -18,6 +18,7 @@ def capabilities():
             "layer_transform": foundation_transform.capabilities(),
             "layer_region": foundation_region.capabilities(),
             "layer_shape_boolean": foundation_shape_boolean.capabilities(),
+            "foundation_extrusion": foundation_extrusion.capabilities(),
             "region": list(REGION_OPERATIONS),
             "raster": False}
 
@@ -48,6 +49,8 @@ def execute(data):
         result = foundation_region.inspect(data["source"])
     elif kernel == "layer_shape_boolean":
         result = foundation_shape_boolean.inspect(data["source"])
+    elif kernel == "foundation_extrusion":
+        result = foundation_extrusion.solve(data["source"])
     elif kernel == "region":
         result = region_geometry.solve(data["source"])
     else:
