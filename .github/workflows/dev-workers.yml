@@ -1,0 +1,40 @@
+name: Dataset development workers
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/plans/smoke.json'
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: Registered worker plan
+        type: choice
+        options: [smoke, audit, review]
+        default: smoke
+permissions:
+  contents: read
+jobs:
+  pool:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt -r requirements-panel.txt
+      - name: Run registered pool
+        env:
+          PLAN: ${{ inputs.plan || 'smoke' }}
+        run: |
+          case "$PLAN" in smoke|audit|review) ;; *) exit 2 ;; esac
+          python -m workers.pool run --plan "workers/plans/$PLAN.json" --output out/dev-workers
+      - name: Verify receipts and payload
+        if: always()
+        run: python -m workers.pool status --output out/dev-workers --verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dev-workers-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/dev-workers/
+          if-no-files-found: warn
+          retention-days: 7

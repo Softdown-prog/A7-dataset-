@@ -35,3 +35,7 @@ Solicitação do proprietário: revisar formas existentes, detalhe, silhuetas, e
 ## Currículo geométrico primeiro
 
 Solicitação do proprietário: preparar primeiro corpus de comandos/receitas geométricas sem imagens, depois associação visual por identidade e split, e só então acabamento. O treinador é responsabilidade da outra frente; não alterar Asset Forge, VPS ou pesos. Não promover candidatos de revisão visual. Preservar hashes e teste oficial. Ver docs/GEOMETRY_FIRST.md.
+
+## Workers de desenvolvimento
+
+Por solicitação do proprietário, consultar workers/README.md ao iniciar tarefas extensas. Usar planos tipados do pool para indexação, geração e auditoria no GitHub Actions; aproveitar recibos e logs em vez de inspeção repetitiva. Não usar shell arbitrário, não confundir worker determinístico com agente IA, não acionar treino/VPS ou promoção por esse pool. Manter fila local existente intacta.

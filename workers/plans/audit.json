@@ -1,0 +1,15 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "tests",
+      "task": "tests",
+      "params": {}
+    }
+  ]
+}

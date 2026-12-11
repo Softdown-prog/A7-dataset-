@@ -1,0 +1,93 @@
+"""Typed worker registry. No user-supplied shell, imports, or paths."""
+import ast
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+
+def require(ok,message):
+    if not ok:
+        raise ValueError(message)
+
+def validate(task,params):
+    require(isinstance(params,dict),"expected parameter object")
+    if task in ("index","tests"):
+        require(not params,"unexpected parameters")
+    elif task=="foundations":
+        from a7_dataset.foundation_geometry import config
+        config(params)
+    elif task=="geometry":
+        from a7_dataset.geometry_first import config
+        require(set(params)=={"profiles","train_seeds","validation_seeds","count","size"},
+                "invalid geometry parameters")
+        config(params["profiles"],params["train_seeds"],params["validation_seeds"],
+               params["count"],params["size"])
+    elif task=="quality":
+        require(set(params)=={"seed","size"} and type(params["seed"]) is int
+                and type(params["size"]) is int and 64<=params["size"]<=256,
+                "invalid quality parameters")
+    else:
+        raise ValueError("unknown worker task")
+    return params
+
+def write(path,value):
+    with path.open("x",encoding="utf-8") as stream:
+        json.dump(value,stream,sort_keys=True,ensure_ascii=False,allow_nan=False)
+        stream.write("\n")
+
+def index(out):
+    entries=[]
+    for folder in ("a7_dataset","tests","workers"):
+        for p in sorted((ROOT/folder).rglob("*.py")):
+            if p.is_symlink() or not p.resolve().is_relative_to(ROOT):
+                raise ValueError("unsafe index path")
+            source=p.read_text(encoding="utf-8")
+            tree=ast.parse(source)
+            symbols=[{"name":n.name,"line":n.lineno,"kind":type(n).__name__}
+                     for n in tree.body if isinstance(n,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef))]
+            entries.append({"path":p.relative_to(ROOT).as_posix(),
+                            "lines":len(source.splitlines()),"symbols":symbols})
+    write(out/"index.json",entries)
+    return {"files":len(entries),"symbols":sum(len(e["symbols"]) for e in entries),
+            "index":"index.json"}
+
+def execute(task,params,out):
+    validate(task,params)
+    if task=="index":
+        return index(out)
+    if task=="tests":
+        with (out/"unittest.log").open("xb") as log:
+            p=subprocess.run([sys.executable,"-m","unittest","discover","-s","tests","-v"],
+                             cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=False)
+        if p.returncode:
+            raise RuntimeError("unit tests failed; inspect unittest.log")
+        return {"exit_code":p.returncode,"log":"unittest.log"}
+    if task=="foundations":
+        from a7_dataset import foundation_geometry as f
+        payload=out/"corpus"
+        meta=f.build(params,payload)
+        checks={s:f.verify(payload,s) for s in f.SPLITS}
+        return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
+    if task=="geometry":
+        from a7_dataset import geometry_first as g
+        payload=out/"corpus"
+        meta=g.build(payload,params["train_seeds"],params["validation_seeds"],
+                     params["count"],params["size"],params["profiles"])
+        checks={s:g.verify(payload,s) for s in g.SPLITS}
+        return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
+    if task=="quality":
+        from a7_dataset import quality_review as q
+        meta=q.review(out/"review",params["seed"],params["size"])
+        return {"report":"review/review.json","art_approved":False,
+                "result_schema":meta["schema"]}
+    raise ValueError("unknown worker")
+
+CATALOG={
+    "index":"Index Python modules and top-level symbols for agents",
+    "tests":"Run existing unit suite and retain logs",
+    "foundations":"Generate and verify original Canvas geometry corpus",
+    "geometry":"Generate and verify geometry-first corpus",
+    "quality":"Generate existing train-only quality review matrix",
+}

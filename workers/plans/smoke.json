@@ -1,0 +1,46 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "foundations",
+      "task": "foundations",
+      "params": {
+        "schema": "A7_FOUNDATION_REQUEST_V1",
+        "train_seeds": [
+          1001
+        ],
+        "validation_seeds": [
+          9001
+        ],
+        "per_family_per_seed": 1
+      }
+    },
+    {
+      "id": "geometry",
+      "task": "geometry",
+      "params": {
+        "profiles": [
+          "extended",
+          "objects-v2",
+          "anatomy-v1",
+          "wood-v1",
+          "foliage-v1",
+          "rock-v1"
+        ],
+        "train_seeds": [
+          729
+        ],
+        "validation_seeds": [
+          8101
+        ],
+        "count": 1,
+        "size": 96
+      }
+    }
+  ]
+}

@@ -64,3 +64,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.8.8: prioridade do proprietário para currículo geometry-first. Corpus declarativo sem PNG, 19 famílias padrão, seeds disjuntas, hash da receita completa. Próximo: validar smoke, ampliar representação explícita de curvas orgânicas e construir associação visual por replay; revisão artística anterior continua separada. Nenhum treinador modificado.
 
 - V0.8.9: currículo original de 10 mil exemplos como meta indicativa; lote 001 de mil fundamentos solicitado no GitHub Actions, 10 famílias, 800/200. Próximo: validar artefato e desenvolver transformações. Sem treino ou promoção.
+
+- V0.9.0: lote 001 de 1.000 fundamentos confirmado no Actions 48679292743, três workflows V0.8.9 verdes. Pool de workers de desenvolvimento com catálogo tipado, planos, recibos, índice e execução paralela; homologar primeiro smoke. Depois transformações geométricas. Sem alterar fila VPS/treinador.

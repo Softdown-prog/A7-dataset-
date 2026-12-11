@@ -1,0 +1,23 @@
+# Pool de workers de desenvolvimento
+
+Entrada rápida de agentes: ler este arquivo e AGENTS.md. Não é um pool de LLMs, não escreve código sozinho, não é daemon nem fila de produção. Reutiliza geradores existentes sem modificar a fila SQLite do painel (a7_dataset/job_queue.py). Cada tarefa roda em processo Python independente, recebe parâmetros tipados e devolve resultados JSON, hashes e artefatos. Sem shell livre, rede, treinamento, deploy ou alterações no Asset Forge/VPS. O worker tests executa somente o comando fixo de unittest.
+
+| Plano | Tarefas |
+|---|---|
+| smoke | index, foundations (20), geometry (38) |
+| audit | index, tests |
+| review | index, quality (matriz real de famílias train) |
+
+```sh
+python -m workers.pool list
+python -m workers.pool run --plan workers/plans/smoke.json --output out/workers-001
+python -m workers.pool status --output out/workers-001 --verify
+```
+
+GitHub Actions: workflow Dataset development workers, Run workflow, escolher smoke/audit/review. Também dispara smoke quando o arquivo workers/plans/smoke.json é alterado na main. Consultar status pelo SHA do commit/run e baixar artifact dev-workers. Não depende de runner VPS. Não é mecanismo para executar comandos arbitrários enviados pelo chat. Para ampliar capacidades, implementar uma função tipada em tasks.py, testes e um plano autorizado. Não alterar presets para burlar regras de split.
+
+Cada job possui diretório separado e recibo com PID, duração, resultado, erro e inventário de arquivos com SHA256. summary.json é atualizado a cada tarefa concluída e contém resultados compactos. Planos são independentes: uma tarefa não consome saída de outra; validação de um corpus ocorre dentro do mesmo worker. Pool padrão usa o menor entre número de jobs e CPUs disponíveis; --workers permite configuração explícita positiva. Sem quotas próprias de CPU/RAM ou quantidade de exemplos. Os limites do runner e dos geradores originais continuam válidos.
+
+Falha preserva evidências; run retorna código não zero, sem promoção, sem retry automático, sem sobrescrever diretórios. Interrupção pode deixar summary running ou jobs queued; consulte os recibos, reexecute com novo ID/diretório. Não há retomada automática nem monitor persistente de progresso por amostra. Status verifica hashes existentes, não reexecuta tarefas nem prova aprovação artística. Artefatos temporários por 7 dias. Não misturar dados privados/pesos com estes resultados públicos sintéticos.
+
+Para agentes: use index.json para descobrir arquivos/símbolos e seus números de linha; leia apenas os módulos relevantes. Delegue geração e auditoria aos workers, preserve análise humana e desenho de novas fórmulas. O pool não substitui autorização para commits, geração maior, treino ou promoção.
