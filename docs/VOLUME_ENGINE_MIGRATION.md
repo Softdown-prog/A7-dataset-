@@ -179,3 +179,19 @@ comparison archive and atlas/frame identity, authorization and isolation,
 and mismatched/invalid requests. Not executed; CI skipped. Next: browser
 comparison controls, metric presentation and downloads, then functional
 and visual homologation. Large responses remain synchronous/in-memory.
+
+## Phase 2e.4b — browser paired comparison and diagnostic presentation
+
+Added a Jinja partial and native JS/CSS for explicit before/after recipe
+and single clip import/paste, copy from the selected studio motion,
+shared resolution, matching timeline validation, authenticated comparison
+request, original PNG board, raw metric values and differences, observation
+counts, budget flags, full report/input hashes, and original PNG/JSON/ZIP
+downloads. UI clears stale results and blocks overlapping volumetric
+renders in the same page (not cross-client resource control). No model,
+renderer, API, SQLite, queue, dependency or infrastructure changes.
+Null/known absent observations are not shown as zero; no automatic
+ranking or approval. Expanded template/static wiring tests. JavaScript
+syntax checked before commit, no Python tests, CI, browser execution
+or deployment. Next: functional and visual homologation, including actual
+CPU renders and browser checks; no automatic art or runtime promotion.

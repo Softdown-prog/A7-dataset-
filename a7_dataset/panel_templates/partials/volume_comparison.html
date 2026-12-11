@@ -1,0 +1,52 @@
+<section id="compareVolume">
+  <h2>Comparação de animações — antes e depois</h2>
+  <p>Compare revisões com o mesmo movimento, número de quadros, duração e ciclo. A comparação usa o motor original por CPU; não aprova arte.</p>
+  <form id="compareForm">
+    <fieldset id="compareInputs" class="volume-inputs">
+      <legend>Revisões do personagem</legend>
+      <div class="studio volume-editors">
+        <div>
+          <h3>Antes (referência)</h3>
+          <button id="compareCopyBefore" type="button">Copiar seleção do estúdio</button>
+          <label>Arquivo da receita <input id="compareBeforeRecipeFile" type="file" accept=".json,application/json"></label>
+          <label>Receita JSON <textarea id="compareBeforeRecipe" rows="6" required spellcheck="false"></textarea></label>
+          <label>Arquivo do movimento <input id="compareBeforeClipFile" type="file" accept=".json,application/json"></label>
+          <label>Clip JSON individual <textarea id="compareBeforeClip" rows="6" required spellcheck="false"></textarea></label>
+        </div>
+        <div>
+          <h3>Depois (candidato)</h3>
+          <button id="compareCopyAfter" type="button">Copiar seleção do estúdio</button>
+          <label>Arquivo da receita <input id="compareAfterRecipeFile" type="file" accept=".json,application/json"></label>
+          <label>Receita JSON <textarea id="compareAfterRecipe" rows="6" required spellcheck="false"></textarea></label>
+          <label>Arquivo do movimento <input id="compareAfterClipFile" type="file" accept=".json,application/json"></label>
+          <label>Clip JSON individual <textarea id="compareAfterClip" rows="6" required spellcheck="false"></textarea></label>
+        </div>
+      </div>
+      <label>Canvas por quadro (px) <input id="compareSize" type="number" min="32" max="1024" value="96" step="1" required></label>
+      <p>Serão renderizadas duas versões. Resoluções altas podem consumir bastante CPU, RAM e armazenamento temporário.</p>
+      <button id="compareRender" type="submit" disabled>Comparar animações</button>
+    </fieldset>
+  </form>
+  <output id="compareStatus" role="status">Conecte-se ao painel para comparar.</output>
+  <div id="compareResult" hidden>
+    <h3>Prancha de comparação</h3>
+    <div class="volume-atlas-scroll" tabindex="0" aria-label="Prancha antes e depois com rolagem">
+      <img id="compareBoard" alt="Prancha antes e depois nas quatro direções">
+    </div>
+    <p id="compareSummary"></p>
+    <h3>Diagnósticos matemáticos</h3>
+    <p>Distâncias em unidades da malha, ângulos em graus. Apoios completos do candidato são usados nas duas versões. Zero sem observações não comprova ausência de erro. A variação é depois menos antes, não uma nota de qualidade.</p>
+    <div class="compare-table-scroll">
+      <table class="compare-table">
+        <thead><tr><th scope="col">Métrica</th><th scope="col">Antes</th><th scope="col">Depois</th><th scope="col">Variação</th></tr></thead>
+        <tbody id="compareMetrics"></tbody>
+      </table>
+    </div>
+    <p id="compareBudget"></p>
+    <details><summary>Relatório completo, ocorrências e proveniência</summary><pre id="compareReport"></pre></details>
+    <button id="compareDownloadBoard" type="button" disabled>Baixar prancha PNG</button>
+    <button id="compareDownloadMetrics" type="button" disabled>Baixar métricas JSON</button>
+    <button id="compareDownloadZip" type="button" disabled>Baixar ZIP completo</button>
+    <p>O ZIP preserva receitas, quadros, GIFs e spritesheets das duas versões. A simulação RGB565 não é um arquivo de 16 bits compactado. A revisão artística permanece necessária.</p>
+  </div>
+</section>

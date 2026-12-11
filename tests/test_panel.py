@@ -125,6 +125,34 @@ class PanelTests(unittest.TestCase):
                 self.assertIn(('id="'+id_+'" type="button" disabled').encode(),page.data)
             self.assertFalse(root.exists())
 
+    def test_volume_comparison_controls_and_mount_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="local-test-token-1234567890"
+            client=panel.create_app(root,token).test_client()
+            page=client.get("/",environ_overrides={"SCRIPT_NAME":"/dataset-forge"})
+            self.assertEqual(page.status_code,200)
+            ids=("compareForm","compareInputs","compareCopyBefore","compareCopyAfter",
+                 "compareBeforeRecipe","compareBeforeClip","compareAfterRecipe","compareAfterClip",
+                 "compareBeforeRecipeFile","compareBeforeClipFile","compareAfterRecipeFile",
+                 "compareAfterClipFile","compareSize","compareRender","compareStatus","compareResult",
+                 "compareBoard","compareMetrics","compareReport","compareBudget",
+                 "compareDownloadBoard","compareDownloadMetrics","compareDownloadZip")
+            for id_ in ids:
+                with self.subTest(id=id_):
+                    self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
+            self.assertIn(b'/dataset-forge/api/v1/',page.data)
+            self.assertNotIn(token.encode(),page.data)
+            self.assertIn(b'id="compareRender" type="submit" disabled',page.data)
+            for id_ in ids[-3:]:
+                self.assertIn(('id="'+id_+'" type="button" disabled').encode(),page.data)
+            script=client.get("/app.js")
+            self.assertEqual(script.status_code,200)
+            self.assertIn(b'compareConfigure(caps.volume_comparison)',script.data)
+            self.assertIn(b'api("volume-animation-compare",request)',script.data)
+            self.assertIn(b'volumeArtifactBlob(compareData[key])',script.data)
+            self.assertFalse(root.exists())
+
     def test_template_relocation_and_existing_sqlite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"library"

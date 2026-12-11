@@ -83,7 +83,7 @@ A renderização é síncrona, usa CPU e diretório temporário exclusivo, remov
 ao terminar ou falhar; não altera a biblioteca, SQLite, fila ou modelos.
 O ZIP e a resposta Base64 usam memória proporcional ao resultado; máscaras
 numerosas e tamanhos grandes podem ser caros. Não há redução automática.
-O laboratório de animação está disponível na página do painel. A comparação antes/depois ainda não está exposta no navegador. Sem aprovação artística, treino ou promoção automática.
+O laboratório de animação está disponível na página do painel. A comparação antes/depois está disponível em uma seção própria. Sem aprovação artística, treino ou promoção automática.
 
 ### Controles do estúdio de animação
 
@@ -112,7 +112,7 @@ e tamanho Base64; SHA256 vem do servidor, não é recalculado no navegador.
 O ZIP permanece em memória até alteração de parâmetros ou nova renderização.
 Se o navegador não conseguir decodificar um atlas muito grande, a inspeção
 fica indisponível, mas os downloads continuam disponíveis. Não há redução
-automática da resolução. Comparação antes/depois segue pendente.
+automática da resolução. A comparação antes/depois usa uma operação separada.
 Sem deploy ou homologação.
 
 ### Comparação de animações (API v1)
@@ -143,5 +143,22 @@ O limite de 1.000.000 bytes é medido separadamente no RGBA e no RGB565
 simulado; não é imposto nem implica aprovação gráfica. A prancha usa
 miniaturas de até 96 px, sem alterar os originais. Operação síncrona,
 temporária e isolada, com uso de memória proporcional aos artefatos.
-Sem gravação no dataset, treino, promoção ou deploy. A interface da
-comparação no navegador será integrada separadamente.
+Sem gravação no dataset, treino, promoção ou deploy. A interface da comparação utiliza a mesma API.
+
+### Comparação visual no painel
+
+Conecte-se, abra Comparação de animações e importe ou cole as duas receitas
+e os respectivos clips individuais. O botão Copiar seleção do estúdio copia
+a receita atual e o movimento selecionado para o lado escolhido, sem
+renderizar nem alterar o original. Escolha a resolução e compare. O painel
+rejeita timelines diferentes, bloqueia os dois envios volumétricos
+simultâneos na mesma página e invalida resultados após editar entradas.
+Não existe bloqueio global entre clientes. Exibe a prancha original,
+tabela antes/depois/variação, contagens de observações e ocorrências,
+tamanho RGBA/RGB565 e tempos de CPU. Valores sem observação explícita
+de alvo/apoio são mostrados como Não medido; demais máximos zero não
+implicam prova de ausência de erro. O relatório completo e os hashes
+são exibidos sem modificar os valores originais. Downloads de PNG,
+JSON de métricas e ZIP usam os bytes fornecidos pela API (contagem de
+bytes verificada, SHA256 não recalculado). Nenhuma versão recebe aprovação
+automática. Interface ainda não homologada em navegador real.

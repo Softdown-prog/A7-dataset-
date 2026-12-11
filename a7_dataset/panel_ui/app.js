@@ -78,7 +78,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{caps=await api("capabilities");volumeConfigure(caps.volume_animation);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{caps=await api("capabilities");volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -207,7 +207,7 @@ function volumeObject(value, contract, label){
   return value;
 }
 function volumeUpdateButton(){
-  $("volumeRender").disabled=volumeBusy||!volumeCaps||!volumeClips.length;
+  $("volumeRender").disabled=volumeBusy||compareBusy||!volumeCaps||!volumeClips.length;
 }
 function volumeConfigure(config){
   volumeCaps=config?.contract==="A7_PANEL_VOLUME_ANIMATION_PREVIEW_V1"?config:null;
@@ -264,6 +264,7 @@ function volumeSetBusy(busy){
   volumeBusy=busy;
   $("volumeInputs").disabled=busy;
   volumeUpdateButton();
+  compareUpdateButton();
 }
 for(const id of ["volumeRecipe","volumeClips","volumeClip","volumeSize","volumeUseMasks","volumeMaskSpec"]){
   $(id).addEventListener("input",()=>{
@@ -417,7 +418,7 @@ $("volumeDownloadManifest").addEventListener("click",()=>{
 });
 $("volumeForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  if(volumeBusy||!volumeCaps)return;
+  if(volumeBusy||compareBusy||!volumeCaps)return;
   volumeClear();
   try{
     const recipe=volumeObject(JSON.parse($("volumeRecipe").value),volumeCaps.recipeContract,"Receita");
@@ -448,3 +449,206 @@ $("volumeForm").addEventListener("submit",async event=>{
   }catch(e){volumeClear();volumeMessage(e.message);}
   finally{volumeSetBusy(false);}
 });
+
+
+// Paired animation review: no new render algorithms or quality decisions.
+let compareCaps=null, compareBusy=false, compareData=null;
+const compareDownloads=["compareDownloadBoard","compareDownloadMetrics","compareDownloadZip"];
+const compareFields=["compareBeforeRecipe","compareBeforeClip","compareAfterRecipe","compareAfterClip","compareSize"];
+const compareMessage=s=>{$("compareStatus").textContent=s;};
+function compareClear(){
+  compareData=null;
+  $("compareResult").hidden=true;
+  $("compareBoard").removeAttribute("src");
+  $("compareMetrics").replaceChildren();
+  for(const id of ["compareSummary","compareBudget","compareReport"])$(id).textContent="";
+  compareDownloads.forEach(id=>$(id).disabled=true);
+}
+function compareUpdateButton(){
+  $("compareRender").disabled=compareBusy||volumeBusy||!compareCaps;
+}
+function compareConfigure(config){
+  compareClear();
+  compareCaps=config?.contract==="A7_PANEL_VOLUME_ANIMATION_COMPARISON_V1"?config:null;
+  if(compareCaps){
+    const size=$("compareSize");
+    [size.min,size.max]=compareCaps.sizeRange.map(String);
+    if(!size.checkValidity())size.value=String(compareCaps.defaultSize);
+  }
+  compareMessage(compareCaps?"Carregue as duas revisões.":"O servidor não anuncia a API de comparação.");
+  compareUpdateButton();
+}
+function compareSetBusy(value){
+  compareBusy=value;
+  $("compareInputs").disabled=value;
+  compareUpdateButton();
+  volumeUpdateButton();
+}
+function compareRequest(){
+  const variants={};
+  for(const [label,id] of [["before","Before"],["after","After"]]){
+    const recipe=volumeObject(JSON.parse($("compare"+id+"Recipe").value),compareCaps.recipeContract,"Receita "+label);
+    volumeObject(recipe.rig,compareCaps.rigContract,"Rig "+label);
+    const clip=volumeObject(JSON.parse($("compare"+id+"Clip").value),compareCaps.clipContract,"Clip "+label);
+    if(typeof clip.id!=="string"||!/^[_a-zA-Z][_a-zA-Z0-9]*$/.test(clip.id)||
+       typeof clip.loop!=="boolean"||!Number.isInteger(clip.frameCount)||
+       !Number.isInteger(clip.frameDurationMs))throw Error("Linha do tempo inválida em "+label);
+    variants[label]={recipe,clip};
+  }
+  for(const key of ["id","loop","frameCount","frameDurationMs"])
+    if(variants.before.clip[key]!==variants.after.clip[key])
+      throw Error("As duas revisões devem ter a mesma linha do tempo: "+key);
+  const size=num("compareSize"),[min,max]=compareCaps.sizeRange;
+  if(size<min||size>max)throw Error("Resolução fora do intervalo anunciado.");
+  const request={...variants,size};
+  if(new TextEncoder().encode(JSON.stringify(request)).length>1024*1024)
+    throw Error("Pedido excede o orçamento HTTP de 1 MiB.");
+  return request;
+}
+for(const id of compareFields)$(id).addEventListener("input",()=>{
+  compareClear();compareMessage("Parâmetros alterados; compare novamente.");
+});
+for(const side of ["Before","After"]){
+  $("compareCopy"+side).addEventListener("click",()=>{
+    if(compareBusy)return;
+    compareClear();
+    try{
+      const recipe=volumeObject(JSON.parse($("volumeRecipe").value),"A7_VOLUMETRIC_V1","Receita");
+      const clip=volumeClips.find(c=>c.id===$("volumeClip").value);
+      if(!clip)throw Error("Selecione um movimento no estúdio.");
+      $("compare"+side+"Recipe").value=JSON.stringify(recipe,null,2);
+      $("compare"+side+"Clip").value=JSON.stringify(clip,null,2);
+      compareMessage("Seleção copiada; compare quando as duas revisões estiverem prontas.");
+    }catch(e){compareMessage(e.message);}
+  });
+  for(const kind of ["Recipe","Clip"]){
+    const id="compare"+side+kind;
+    $(id+"File").addEventListener("change",async()=>{
+      const field=$(id+"File"),file=field.files[0];
+      if(!file||compareBusy)return;
+      compareClear();compareSetBusy(true);
+      try{
+        if(file.size>1024*1024)throw Error("Arquivo excede o orçamento HTTP de 1 MiB.");
+        const raw=await file.text();
+        volumeObject(JSON.parse(raw),kind==="Recipe"?"A7_VOLUMETRIC_V1":"A7_VOLUME_CLIP_V1",kind);
+        $(id).value=raw;
+        compareMessage("Arquivo carregado.");
+      }catch(e){compareMessage("Falha ao carregar: "+e.message);}
+      finally{field.value="";compareSetBusy(false);}
+    });
+  }
+}
+const compareMetricLabels={
+  footSlip:"Deslizamento dos pés (malha)",footAnchorError:"Erro de âncora (malha)",
+  footTargetError:"Erro de alvo do tornozelo (malha)",groundPenetration:"Penetração no chão (malha)",
+  limbLengthError:"Erro de comprimento dos membros (malha)",vertexStep:"Deslocamento entre quadros (malha)",
+  jointLimitError:"Limite articular (graus)",equipmentGap:"Separação de equipamento (malha)",
+  velocityChange:"Variação de velocidade (malha/quadro)",loopStep:"Passagem do último ao primeiro quadro (malha)",
+  loopEndpointError:"Erro de fechamento do ciclo (malha)"
+};
+const compareNumber=value=>typeof value==="number"&&Number.isFinite(value)?String(value):"Não medido";
+function compareMetricValues(before,after,key){
+  // The original diagnostic reports zero maxima for some unobserved cases.
+  // Explicit evidence counters are honored; unknown coverage is not a pass.
+  const observed=(v)=>{
+    if(key==="footTargetError"&&!v.ankleTargetSamples)return null;
+    if((key==="footSlip"||key==="footAnchorError")&&!v.fullSupportSamples)return null;
+    return v.metrics[key];
+  };
+  return [observed(before),observed(after)];
+}
+function compareRow(label,a,b){
+  const tr=document.createElement("tr"),th=document.createElement("th");
+  th.scope="row";th.textContent=label;tr.append(th);
+  const delta=typeof a==="number"&&Number.isFinite(a)&&typeof b==="number"&&Number.isFinite(b)?b-a:null;
+  for(const value of [a,b,delta]){
+    const td=document.createElement("td");td.textContent=compareNumber(value);tr.append(td);
+  }
+  $("compareMetrics").append(tr);
+}
+function compareValidateResult(result,request,contract){
+  if(result.contract!==contract||result.status!=="review_required"||
+     result.art_approved!==false||result.training_approved!==false||result.runtime_promotion!==false||
+     result.clip_id!==request.before.clip.id||result.report?.frameSize!==request.size||
+     result.report.artApproved!==false||result.report.runtimePromotion!==false)
+    throw Error("Resposta de comparação incompatível.");
+  const pair=result.report.clips?.[result.clip_id];
+  if(!pair?.before?.metrics||!pair?.after?.metrics||
+     !Array.isArray(pair.before.findings)||!Array.isArray(pair.after.findings)||
+     typeof result.report.partMaterialTopologyPreserved!=="boolean"||
+     !Number.isSafeInteger(result.report.budgetBytes)||result.report.budgetBytes<=0)
+    throw Error("Relatório de comparação incompleto.");
+  for(const variant of [pair.before,pair.after]){
+    if(variant.sampleCount!==request.before.clip.frameCount||
+       !Number.isSafeInteger(variant.fullSupportSamples)||variant.fullSupportSamples<0||
+       !Number.isSafeInteger(variant.ankleTargetSamples)||variant.ankleTargetSamples<0)
+      throw Error("Amostras de diagnóstico incompatíveis.");
+    for(const key of Object.keys(compareMetricLabels)){
+      const value=variant.metrics[key];
+      if(value!==null&&(typeof value!=="number"||!Number.isFinite(value)))
+        throw Error("Métrica inválida: "+key);
+    }
+    for(const key of ["rgbaBytes","rgb565Bytes","sampleCpuMs","exportCpuMs"])
+      if(typeof variant[key]!=="number"||!Number.isFinite(variant[key])||variant[key]<0)
+        throw Error("Métrica inválida: "+key);
+    if(variant.rgbaWithinDefaultBudget!==(variant.rgbaBytes<=result.report.budgetBytes)||
+       variant.withinDefaultBudget!==(variant.rgb565Bytes<=result.report.budgetBytes))
+      throw Error("Indicador de orçamento inconsistente.");
+  }
+  for(const [key,media] of [["board","image/png"],["metrics","application/json"],["bundle","application/zip"]])
+    volumeValidateArtifact(result[key],media);
+  return pair;
+}
+function compareShow(result,pair){
+  const {before,after}=pair;
+  for(const [key,label] of Object.entries(compareMetricLabels))
+    compareRow(label,...compareMetricValues(before,after,key));
+  for(const [key,label] of [
+    ["sampleCount","Quadros avaliados"],["fullSupportSamples","Observações de apoio completo"],
+    ["ankleTargetSamples","Observações de alvo do tornozelo"],["rgbaBytes","PNG RGBA (bytes)"],
+    ["rgb565Bytes","PNG RGB565 simulado (bytes)"],["sampleCpuMs","CPU de amostragem (ms)"],
+    ["exportCpuMs","CPU de exportação (ms)"]
+  ])compareRow(label,before[key],after[key]);
+  compareRow("Ocorrências registradas",before.findings.length,after.findings.length);
+  $("compareBoard").src="data:image/png;base64,"+result.board.base64;
+  $("compareSummary").textContent=result.clip_id+" · "+result.report.frameSize+
+    " px por quadro · identidade de peças/materiais/topologia: "+
+    (result.report.partMaterialTopologyPreserved?"preservada":"alterada")+" · revisão necessária.";
+  const budget=result.report.budgetBytes,flag=x=>x?"dentro":"acima";
+  $("compareBudget").textContent="Orçamento de "+budget+" bytes por atlas: RGBA antes "+
+    flag(before.rgbaWithinDefaultBudget)+", depois "+flag(after.rgbaWithinDefaultBudget)+
+    "; RGB565 simulado antes "+flag(before.withinDefaultBudget)+", depois "+
+    flag(after.withinDefaultBudget)+". Tempos de CPU são observacionais.";
+  $("compareReport").textContent=JSON.stringify({report:result.report,input_sha256:result.input_sha256},null,2);
+  compareData=result;
+  $("compareResult").hidden=false;
+  compareDownloads.forEach(id=>$(id).disabled=false);
+}
+$("compareForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(compareBusy||volumeBusy||!compareCaps)return;
+  compareClear();
+  try{
+    const request=compareRequest();
+    const contract=compareCaps.contract;
+    compareSetBusy(true);
+    compareMessage("Renderizando as duas revisões por CPU; sem progresso por quadro.");
+    const result=await api("volume-animation-compare",request);
+    const pair=compareValidateResult(result,request,contract);
+    compareShow(result,pair);
+    compareMessage("Comparação gerada; nenhuma versão aprovada automaticamente.");
+  }catch(e){compareClear();compareMessage(e.message);}
+  finally{compareSetBusy(false);}
+});
+for(const [id,key,suffix] of [
+  ["compareDownloadBoard","board","-comparison.png"],
+  ["compareDownloadMetrics","metrics","-metrics.json"],
+  ["compareDownloadZip","bundle","-comparison.zip"]
+]){
+  $(id).addEventListener("click",()=>{
+    try{
+      if(!compareData)throw Error("Gere a comparação primeiro.");
+      downloadBlob(volumeArtifactBlob(compareData[key]),compareData.clip_id+suffix);
+    }catch(e){compareMessage(e.message);}
+  });
+}

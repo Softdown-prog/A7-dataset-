@@ -15,3 +15,13 @@
 #volumeFileSizes,#volumeFrameInfo{overflow-wrap:anywhere}
 
 #volumeAnimation{min-width:0}.volume-atlas-scroll{min-width:0;width:100%}
+
+#compareVolume,#compareResult{min-width:0}
+#compareResult[hidden]{display:none}
+#compareBoard{display:block;width:auto;max-width:none;height:auto;aspect-ratio:auto;border:0}
+.compare-table-scroll{overflow:auto;max-width:100%}
+.compare-table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.compare-table th,.compare-table td{padding:9px;border-bottom:1px solid #34495c;text-align:right;overflow-wrap:anywhere}
+.compare-table th:first-child{text-align:left;min-width:160px}
+.compare-table td{min-width:90px}
+#compareReport{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
