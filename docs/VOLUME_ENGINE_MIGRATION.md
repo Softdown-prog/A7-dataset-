@@ -47,3 +47,7 @@ migrate the remaining integration tests. No runtime or artistic approval.
 ## Phase 2b — original animation fixtures
 
 Imported the original wizard V03 rigged recipe and walk clip plus the abyssal pirate V04 recipe and complete eight-clip bundle under [examples/volume_engine](../examples/volume_engine/README.md). Preserved original source revision and blob identities in the provenance manifest. Static cross-reference and loop checks passed; no Python execution or CI. The fixtures are not datasets, and no game profile, weights, Docker or Forge source was modified. Next: port mathematical and rig/contact integration tests to unittest, then render these fixtures for visual review.
+
+## Phase 2c.1 — existing mathematical tests
+
+Converted the five previously imported pytest modules to native unittest.TestCase methods, with subTest for parameterized inputs. Original test data, negative cases, and numeric tolerance semantics are retained (default relative 1e-6, absolute 1e-12; explicit absolute tolerance disables the relative default). No new test dependency. No runtime engine, source assets or infrastructure changed. These tests were not executed in this session; CI intentionally skipped. Next: migrate original rig/contact/walking integration tests before renderer integration.
