@@ -8,6 +8,7 @@ from . import foundation_extrusion as extrusion
 from . import foundation_geometry as foundation
 from .canvas_geometry import fields, require
 from .volume_engine.volumetric import mesh, render, DIRECTIONS, MAX_FRAME_SIZE, MAX_RASTER_EDGE
+from .volume_engine.volume_materials import settings, ShadowMap
 
 CONTRACT = "A7_FOUNDATION_EXTRUSION_PREVIEW_V1"
 SUPERSAMPLES = (1,2,3)
@@ -32,10 +33,13 @@ def validate_resolution(size,ss):
 def render_atlas(recipe,triangles,size,ss):
     validate_resolution(size,ss)
     views=[]
+    _,light,_,_,_,shadows=settings(recipe)
+    # The shadow map depends on world geometry and light, not the camera.
+    shadow_map=ShadowMap(triangles,light) if shadows else None
     with Image.new("RGBA",(2*size,2*size)) as atlas:
         for i,direction in enumerate(ORDER):
             x,y=(i%2)*size,(i//2)*size
-            with render(recipe,triangles,direction,size,supersample=ss) as image:
+            with render(recipe,triangles,direction,size,supersample=ss,shadow_map=shadow_map) as image:
                 require(image.mode=="RGBA" and image.size==(size,size),"invalid native render")
                 box=image.getchannel("A").getbbox()
                 atlas.paste(image,(x,y))

@@ -25,6 +25,14 @@ def capabilities():
     return {"contract":CONTRACT,"previewContract":PREVIEW,
             "endpoint":"foundation-assembly-preview","recipeContract":"A7_VOLUMETRIC_V1",
             "partFields":list(PART_FIELDS),"sourceFields":[x for x in extrusion.SOURCE_FIELDS if x!="camera"],
+            "optionalAssemblyFields":["lighting"],"optionalPartFields":["material_profile"],
+            "appearance":{"lighting":{"direction":{"components":3,"range":[-1,1],"nonzero":True},
+                                      "ambient":[0,1],"diffuse":[0,1],"specular":[0,1],"shadows":"boolean"},
+                          "materialProfile":{"roughness":[0,1],"metallic":[0,1],"emission":[0,1],
+                              "texture":["plain","grain","weave","marble","stone"],"frequency":[.1,100],
+                              "contrast":[0,.5],"saturation":[0,2],"rimStrength":[0,1],"rimPower":[1,8],
+                              "shadowAmbient":[0,1],"toneSteps":[2,16],"mossCoverage":[0,1],"mossColor":"RGB8"},
+                          "shadowMapResolution":192,"opaqueSurfaces":True},
             "optionalSourceFields":source["optionalSourceFields"],
             "partCountRange":[1,MAX_PARTS],"depthCenterRange":[-20,20],
             "depthExtentLimit":20,"triangleUpperBoundBudget":TRIANGLE_BUDGET,
@@ -36,18 +44,22 @@ def capabilities():
 
 
 def _preflight(data):
-    fields(data,["contract","camera","parts"])
+    require(isinstance(data,dict) and {"contract","camera","parts"}<=data.keys() and
+            not data.keys()-{"contract","camera","parts","lighting"},"invalid assembly fields")
     require(data["contract"]==CONTRACT,"invalid assembly contract")
     parts=data["parts"]
     require(isinstance(parts,list) and 1<=len(parts)<=MAX_PARTS,"invalid assembly part count")
-    validate_metadata({"contract":"A7_VOLUMETRIC_V1","materials":{"surface":[0,0,0]},
-                       "camera":data["camera"]})
+    metadata={"contract":"A7_VOLUMETRIC_V1","materials":{},"camera":data["camera"]}
+    if "lighting" in data:
+        metadata["lighting"]=data["lighting"]
+    profiles={}
     ids=set()
     bound=0
     required=set(extrusion.SOURCE_FIELDS)-{"camera"}
     optional={"region","shape_boolean","mesh_resolution"}
-    for part in parts:
-        fields(part,PART_FIELDS)
+    for i,part in enumerate(parts):
+        require(isinstance(part,dict) and set(PART_FIELDS)<=part.keys() and
+                not part.keys()-set(PART_FIELDS)-{"material_profile"},"invalid assembly part fields")
         ident=part["id"]
         require(isinstance(ident,str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}",ident)
                 and ident not in ids,"invalid or duplicate assembly part id")
@@ -58,6 +70,10 @@ def _preflight(data):
         require(not ("region" in source and "shape_boolean" in source) and
                 ("shape_boolean" in source)==("mesh_resolution" in source),
                 "incompatible assembly part geometry")
+        material=f"surface_{i}"
+        metadata["materials"][material]=source["color"]
+        if "material_profile" in part:
+            profiles[material]=part["material_profile"]
         depth=number(part["depth_center"])
         thickness=number(source["thickness"])
         require(0<thickness<=10 and abs(depth)+thickness/2<=20,
@@ -72,6 +88,10 @@ def _preflight(data):
             # Native polygonSolid accepts at most 128 vertices.
             bound+=508
         require(bound<=TRIANGLE_BUDGET,"assembly triangle budget exceeded; no resolution reduced")
+    if profiles:
+        metadata["materialProfiles"]=profiles
+    # Validate all appearance parameters before building any part meshes.
+    validate_metadata(metadata)
     return bound
 
 
@@ -79,6 +99,8 @@ def solve(data):
     bound=_preflight(data)
     recipe={"contract":"A7_VOLUMETRIC_V1","materials":{},
             "camera":deepcopy(data["camera"]),"parts":[]}
+    if "lighting" in data:
+        recipe["lighting"]=deepcopy(data["lighting"])
     records=[]
     for i,entry in enumerate(data["parts"]):
         try:
@@ -95,6 +117,8 @@ def solve(data):
             else:
                 part["depthCenter"]=depth
         recipe["materials"][material]=result["recipe"]["materials"]["surface"]
+        if "material_profile" in entry:
+            recipe.setdefault("materialProfiles",{})[material]=deepcopy(entry["material_profile"])
         recipe["parts"].append(part)
         records.append({"id":entry["id"],"kind":part["kind"],"depth_center":depth,
                         "program_sha256":result["program_sha256"],

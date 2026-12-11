@@ -323,3 +323,11 @@ o arquivo/pedido e valide. A substituição exige renderização válida;
 falhas de validação conservam o trabalho aberto. O arquivo reproduzível
 da prévia também pode ser importado. Não importa receita nativa isolada.
 A cópia local não sincroniza entre dispositivos e não contém o token.
+
+#### Aparência da montagem (4D.1)
+
+A API aceita lighting na cena e material_profile em cada peça.
+Reutiliza os parâmetros do motor nativo, incluindo sombras projetadas
+e texturas procedurais. A malha não muda. Os controles visuais serão
+integrados em 4D.2; o importador atual não substitui montagens com
+esses campos para evitar perda de configurações.

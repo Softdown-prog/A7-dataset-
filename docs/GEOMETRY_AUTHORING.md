@@ -473,3 +473,23 @@ depois de obter recibo válido e peças compatíveis com o editor substitui
 a montagem, câmera e resolução; falhas de validação conservam montagem
 e prévia anteriores. A composição 2D permanece independente.
 Sem aprovação automática, mudanças de banco, CI, deploy ou treinamento.
+
+## Refinamento 4D.1 — aparência nativa nas montagens
+
+A fonte A7_FOUNDATION_ASSEMBLY_V1 aceita lighting opcional no nível
+da cena e material_profile opcional em cada entrada de parts (fora
+de source). Ambos seguem o contrato nativo, com validação antes de
+construir malhas. Os perfis são associados aos materiais surface_N,
+não ao ID textual da peça. Sem campos novos, o comportamento anterior
+é preservado. Iluminação direcional, ambiente, difusa, especular e
+sombras são explícitas. Perfis incluem rugosidade, metalicidade, emissão,
+saturação, textura procedural, frequência, contraste, rim, níveis
+tonais, escurecimento em sombra e musgo para pedra. O atlas compartilha
+um ShadowMap ortográfico nativo de 192 px entre as quatro vistas,
+sem mudar o algoritmo de iluminação ou a geometria. A iluminação é
+aproximada, não PBR completo, e as superfícies continuam opacas.
+A receita e o pedido preservam os parâmetros e hashes. Os controles
+visuais seguem em 4D.2; por enquanto o importador Flask rejeita pedidos
+com aparência explícita para não descartar parâmetros silenciosamente.
+Seis testes preparados, não executados nesta sessão. Sem CI, deploy,
+treinamento, dependências novas ou promoção.

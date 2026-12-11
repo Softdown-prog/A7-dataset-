@@ -1807,6 +1807,9 @@ async function foundationAssemblyImport(restore=false){
     const raw=restore?localStorage.getItem(foundationAssemblyStorageKey()):$("foundationAssemblyImportText").value;
     if(restore&&raw===null)throw Error("Nenhuma cópia local salva.");
     const request=foundationAssemblyParse(raw);
+    // Until appearance controls are integrated, reject rather than lose explicit lighting/profiles.
+    if(Object.hasOwn(request.source,"lighting")||request.source.parts.some(p=>p&&Object.hasOwn(p,"material_profile")))
+      throw Error("Este editor ainda não edita iluminação ou perfis de material da montagem; use a API nativa.");
     foundationMessage("Validando montagem e gerando prévia antes de substituir...");
     const result=await api("foundation-assembly-preview",request);
     check();
