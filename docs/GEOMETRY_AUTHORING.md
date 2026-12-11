@@ -108,3 +108,32 @@ e composição reutilizável.
 
 Validação nesta sessão: tentativa de checkout local bloqueada por resolução
 DNS de github.com; testes Python não executados. Sem CI, deploy ou treino.
+
+## Refinamento 1C.1 — composição não destrutiva
+
+A7_FOUNDATION_COMPOSITION_V1: objeto com schema, size, supersample e
+layers (lista não vazia, de trás para frente). Cada camada tem id único
+(ASCII alfanumérico, hífen ou underscore, 1–64 caracteres), family,
+program (Canvas original válido), style (fill/stroke/stroke_width da
+prévia 1B), offset [dx,dy] em unidades normalizadas -1..1, opacity 0..1,
+visible booleano. A posição é um deslocamento de desenho, não altera
+os pontos originais; o recorte nas bordas é permitido e não modifica
+o programa. Camadas ocultas também são validadas. Sem limite adicional
+de quantidade de camadas além do orçamento HTTP já existente.
+
+POST /api/v1/foundation-composition-preview autenticado recebe a
+composição diretamente; GET capabilities anuncia foundation_composition.
+A imagem intermediária de cada camada usa a mesma grade supersampled
+do canvas. Aplica opacidade à camada inteira após preenchimento e
+contorno, compõe source-over em RGBA, reduz o composto uma única vez.
+Mantém o renderer 1B com o mesmo caminho sem deslocamento. Resolução
+32–1024 e amostragem 1/2/4 explícitas, sem redução automática. Processa
+uma camada por vez, mas imagens grandes ainda consomem RAM e o tempo
+cresce com a quantidade de camadas. Resultado A7_FOUNDATION_COMPOSITION_PREVIEW_V1
+inclui receita, SHA256 canônico, hashes dos programas por camada, PNG
+original e alpha_bbox (limites em pixels, x1/y1 exclusivos, null se vazio).
+Não há gravação, treino, aprovação ou promoção. Transformações gerais,
+booleanas de caminhos livres e controles gráficos permanecem próximos passos.
+Oito testes escritos para paridade de uma camada nas dez famílias,
+ordem, alfa, deslocamento, clipping, grade comum, hashes, rejeição e API.
+Checkout local bloqueado por DNS; testes Python ainda pendentes.

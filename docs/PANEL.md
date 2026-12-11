@@ -172,3 +172,14 @@ GET capabilities anuncia foundation_preview separadamente da operação
 matemática. Veja [GEOMETRY_AUTHORING.md](GEOMETRY_AUTHORING.md) para o
 contrato completo. A operação não escreve arquivos nem altera o corpus.
 A interface visual de edição e composição será integrada em etapa própria.
+
+### Composição de formas em camadas
+
+POST /api/v1/foundation-composition-preview aceita A7_FOUNDATION_COMPOSITION_V1,
+anunciado em foundation_composition. Combina programas válidos do lote
+001 com estilo, offset, opacidade e visibilidade individuais, em ordem
+explícita de trás para frente. Suaviza somente após compor as camadas.
+Retorna PNG RGBA, receita, hashes e limites alfa; sem escrita persistente.
+Veja [GEOMETRY_AUTHORING.md](GEOMETRY_AUTHORING.md) para campos e limites.
+Controles de criação, reordenação e edição visual no navegador serão
+integrados em 1C.2. Sem homologação, deploy ou treinamento.

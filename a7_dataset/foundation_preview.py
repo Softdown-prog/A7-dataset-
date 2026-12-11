@@ -121,10 +121,14 @@ def _paint(image, mask, rgba):
     image.alpha_composite(layer)
 
 
-def rasterize(family, program, size, style, supersample=4):
+def _rasterize_supersampled(family, program, size, style, supersample, offset=(0,0)):
+    """Paint one validated shape at the sampling resolution, without reducing it."""
     fill, stroke, width = validate(family, program, size, style, supersample)
     resolution = size*supersample
     points = _path(family, program["commands"], resolution)
+    if offset != (0,0):
+        dx,dy = (v*resolution for v in offset)
+        points = [(x+dx,y+dy) for x,y in points]
     closed = family not in OPEN
     image = Image.new("RGBA", (resolution,resolution))
     if fill is not None:
@@ -142,10 +146,19 @@ def rasterize(family, program, size, style, supersample=4):
         for x,y in points:
             draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=255)
         _paint(image, mask, stroke)
+    return image
+
+
+def downsample(image, size, supersample):
     if supersample != 1:
         # BOX averages subpixel coverage without Lanczos ringing.
-        image = image.resize((size,size), Image.Resampling.BOX)
+        return image.resize((size,size), Image.Resampling.BOX)
     return image
+
+
+def rasterize(family, program, size, style, supersample=4):
+    image = _rasterize_supersampled(family, program, size, style, supersample)
+    return downsample(image, size, supersample)
 
 
 def preview(data):

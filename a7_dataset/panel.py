@@ -20,7 +20,7 @@ from .directional_review import review as review_directions
 from . import organic
 from .composition import PANEL_STAFF_STUDY
 from .panel_attachments import resize_attached, staff_study
-from . import geometry_authoring, panel_volume, foundation_preview
+from . import geometry_authoring, panel_volume, foundation_preview, foundation_composition
 
 MAX_REQUEST=1024*1024
 STATIC=Path(__file__).resolve().with_name("panel_ui")
@@ -54,6 +54,7 @@ def capabilities():
             "directional_preview_families":[f for f,s in anatomy.FAMILIES.items() if s=="train"],
             "geometry_authoring":geometry_authoring.capabilities(),
             "foundation_preview":foundation_preview.capabilities(),
+            "foundation_composition":foundation_composition.capabilities(),
             "volume_animation":panel_volume.capabilities(),
             "volume_comparison":panel_volume.comparison_capabilities()}
 
@@ -146,6 +147,8 @@ def route(root,method,path,data=None):
             return panel_volume.animation_compare(data)
         if path=="/api/v1/volume-animation-preview":
             return panel_volume.animation_preview(data)
+        if path=="/api/v1/foundation-composition-preview":
+            return foundation_composition.preview(data)
         if path=="/api/v1/foundation-preview":
             return foundation_preview.preview(data)
         if path=="/api/v1/geometry-operation":
