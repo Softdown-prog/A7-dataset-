@@ -152,6 +152,7 @@ class RegionPrismPart(TypedDict):
     canvasTransform: list[Number]
     canvasOffset: list[Number]
     thickness: Number
+    depthCenter: NotRequired[Number]
 
 
 class BooleanPrismPart(TypedDict):
@@ -165,6 +166,7 @@ class BooleanPrismPart(TypedDict):
     canvasTransform: list[Number]
     canvasOffset: list[Number]
     thickness: Number
+    depthCenter: NotRequired[Number]
 
 
 Part: TypeAlias = (SolidPart | TubePart | TorusPart | CylinderPart | FrustumPart

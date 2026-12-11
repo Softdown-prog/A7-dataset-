@@ -421,3 +421,25 @@ e regiões exatas previamente suportadas. Sem reparo de topologia,
 redução automática, composição volumétrica de múltiplas peças, rig
 ou homologação externa. Teste autenticado preparado; execução
 funcional pendente na VPS. Sem CI, deploy ou treinamento.
+
+## Refinamento 4C.1 — composição volumétrica de peças
+
+POST /api/v1/foundation-assembly-preview recebe source com contract
+A7_FOUNDATION_ASSEMBLY_V1, camera nativa compartilhada e parts.
+Cada entrada tem id ASCII identificador (até 64 caracteres), depth_center
+e source do kernel de extrusão sem camera. A espessura, material RGB,
+programas, matriz, offset e opção de região/booleana são independentes.
+O eixo Y posiciona o centro da espessura, com |depth_center|+thickness/2
+<=20. polygonSolid usa center nativo; regionPrism e booleanPrism passam
+a aceitar depthCenter opcional, zero se ausente. Os limites do motor
+de 256 peças e 300000 triângulos são verificados antes de extrudar:
+limite superior conservador 508 por polígono, 108 por região e 12*N*N
+por booleana amostrada. Não há redução automática. Cada peça mantém
+ID, material e sua própria malha fechada. Todas usam a mesma câmera,
+z-buffer e iluminação; não é colagem de PNGs. O recibo inclui hashes,
+métricas por peça, limites XYZ, quantidade de triângulos e soma dos
+volumes individuais (não volume da união; sobreposições contam duas
+vezes). Não valida colisão, encaixe ou manifold global e não faz CSG.
+A prévia reutiliza o atlas nativo de quatro direções, com pedido e
+receita reproduzíveis; não grava nem promove. Controle Flask de montagem
+fica para 4C.2. Seis testes preparados; sem execução de CI ou deploy.

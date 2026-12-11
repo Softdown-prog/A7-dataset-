@@ -79,14 +79,14 @@ def validate_part(value: object, path: str, materials: dict) -> None:
                {"scale", "rotation", "phase"})
     elif kind == "booleanPrism":
         fields(part,path,common | {"family","program","shapeBoolean","meshResolution",
-                                  "canvasTransform","canvasOffset","thickness"},set())
+                                  "canvasTransform","canvasOffset","thickness"},{"depthCenter"})
         try:
             boolean_prism(part["family"],part["program"],part["shapeBoolean"],part["meshResolution"],
                           part["canvasTransform"],part["canvasOffset"],part["thickness"])
         except ValueError as error:
             fail(path,str(error))
     elif kind == "regionPrism":
-        fields(part,path,common | {"cellsGrid","canvasTransform","canvasOffset","thickness"},set())
+        fields(part,path,common | {"cellsGrid","canvasTransform","canvasOffset","thickness"},{"depthCenter"})
         try:
             region_prism(part["cellsGrid"],part["canvasTransform"],part["canvasOffset"],part["thickness"])
         except ValueError as error:
@@ -133,7 +133,9 @@ def validate_part(value: object, path: str, materials: dict) -> None:
                     for i, handle in enumerate(array(part[key], path + "." + key, len(points), len(points))):
                         vector(handle, f"{path}.{key}[{i}]", -40, 40)
     elif kind in ("regionPrism","booleanPrism"):
-        pass  # Geometry validated above; no center/rotation fields in this contract.
+        number(part.get("depthCenter",0),path+".depthCenter",-20,20)
+        if abs(part.get("depthCenter",0))+part["thickness"]/2>20:
+            fail(path+".depthCenter","Depth extent exceeds native bounds")
     elif kind == "polygonSolid":
         for i, point in enumerate(array(part["points"], path + ".points", 3, 128)):
             vector(point, f"{path}.points[{i}]", -20, 20)

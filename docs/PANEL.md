@@ -298,3 +298,12 @@ e renderize quatro direções. A grade controla a aproximação da seção,
 não a resolução do PNG. O pedido e a receita preservam os operandos;
 o resultado pode apresentar degraus. Se vazio ou não-manifold,
 o servidor rejeita a extrusão. Sem ajuste automático ou promoção.
+
+#### Montagem volumétrica (4C.1)
+
+A API foundation-assembly-preview compõe 1..256 extrusões independentes
+com câmera única, cor, espessura e centro de profundidade por peça.
+O atlas RGBA 2x2 usa o mesmo z-buffer para todas. O recibo preserva
+a receita nativa e informa contagens e soma de volumes, não união
+volumétrica. Consulte GEOMETRY_AUTHORING.md. Controles no editor
+serão adicionados em 4C.2.

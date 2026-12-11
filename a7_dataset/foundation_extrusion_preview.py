@@ -22,15 +22,15 @@ def capabilities():
             "maxRasterEdge":MAX_RASTER_EDGE,"persistent":False}
 
 
-def preview(data):
-    fields(data,["source","size","supersample"])
-    size,ss=data["size"],data["supersample"]
+def validate_resolution(size,ss):
     require(type(size) is int and 32<=size<=MAX_FRAME_SIZE,"invalid frame size")
     require(type(ss) is int and ss in SUPERSAMPLES,"invalid supersampling")
     require(size*ss<=MAX_RASTER_EDGE,"supersampled raster exceeds native limit")
-    result=extrusion.solve(data["source"])
-    recipe=result["recipe"]
-    triangles=mesh(recipe)
+
+
+
+def render_atlas(recipe,triangles,size,ss):
+    validate_resolution(size,ss)
     views=[]
     with Image.new("RGBA",(2*size,2*size)) as atlas:
         for i,direction in enumerate(ORDER):
@@ -46,9 +46,18 @@ def preview(data):
         buffer=BytesIO()
         atlas.save(buffer,format="PNG",compress_level=6)
         raw=buffer.getvalue()
-    return {"contract":CONTRACT,"request":data,"extrusion":result,
-            "views":views,"atlas":{"media_type":"image/png","bytes":len(raw),
+    return {"views":views,"atlas":{"media_type":"image/png","bytes":len(raw),
                 "sha256":foundation.digest(raw),"base64":base64.b64encode(raw).decode("ascii"),
-                "width":2*size,"height":2*size},
+                "width":2*size,"height":2*size}}
+
+
+def preview(data):
+    fields(data,["source","size","supersample"])
+    size,ss=data["size"],data["supersample"]
+    validate_resolution(size,ss)
+    result=extrusion.solve(data["source"])
+    recipe=result["recipe"]
+    atlas=render_atlas(recipe,mesh(recipe),size,ss)
+    return {"contract":CONTRACT,"request":data,"extrusion":result,**atlas,
             "status":"review_required","art_approved":False,"training_approved":False,
             "runtime_promotion":False}

@@ -75,11 +75,17 @@ def mesh(recipe):
         if part["kind"] == "booleanPrism":
             vertices,faces=boolean_prism(part["family"],part["program"],part["shapeBoolean"],part["meshResolution"],
                                           part["canvasTransform"],part["canvasOffset"],part["thickness"])
+            depth=part.get("depthCenter",0)
+            if depth:
+                vertices=[(x,y+depth,z) for x,y,z in vertices]
             triangles.extend((name,mat,tuple(vertices[i] for i in face)) for face in faces)
             continue
         if part["kind"] == "regionPrism":
             vertices, faces = region_prism(part["cellsGrid"],part["canvasTransform"],
                                             part["canvasOffset"],part["thickness"])
+            depth=part.get("depthCenter",0)
+            if depth:
+                vertices=[(x,y+depth,z) for x,y,z in vertices]
             triangles.extend((name,mat,tuple(vertices[i] for i in face)) for face in faces)
             continue
         if part["kind"] == "polygonSolid":
