@@ -48,3 +48,8 @@
 #foundationBooleanParams input,#foundationBooleanFields select{width:100%;min-width:0}
 #foundationBooleanNew[hidden]{display:none}
 #foundationBooleanInfo{overflow-wrap:anywhere}
+
+#foundationExtrusionFields{margin-top:14px;min-width:0}
+#foundationExtrusionFields input,#foundationExtrusionFields select{width:100%;min-width:0}
+#foundationExtrusionImage{width:100%;max-width:512px;image-rendering:pixelated}
+#foundationExtrusionResult[hidden]{display:none}

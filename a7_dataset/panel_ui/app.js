@@ -78,7 +78,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -682,6 +682,7 @@ function foundationClear(){
   $("foundationReceipt").textContent="";
   $("foundationDownloadPNG").disabled=true;
   $("foundationDownloadJSON").disabled=true;
+  foundationExtrusionClear();
 }
 function foundationUpdate(){
   const active=!!foundationCaps&&!foundationBusy;
@@ -696,8 +697,9 @@ function foundationUpdate(){
   foundationTransformUpdate();
   foundationRegionUpdate();
   foundationBooleanUpdate();
+  foundationExtrusionUpdate();
 }
-function foundationConfigure(geometry,composition){
+function foundationConfigure(geometry,composition,extrusionPreview=null){
   foundationEpoch++;
   foundationClear();
   const families=geometry?.foundation?.families;
@@ -723,6 +725,7 @@ function foundationConfigure(geometry,composition){
   foundationTransformConfigure();
   foundationRegionConfigure();
   foundationBooleanConfigure();
+  foundationExtrusionConfigure(extrusionPreview);
   foundationUpdate();
   foundationMessage(foundationCaps?"Adicione uma forma ou importe uma composição.":"O servidor não anuncia a composição geométrica.");
 }
@@ -810,6 +813,7 @@ function foundationLoadLayer(){
   foundationTransformInspect();
   foundationRegionLoad();
   foundationBooleanLoad();
+  foundationExtrusionLoad();
   if(!p){foundationUpdate();return;}
   $("foundationId").value=p.id;
   $("foundationX").value=String(p.offset[0]);$("foundationY").value=String(p.offset[1]);
@@ -1357,4 +1361,115 @@ $("foundationBooleanReset").addEventListener("click",()=>{
   delete p.shape_boolean;
   foundationInvalidate("Booleana removida; programa original preservado.");
   foundationBooleanRefresh(p);
+});
+
+
+// Native volume preview is independent of the 2D composition result.
+const foundationExtrusionOrder=["south","east","north","west"];
+const foundationExtrusionControlIds=["foundationExtrusionDepth","foundationExtrusionSegments","foundationExtrusionColor",
+  "foundationExtrusionElevation","foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY",
+  "foundationExtrusionTZ","foundationExtrusionSize","foundationExtrusionSS"];
+let foundationExtrusionCaps=null,foundationExtrusionData=null;
+function foundationExtrusionClear(){
+  foundationExtrusionData=null;
+  $("foundationExtrusionResult").hidden=true;
+  $("foundationExtrusionImage").removeAttribute("src");
+  $("foundationExtrusionSummary").textContent="";
+  for(const id of ["foundationExtrusionPNG","foundationExtrusionJSON","foundationExtrusionReplay"])$(id).disabled=true;
+}
+function foundationExtrusionConfigure(preview){
+  const geo=foundationCaps?.geometry?.foundation_extrusion;
+  foundationExtrusionCaps=null;
+  if(geo?.contract==="A7_FOUNDATION_EXTRUSION_V1"&&geo.recipeContract==="A7_VOLUMETRIC_V1"&&
+     geo.supportsBooleanRegions===false&&Array.isArray(geo.families)&&
+     preview?.contract==="A7_FOUNDATION_EXTRUSION_PREVIEW_V1"&&preview.sourceContract===geo.contract&&
+     preview.recipeContract===geo.recipeContract&&preview.atlasColumns===2&&preview.atlasRows===2&&
+     JSON.stringify(preview.directions)===JSON.stringify(foundationExtrusionOrder)&&
+     Array.isArray(preview.sizeRange)&&Array.isArray(preview.supersamples)&&
+     Number.isSafeInteger(preview.maxRasterEdge)){
+    foundationExtrusionCaps={geo,preview};
+    const size=$("foundationExtrusionSize"),ss=$("foundationExtrusionSS"),previous=ss.value;
+    [size.min,size.max]=preview.sizeRange.map(String);
+    options(ss,preview.supersamples.map(String));
+    for(const o of ss.options)o.textContent=o.value+"x";
+    ss.value=preview.supersamples.map(String).includes(previous)?previous:String(preview.supersamples[0]);
+  }
+  foundationExtrusionLoad();
+}
+function foundationExtrusionLoad(){
+  foundationExtrusionClear();
+  const p=foundationSelectedPart(),rgba=p?.style?.fill;
+  if(rgba)$("foundationExtrusionColor").value="#"+rgba.slice(0,3).map(v=>v.toString(16).padStart(2,"0")).join("");
+  foundationExtrusionUpdate();
+}
+function foundationExtrusionUpdate(){
+  const p=foundationSelectedPart(),cap=foundationExtrusionCaps;
+  const active=!!cap&&!!p&&!p.region&&!p.shape_boolean&&cap.geo.families.includes(p.family)&&!foundationBusy;
+  $("foundationExtrusionFields").disabled=!active;
+  $("foundationExtrusionRender").disabled=!active;
+  $("foundationExtrusionSegments").disabled=!active||!["circle","ellipse"].includes(p?.family);
+  $("foundationExtrusionHelp").textContent=!cap?"Servidor sem prévia volumétrica compatível.":
+    p?.region||p?.shape_boolean?"Extrusão de recortes ainda não suportada.":
+    !cap.geo.families.includes(p?.family)?"Selecione uma forma fechada simples.":
+    "Forma selecionada: "+p.id+" · "+foundationNames[p.family]+".";
+}
+function foundationExtrusionRequest(p){
+  const read=id=>foundationNumber($(id));
+  const thickness=read("foundationExtrusionDepth"),elevation=read("foundationExtrusionElevation"),
+    span=read("foundationExtrusionSpan"),size=read("foundationExtrusionSize"),ss=Number($("foundationExtrusionSS").value);
+  if(thickness<=0||elevation<=0||elevation>=90||span<=0)throw Error("Profundidade, campo e elevação fora do domínio.");
+  if(!Number.isInteger(size)||!foundationExtrusionCaps.preview.supersamples.includes(ss)||
+     size*ss>foundationExtrusionCaps.preview.maxRasterEdge)throw Error("Resolução excede o domínio do motor volumétrico.");
+  const color=$("foundationExtrusionColor").value;
+  const source={family:p.family,program:foundationClone(p.program),transform:foundationClone(p.transform??foundationIdentity),
+    offset:foundationClone(p.offset),thickness,curve_segments:["circle","ellipse"].includes(p.family)?
+      read("foundationExtrusionSegments"):null,
+    color:[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)),
+    camera:{elevation,span,target:["foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ"].map(read)}};
+  return {source,size,supersample:ss};
+}
+async function foundationExtrusionRender(){
+  if(!foundationExtrusionCaps)return;
+  return foundationCall(async check=>{
+    const p=foundationSelectedPart(),cap=foundationExtrusionCaps;
+    if(!p||p.region||p.shape_boolean||!cap.geo.families.includes(p.family))throw Error("Forma incompatível.");
+    const request=foundationExtrusionRequest(p);
+    foundationExtrusionClear();foundationMessage("Renderizando quatro direções por CPU...");
+    const result=await api("foundation-extrusion-preview",request);
+    check();
+    const a=result.atlas,e=result.extrusion;
+    if(p!==foundationSelectedPart()||result.contract!==cap.preview.contract||
+       JSON.stringify(foundationStable(result.request))!==JSON.stringify(foundationStable(request))||
+       result.status!=="review_required"||result.art_approved!==false||result.training_approved!==false||
+       result.runtime_promotion!==false||e?.contract!==cap.geo.contract||e.recipe?.contract!==cap.geo.recipeContract||
+       !/^[a-f0-9]{64}$/.test(e.recipe_sha256||"")||e.metrics?.closed_edge_incidence!==true||
+       !Array.isArray(result.views)||result.views.length!==4||
+       result.views.some((v,i)=>v.direction!==foundationExtrusionOrder[i]||
+         JSON.stringify(v.rect)!==JSON.stringify([(i%2)*request.size,Math.floor(i/2)*request.size,request.size,request.size]))||
+       a?.media_type!=="image/png"||a.width!==2*request.size||a.height!==2*request.size||
+       !Number.isSafeInteger(a.bytes)||a.bytes<=0||typeof a.base64!=="string"||
+       a.base64.length!==4*Math.ceil(a.bytes/3)||!/^[a-f0-9]{64}$/.test(a.sha256||""))
+      throw Error("Recibo de extrusão incompatível.");
+    foundationExtrusionData=result;
+    $("foundationExtrusionImage").src="data:image/png;base64,"+a.base64;
+    const warnings=result.views.filter(v=>!v.alpha_bbox||v.touches_frame).map(v=>v.direction);
+    $("foundationExtrusionSummary").textContent=e.metrics.vertices+" vértices · "+e.metrics.triangles+
+      " triângulos · volume "+e.metrics.volume.toPrecision(5)+
+      (warnings.length?" · revise enquadramento: "+warnings.join(", "):" · revisão visual necessária");
+    $("foundationExtrusionResult").hidden=false;
+    for(const id of ["foundationExtrusionPNG","foundationExtrusionJSON","foundationExtrusionReplay"])$(id).disabled=false;
+    foundationMessage("Prévia volumétrica gerada; composição 2D intacta.");
+  });
+}
+for(const id of foundationExtrusionControlIds)$(id).addEventListener("input",foundationExtrusionClear);
+$("foundationExtrusionRender").addEventListener("click",foundationExtrusionRender);
+$("foundationExtrusionPNG").addEventListener("click",()=>{
+  try{const r=foundationExtrusionData;if(r)downloadBlob(volumeArtifactBlob(r.atlas),"extrusion-"+r.atlas.sha256.slice(0,12)+".png");}
+  catch(e){foundationMessage(e.message);}
+});
+$("foundationExtrusionJSON").addEventListener("click",()=>{
+  const r=foundationExtrusionData;if(r)downloadBlob(jsonBlob(r.extrusion.recipe),"volume-"+r.extrusion.recipe_sha256.slice(0,12)+".json");
+});
+$("foundationExtrusionReplay").addEventListener("click",()=>{
+  const r=foundationExtrusionData;if(r)downloadBlob(jsonBlob(r.request),"extrusion-request-"+r.extrusion.source_sha256.slice(0,12)+".json");
 });

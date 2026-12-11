@@ -91,6 +91,24 @@
           <button id="foundationBooleanReset" type="button" disabled>Remover booleana</button>
           <output id="foundationBooleanInfo" aria-live="polite"></output>
         </fieldset>
+        <fieldset id="foundationExtrusionFields" class="volume-inputs" disabled>
+          <legend>Extrusão e projeção volumétrica</legend>
+          <p id="foundationExtrusionHelp">Selecione uma forma fechada simples.</p>
+          <div class="fields">
+            <label>Profundidade <input id="foundationExtrusionDepth" type="number" min="0" max="10" step="any" value=".2"></label>
+            <label>Segmentos da curva <input id="foundationExtrusionSegments" type="number" min="8" max="128" step="1" value="32"></label>
+            <label>Cor sólida <input id="foundationExtrusionColor" type="color" value="#418cd2"></label>
+            <label>Elevação (graus) <input id="foundationExtrusionElevation" type="number" min="0" max="90" step="any" value="35"></label>
+            <label>Campo da câmera <input id="foundationExtrusionSpan" type="number" min="0" max="40" step="any" value="2"></label>
+            <label>Alvo X <input id="foundationExtrusionTX" type="number" step="any" value="0"></label>
+            <label>Alvo Y <input id="foundationExtrusionTY" type="number" step="any" value="0"></label>
+            <label>Alvo Z <input id="foundationExtrusionTZ" type="number" step="any" value="0"></label>
+            <label>Quadro (px) <input id="foundationExtrusionSize" type="number" min="32" max="1024" step="1" value="96"></label>
+            <label>Suavização <select id="foundationExtrusionSS"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></label>
+          </div>
+          <p>Extruda apenas a forma selecionada, com matriz e deslocamento aplicados. Cor opaca explícita; não incorpora contorno, transparência ou outras camadas. Cavidades e booleanas ainda não suportadas.</p>
+          <button id="foundationExtrusionRender" type="button" disabled>Renderizar quatro direções</button>
+        </fieldset>
         <details><summary>Programa geométrico original da camada</summary><pre id="foundationProgram"></pre></details>
       </div>
     </div>
@@ -111,6 +129,15 @@
     <button id="foundationDownloadPNG" type="button" disabled>Baixar PNG</button>
     <button id="foundationDownloadJSON" type="button" disabled>Baixar receita validada</button>
     <details><summary>Receita renderizada</summary><pre id="foundationReceipt"></pre></details>
+  </div>
+  <div id="foundationExtrusionResult" hidden>
+    <h3>Prévia volumétrica — quatro direções</h3>
+    <p>Superior: Sul, Leste. Inferior: Norte, Oeste.</p>
+    <img id="foundationExtrusionImage" alt="Atlas volumétrico em quatro direções">
+    <p id="foundationExtrusionSummary"></p>
+    <button id="foundationExtrusionPNG" type="button" disabled>Baixar atlas PNG</button>
+    <button id="foundationExtrusionJSON" type="button" disabled>Baixar receita volumétrica</button>
+    <button id="foundationExtrusionReplay" type="button" disabled>Baixar pedido de prévia</button>
   </div>
   <p>Sem aprovação automática, gravação no dataset ou treinamento.</p>
 </section>

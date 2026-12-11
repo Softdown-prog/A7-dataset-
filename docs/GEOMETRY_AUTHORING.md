@@ -314,3 +314,23 @@ nesta etapa; requer cor sólida explícita, não importa implicitamente estilo.
 Sem gravação ou renderização; a próxima etapa conecta a projeção real
 e os controles do estúdio. Cinco testes unittest preparados, execução
 pendente na VPS. Sem CI, deploy, treino ou promoção.
+
+## Refinamento 4A.2 — projeção da extrusão no Flask
+
+POST /api/v1/foundation-extrusion-preview recebe source do kernel 4A.1,
+size 32..1024 e supersample 1/2/3; size*supersample <= 1536, limite
+nativo, sem reduzir resolução. Valida a extrusão e renderiza a mesma
+malha nas quatro direções com iluminação nativa e z-buffer. Atlas RGBA
+2x2: sul/leste na primeira linha, norte/oeste na segunda. Recibo contém
+pedido, receita volumétrica, métricas, hash e bytes do PNG, retângulos
+dos quadros e bbox alfa (aviso se vazio ou toca a borda; não prova
+clipping nem aprovação). Nenhuma gravação. No estúdio, selecione
+uma forma fechada simples e informe profundidade, segmentos, cor opaca,
+elevação, campo, alvo da câmera, resolução e suavização. A cor inicial
+vem do RGB do preenchimento quando disponível; a cor escolhida é
+explícita e não altera pintura 2D. Extruda apenas a peça selecionada,
+sem contorno, opacidade, visibilidade, outras camadas, booleanas ou
+cavidades. A matriz/offset já aplicados são incluídos; rascunhos não.
+Downloads de atlas, receita nativa e pedido reproduzível são invalidados
+quando a camada ou os controles mudam. Sem promoção. Três testes de API
+e raster escritos, execução pendente na VPS. Sem CI ou deploy.

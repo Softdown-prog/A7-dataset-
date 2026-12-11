@@ -112,13 +112,18 @@ class PanelTests(unittest.TestCase):
                         "foundationRegionApply","foundationRegionReset","foundationRegionInfo","foundationRegionHelp",
                         "foundationBooleanFields","foundationBooleanOp","foundationBooleanSource",
                         "foundationBooleanNew","foundationBooleanFamily","foundationBooleanParams",
-                        "foundationBooleanApply","foundationBooleanReset","foundationBooleanHelp","foundationBooleanInfo"):
+                        "foundationBooleanApply","foundationBooleanReset","foundationBooleanHelp","foundationBooleanInfo",
+                        "foundationExtrusionFields","foundationExtrusionRender","foundationExtrusionDepth",
+                        "foundationExtrusionSegments","foundationExtrusionColor","foundationExtrusionElevation",
+                        "foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ",
+                        "foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionImage",
+                        "foundationExtrusionPNG","foundationExtrusionJSON","foundationExtrusionReplay"):
                 self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
             self.assertNotIn(token.encode(),page.data)
             script=client.get("/app.js")
             self.assertEqual(script.status_code,200)
-            self.assertIn(b'foundationConfigure(caps.geometry_authoring,caps.foundation_composition)',script.data)
+            self.assertIn(b'foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview)',script.data)
             self.assertIn(b'api("foundation-composition-preview",recipe)',script.data)
             self.assertIn(b'kernel:"layer_transform"',script.data)
             self.assertIn(b'part.transform=foundationClone(result.matrix)',script.data)
@@ -129,6 +134,7 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'kernel:"layer_shape_boolean"',script.data)
             self.assertIn(b'p.shape_boolean=foundationClone(spec)',script.data)
             self.assertIn(b'delete p.shape_boolean;',script.data)
+            self.assertIn(b'api("foundation-extrusion-preview",request)',script.data)
             self.assertIn(b'id="foundationTransformFields" class="volume-inputs" disabled',page.data)
             self.assertFalse(root.exists())
 

@@ -256,3 +256,11 @@ cor RGB e câmera explícitas. A receita volumétrica é validada pelo motor
 existente, com métricas de seção e malha. Não aceita regiões com cavidades
 ou booleanas; não renderiza nesta etapa. Consulte GEOMETRY_AUTHORING.md
 para o contrato; projeções e controles gráficos seguem em 4A.2.
+
+#### Prévia volumétrica (4A.2)
+
+Selecione forma fechada simples no estúdio, ajuste profundidade, cor,
+segmentos de curva e câmera. Renderizar quatro direções usa o motor
+nativo; o atlas 2x2 e a receita A7_VOLUMETRIC_V1 podem ser baixados,
+bem como o pedido de prévia. Aviso de enquadramento não corrige a
+câmera automaticamente. Não altera a composição 2D nem extruda recortes.
