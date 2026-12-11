@@ -114,3 +114,34 @@ Se o navegador não conseguir decodificar um atlas muito grande, a inspeção
 fica indisponível, mas os downloads continuam disponíveis. Não há redução
 automática da resolução. Comparação antes/depois segue pendente.
 Sem deploy ou homologação.
+
+### Comparação de animações (API v1)
+
+`POST /api/v1/volume-animation-compare` é anunciado em
+`GET /api/v1/capabilities`, campo `volume_comparison`. Requer Bearer token
+e o mesmo orçamento HTTP de 1 MiB. Exemplo de estrutura de pedido:
+
+```json
+{"before":{"recipe":{},"clip":{}},"after":{"recipe":{},"clip":{}},"size":96}
+```
+
+Substitua os quatro objetos vazios por receitas volumétricas com rig e clips
+válidos. Cada pedido compara um único movimento, com ID, loop, número e
+duração de quadros iguais nas duas revisões. A resolução original permanece
+32–1024 px, padrão 96. Nenhum caminho de arquivo vindo do cliente é aceito.
+
+A resposta `A7_PANEL_VOLUME_ANIMATION_COMPARISON_V1` contém `clip_id`,
+`report` (relatório completo), `input_sha256` e artefatos `board`
+(PNG de comparação), `metrics` (JSON original) e `bundle` (ZIP), com base64,
+sha256, bytes e media_type. O ZIP inclui inputs/before e inputs/after
+(receitas e clips), inputs/request.json e comparison/ (relatório, prancha,
+PNGs individuais, spritesheets RGBA, GIFs e PNGs RGB565 simulados de ambas
+as revisões). O relatório usa o cronograma de apoios completos do candidato
+para ambos os lados, em coordenadas da malha in-place; ausência de observação
+de alvo do tornozelo é null, não zero. O tempo de CPU é observacional.
+O limite de 1.000.000 bytes é medido separadamente no RGBA e no RGB565
+simulado; não é imposto nem implica aprovação gráfica. A prancha usa
+miniaturas de até 96 px, sem alterar os originais. Operação síncrona,
+temporária e isolada, com uso de memória proporcional aos artefatos.
+Sem gravação no dataset, treino, promoção ou deploy. A interface da
+comparação no navegador será integrada separadamente.

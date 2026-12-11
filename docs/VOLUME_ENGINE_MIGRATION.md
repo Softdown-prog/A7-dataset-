@@ -163,3 +163,19 @@ results and download controls clear with input edits; no new API, library
 write or dependency. Expanded template/static wiring unittest. No CI,
 local tests, browser run or deployment in this session. Next: comparison
 and diagnostic API/UI, then functional and visual homologation.
+
+## Phase 2e.4a — authenticated paired comparison API
+
+Exposed the migrated comparison exporter through POST
+/api/v1/volume-animation-compare with separate capabilities discovery.
+One explicit before/after pair per request; both must have matching clip
+IDs and timeline fields. Native resolution range preserved; strict request
+shape and no arbitrary paths. Temporary outputs only. Returns original
+comparison PNG and metrics JSON with SHA256, parsed report, replay input
+hashes, and ZIP of both variants' original exports and replay inputs.
+No changes to diagnostic formulas, preview contract, library, SQLite,
+queue, Docker, model or deployment. Three unittest methods cover real
+comparison archive and atlas/frame identity, authorization and isolation,
+and mismatched/invalid requests. Not executed; CI skipped. Next: browser
+comparison controls, metric presentation and downloads, then functional
+and visual homologation. Large responses remain synchronous/in-memory.

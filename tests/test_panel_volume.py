@@ -12,7 +12,9 @@ from PIL import Image
 
 from a7_dataset.batch import digest
 from a7_dataset.panel import create_app
-from a7_dataset.panel_volume import animation_preview, capabilities
+from a7_dataset.panel_volume import (
+    animation_preview, capabilities, animation_compare, comparison_capabilities,
+)
 
 
 def fixture():
@@ -131,6 +133,114 @@ class PanelVolumeTests(unittest.TestCase):
             for value in invalid:
                 with self.subTest(value=value):
                     response = client.post("/api/v1/volume-animation-preview", json=value,
+                                           headers={"Authorization": "Bearer " + token})
+                    self.assertEqual(response.status_code, 400)
+            self.assertFalse(root.exists())
+
+
+class PanelVolumeComparisonTests(unittest.TestCase):
+    def request(self):
+        recipe, clip = fixture()
+        candidate = copy.deepcopy(clip)
+        candidate["keyframes"][1]["rotations"]["shoulder"] = [0, 0, 45]
+        return {"before": {"recipe": recipe, "clip": clip},
+                "after": {"recipe": copy.deepcopy(recipe), "clip": candidate},
+                "size": 48}
+
+    def test_comparison_archive_real_images_and_metrics(self):
+        request = self.request()
+        original = copy.deepcopy(request)
+        result = animation_compare(request)
+        self.assertEqual(request, original)
+        self.assertEqual(result["contract"], comparison_capabilities()["contract"])
+        self.assertEqual(result["status"], "review_required")
+        for key in ("art_approved", "training_approved", "runtime_promotion"):
+            self.assertFalse(result[key])
+        self.assertEqual(result["clip_id"], "walk")
+        report = result["report"]
+        self.assertEqual(report, json.loads(raw(result["metrics"])))
+        self.assertFalse(report["artApproved"])
+        self.assertFalse(report["runtimePromotion"])
+        self.assertTrue(report["partMaterialTopologyPreserved"])
+        with Image.open(BytesIO(raw(result["board"]))) as board:
+            self.assertEqual((board.mode, board.size), ("RGB", (84+48*4, 22+48*8)))
+        with ZipFile(BytesIO(raw(result["bundle"]))) as bundle:
+            self.assertIsNone(bundle.testzip())
+            self.assertEqual(bundle.read("comparison/metrics.json"), raw(result["metrics"]))
+            self.assertEqual(bundle.read("comparison/walk/comparison.png"), raw(result["board"]))
+            for label in ("before", "after"):
+                for key in ("recipe", "clip"):
+                    name = label + "/" + key + ".json"
+                    source = bundle.read("inputs/" + name)
+                    self.assertEqual(json.loads(source), request[label][key])
+                    self.assertEqual(digest(source), result["input_sha256"][name])
+                prefix = "comparison/walk/" + label + "/"
+                manifest = json.loads(bundle.read(prefix + "animation.json"))
+                self.assertEqual(manifest["frameCount"], 4)
+                self.assertFalse(manifest["artApproved"])
+                metrics = report["clips"]["walk"][label]
+                atlas_raw = bundle.read(prefix + "spritesheet.png")
+                reduced_raw = bundle.read(prefix + "rgb565.png")
+                self.assertEqual(metrics["rgbaBytes"], len(atlas_raw))
+                self.assertEqual(metrics["rgb565Bytes"], len(reduced_raw))
+                self.assertEqual(metrics["sampleCount"], 4)
+                self.assertIsNone(metrics["metrics"]["footTargetError"])
+                with Image.open(BytesIO(atlas_raw)) as atlas:
+                    self.assertEqual((atlas.mode, atlas.size), ("RGBA", (192,192)))
+                    for row, direction in enumerate(manifest["rowOrder"]):
+                        for index, name in enumerate(manifest["directions"][direction]):
+                            with Image.open(BytesIO(bundle.read(prefix + name))) as frame:
+                                tile = atlas.crop((48*index,48*row,48*(index+1),48*(row+1)))
+                                self.assertEqual(tile.tobytes(), frame.tobytes())
+            self.assertNotEqual(bundle.read("comparison/walk/before/spritesheet.png"),
+                                bundle.read("comparison/walk/after/spritesheet.png"))
+            source = bundle.read("inputs/request.json")
+            self.assertEqual(json.loads(source), {"size": 48})
+            self.assertEqual(digest(source), result["input_sha256"]["request.json"])
+
+    def test_authenticated_compare_and_isolation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "library"
+            token = "local-test-token-volume-12345"
+            client = create_app(root, token).test_client()
+            headers = {"Authorization": "Bearer " + token}
+            url = "/api/v1/volume-animation-compare"
+            request = self.request()
+            request["size"] = 32
+            self.assertEqual(client.post(url, json=request).status_code, 401)
+            self.assertEqual(client.post(url, json=request, headers={
+                **headers, "Origin": "https://untrusted.example"}).status_code, 403)
+            response = client.post(url, json=request, headers=headers)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json["status"], "review_required")
+            available = client.get("/api/v1/capabilities", headers=headers).json
+            self.assertEqual(available["volume_comparison"], comparison_capabilities())
+            self.assertEqual(available["volume_animation"], capabilities())
+            self.assertFalse(root.exists())
+
+    def test_rejects_mismatched_revisions_and_client_paths(self):
+        request = self.request()
+        invalid = [dict(request, size=True), dict(request, size=1025),
+                   dict(request, output="/tmp/elsewhere"),
+                   dict(request, after={"recipe": request["after"]["recipe"], "clip": []}),
+                   dict(request, after={**request["after"], "path": "/tmp/file"})]
+        for key, value in (("id","run"),("loop",False),("frameCount",8),("frameDurationMs",80)):
+            invalid.append(dict(request, after={**request["after"],
+                                "clip": dict(request["after"]["clip"], **{key:value})}))
+        escaped = copy.deepcopy(request)
+        for label in ("before","after"):
+            escaped[label]["clip"]["id"] = "../escape"
+        invalid.append(escaped)
+        missing_rig = copy.deepcopy(request)
+        del missing_rig["before"]["recipe"]["rig"]
+        invalid.append(missing_rig)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "library"
+            token = "local-test-token-volume-12345"
+            client = create_app(root, token).test_client()
+            for value in invalid:
+                with self.subTest(value=value):
+                    response = client.post("/api/v1/volume-animation-compare", json=value,
                                            headers={"Authorization": "Bearer " + token})
                     self.assertEqual(response.status_code, 400)
             self.assertFalse(root.exists())

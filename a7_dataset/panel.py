@@ -53,7 +53,8 @@ def capabilities():
             "appearance_styles":list(STYLES),
             "directional_preview_families":[f for f,s in anatomy.FAMILIES.items() if s=="train"],
             "geometry_authoring":geometry_authoring.capabilities(),
-            "volume_animation":panel_volume.capabilities()}
+            "volume_animation":panel_volume.capabilities(),
+            "volume_comparison":panel_volume.comparison_capabilities()}
 
 def preset(data):
     if not isinstance(data,dict) or set(data)!={"profile","family","seed","size"}:
@@ -140,6 +141,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/volume-animation-compare":
+            return panel_volume.animation_compare(data)
         if path=="/api/v1/volume-animation-preview":
             return panel_volume.animation_preview(data)
         if path=="/api/v1/geometry-operation":
