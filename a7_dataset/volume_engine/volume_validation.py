@@ -5,6 +5,7 @@ from typing import cast
 from .volume_types import VolumeRecipe
 from .volume_faceted import validate_rings
 from .volume_region_prism import region_prism
+from .volume_boolean_prism import boolean_prism
 
 
 def fail(path: str, message: str) -> None:
@@ -76,6 +77,14 @@ def validate_part(value: object, path: str, materials: dict) -> None:
         radial = {"radius"} if kind == "cylinder" else {"bottomRadius", "topRadius"}
         fields(part, path, common | {"center", "height", "sides"} | radial,
                {"scale", "rotation", "phase"})
+    elif kind == "booleanPrism":
+        fields(part,path,common | {"family","program","shapeBoolean","meshResolution",
+                                  "canvasTransform","canvasOffset","thickness"},set())
+        try:
+            boolean_prism(part["family"],part["program"],part["shapeBoolean"],part["meshResolution"],
+                          part["canvasTransform"],part["canvasOffset"],part["thickness"])
+        except ValueError as error:
+            fail(path,str(error))
     elif kind == "regionPrism":
         fields(part,path,common | {"cellsGrid","canvasTransform","canvasOffset","thickness"},set())
         try:
@@ -98,7 +107,7 @@ def validate_part(value: object, path: str, materials: dict) -> None:
     elif kind in ("box", "ellipsoid"):
         fields(part, path, common | {"center", "radii"}, {"rotation"})
     else:
-        fail(path + ".kind", "Expected box, ellipsoid, tube, torus, cylinder, frustum, icosphere, bezierTube, polygonSolid, regionPrism or faceted")
+        fail(path + ".kind", "Expected box, ellipsoid, tube, torus, cylinder, frustum, icosphere, bezierTube, polygonSolid, regionPrism, booleanPrism or faceted")
     identifier(part["id"], path + ".id")
     identifier(part["material"], path + ".material")
     if part["material"] not in materials:
@@ -123,7 +132,7 @@ def validate_part(value: object, path: str, materials: dict) -> None:
                 if key in part:
                     for i, handle in enumerate(array(part[key], path + "." + key, len(points), len(points))):
                         vector(handle, f"{path}.{key}[{i}]", -40, 40)
-    elif kind == "regionPrism":
+    elif kind in ("regionPrism","booleanPrism"):
         pass  # Geometry validated above; no center/rotation fields in this contract.
     elif kind == "polygonSolid":
         for i, point in enumerate(array(part["points"], path + ".points", 3, 128)):
@@ -243,9 +252,15 @@ def validate_recipe(value: object) -> VolumeRecipe:
     new_triangles = 0
     for i, part in enumerate(parts):
         p = f"recipe.parts[{i}]"
+        # Reject oversized sampled meshes before building them.
+        if isinstance(part,dict) and part.get("kind")=="booleanPrism":
+            number(part.get("meshResolution"),p+".meshResolution",16,128,integer=True)
+            new_triangles += 12*part["meshResolution"]**2
+            if new_triangles>300_000:
+                fail(p,"sampled mesh budget exceeds 300000 triangles; no resolution is reduced")
         validate_part(part, p, materials)
-        if part["kind"] == "regionPrism" and "rig" in data:
-            fail(p, "regionPrism does not support rigs yet")
+        if part["kind"] in ("regionPrism","booleanPrism") and "rig" in data:
+            fail(p, "prism part does not support rigs yet")
         if part["id"] in ids:
             fail(p + ".id", "Duplicate part ID")
         ids.add(part["id"])

@@ -281,3 +281,12 @@ regionPrism com paredes externas e internas. O atlas e a receita
 volumétrica são exportáveis; o pedido de prévia mantém a operação.
 Em servidores anteriores a opção para regiões fica desativada.
 Cavidades curvas e múltiplas peças continuam pendentes.
+
+#### Extrusão de booleanas fechadas (4B.3)
+
+A API de extrusão aceita shape_boolean e mesh_resolution (16/32/64/128),
+com curve_segments null e sem region. O sólido booleanPrism tem cavidades
+atravessantes e seção aproximada por células, não curvas vetoriais exatas.
+A prévia em quatro direções usa a malha nativa. Resultados vazios e
+contatos por vértice são rejeitados; ajuste a geometria ou resolução.
+O editor ainda não oferece esses controles até 4B.4.

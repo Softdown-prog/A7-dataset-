@@ -378,3 +378,28 @@ Ainda não há extrusão booleana curva, rig, união volumétrica ou
 composição de múltiplas peças. Não é exportação OBJ. Teste autenticado
 de prévia e replay escrito, validação funcional pendente na VPS.
 Sem CI ou deploy.
+
+## Refinamento 4B.3 — extrusão amostrada de booleanas fechadas
+
+Source aceita shape_boolean e mesh_resolution juntos (16,32,64,128),
+com curve_segments null; não pode combinar region exata. Mantém as cinco
+famílias fechadas e as quatro operações de conjuntos. A malha nasce
+de testes analíticos de pertinência no espaço local normalizado, sem
+usar PNG ou a resolução da prévia. Cada célula ocupada gera tampas
+conformes; somente arestas expostas geram paredes, inclusive furos.
+Reutiliza a extrusão compartilhada e valida incidência dirigida,
+limites e degenerescência; resultado vazio ou contato somente por
+vértice é rejeitado, sem reparo automático. Curvas e área são
+aproximadas pela grade, com degraus e perda possível de detalhes
+subcélula; não é triangulação vetorial exata. A transformação e offset
+ocorrem depois da amostragem, com correção de orientação na reflexão.
+Nova peça nativa booleanPrism guarda família, programas, operação,
+meshResolution, canvasTransform, canvasOffset e thickness. O limite
+conservador de 12*N*N triângulos por peça entra no orçamento existente
+de 300000, sem reduzir resolução. Rigs e consumidores externos não
+homologados. O atlas estático existente recebe o novo source sem
+alterar sua API. A capacidade supportsSampledShapeBooleans indica
+suporte; supportsBooleanRegions continua false para não anunciar
+booleanas vetoriais gerais e manter o cliente antigo compatível.
+Controles Flask específicos ficam para 4B.4. Seis testes escritos,
+execução pendente na VPS; sem CI, deploy, treinamento ou promoção.

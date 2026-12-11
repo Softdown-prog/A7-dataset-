@@ -44,6 +44,11 @@ def partition(cells):
 
 def region_prism(cells,matrix,offset,thickness):
     quads,boundary=partition(cells)
+    return extrude_partition(quads,boundary,GRID,matrix,offset,thickness)
+
+
+def extrude_partition(quads,boundary,grid,matrix,offset,thickness):
+    """Extrude conforming oriented quads and exposed directed boundary."""
     matrix=validate_matrix(matrix)
     dx,dy=vector(offset,2)
     require(-1<=dx<=1 and -1<=dy<=1,"invalid canvas offset")
@@ -53,7 +58,7 @@ def region_prism(cells,matrix,offset,thickness):
     index={p:i for i,p in enumerate(points)}
     plane=[]
     for x,y in points:
-        X,Y=apply(matrix,[x/GRID,y/GRID])
+        X,Y=apply(matrix,[x/grid,y/grid])
         p=(X+dx-.5,.5-Y-dy)
         require(all(abs(v)<=20 for v in p),"region coordinate outside native bounds")
         plane.append(p)

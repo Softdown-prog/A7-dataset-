@@ -154,8 +154,21 @@ class RegionPrismPart(TypedDict):
     thickness: Number
 
 
+class BooleanPrismPart(TypedDict):
+    id: str
+    kind: Literal["booleanPrism"]
+    material: str
+    family: str
+    program: dict
+    shapeBoolean: dict
+    meshResolution: int
+    canvasTransform: list[Number]
+    canvasOffset: list[Number]
+    thickness: Number
+
+
 Part: TypeAlias = (SolidPart | TubePart | TorusPart | CylinderPart | FrustumPart
-                   | IcospherePart | BezierTubePart | PolygonPart | RegionPrismPart | FacetedPart)
+                   | IcospherePart | BezierTubePart | PolygonPart | RegionPrismPart | BooleanPrismPart | FacetedPart)
 
 
 class RigJoint(TypedDict):
