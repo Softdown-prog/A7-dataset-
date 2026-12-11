@@ -162,3 +162,13 @@ são exibidos sem modificar os valores originais. Downloads de PNG,
 JSON de métricas e ZIP usam os bytes fornecidos pela API (contagem de
 bytes verificada, SHA256 não recalculado). Nenhuma versão recebe aprovação
 automática. Interface ainda não homologada em navegador real.
+
+### Prévia de geometria fundamental
+
+A API autenticada POST /api/v1/foundation-preview rasteriza os programas
+do kernel foundation em PNG RGBA transparente (32–1024 px). Aceita
+preenchimento e traço RGBA, largura em pixels e supersampling explícito.
+GET capabilities anuncia foundation_preview separadamente da operação
+matemática. Veja [GEOMETRY_AUTHORING.md](GEOMETRY_AUTHORING.md) para o
+contrato completo. A operação não escreve arquivos nem altera o corpus.
+A interface visual de edição e composição será integrada em etapa própria.

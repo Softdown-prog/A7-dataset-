@@ -74,3 +74,37 @@ unittest escritos, incluindo todas as famílias, medidas, compatibilidade
 de Bézier, rejeição e API autenticada; execução Python pendente.
 Próximo: visualização de todos os comandos, incluindo círculos e elipses,
 com composição de caminhos em camadas, mantendo autoria separada do corpus.
+
+## Refinamento de autoria 1B — rasterização das dez famílias
+
+O novo POST /api/v1/foundation-preview usa Bearer e anuncia contrato
+A7_FOUNDATION_PREVIEW_V1 no GET capabilities. Recebe family e program
+da operação de autoria 1A (ou programa original válido), size, style
+e supersample opcional (1, 2 ou 4; padrão 4). Exemplo:
+
+```json
+{"family":"circle","program":{"schema":"A7_CANVAS_GEOMETRY_V1","coordinates":"normalized_xy_y_down","commands":[{"op":"arc","args":[0.5,0.5,0.2,0,6.283185307179586,false]},{"op":"closePath","args":[]}]},"size":96,"style":{"fill":[65,140,210,255],"stroke":[210,80,45,255],"stroke_width":2},"supersample":4}
+```
+
+Tamanho 32–1024 px quadrado. Cores RGBA8 com alfa positivo ou null
+(sem pintura); stroke_width em pixels finais, zero se não há stroke,
+.25 até size caso contrário. Formas abertas só recebem traço; ponto
+tem marcador redondo explícito. O original do lote 001 continua sem
+pintura. Preenchimento seguido de traço com composição alfa; junções
+e extremidades arredondadas. Curvas são aproximadas por segmentos
+somente na rasterização, com limite analítico de desvio da corda
+de .125 pixel na resolução supersampled. Pillow aproxima a cobertura
+discreta; não é equivalência pixel a pixel com Canvas de navegador.
+BOX reduz a cobertura sem ringing, sem modificar coordenadas do programa.
+A espessura é quantizada na grade supersampled; traços podem ser recortados
+pelas bordas do canvas. PNG RGBA transparente, hash e tamanho em bytes,
+receita e parâmetros preservados. O uso de RAM cresce com size e
+supersample; não reduz resolução automaticamente. Sem mapas de profundidade,
+materiais, desenho livre, composição de camadas ou interface HTML nesta
+etapa. Sem alterações nos geradores de treino e sem persistência.
+Seis testes escritos, incluindo PNGs reais de todas as famílias, alfa,
+suavização, determinismo e autenticação. Próximo: controles no estúdio
+e composição reutilizável.
+
+Validação nesta sessão: tentativa de checkout local bloqueada por resolução
+DNS de github.com; testes Python não executados. Sem CI, deploy ou treino.
