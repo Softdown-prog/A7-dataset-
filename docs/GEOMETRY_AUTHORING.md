@@ -33,3 +33,44 @@ A saída booleana é partição retangular sem sobreposição, não contorno arb
 ## Próximas etapas
 
 Adaptar programas geométricos ao compositor/renderizador, revisar cobertura dos demais lotes e integrar articulação planar, contornos articulados e exportação de animações. Antes de retirar ferramentas do Forge, validar paridade e consumidores, preservando oráculos independentes. Não executar CI, treinamento ou deploy como parte desta migração.
+
+## Refinamento de autoria 1A — fundamentos explícitos (lote 001)
+
+O kernel `foundation` da API existente aceita `source.family` e
+`source.parameters`. Não chama make(), não sorteia seed, não lê amostras
+e não escreve corpus. Reutiliza o contrato Canvas e o validador original
+de foundation_geometry.py, sem alterar o gerador histórico. As dez
+famílias são anunciadas em geometry_authoring.foundation.families:
+
+| Família | Parâmetros |
+| --- | --- |
+| point | position [x,y] |
+| segment | start, end |
+| polyline | vertices (3–6) |
+| quadratic | control_points (3) |
+| cubic | control_points (4) |
+| circle | center, radius |
+| ellipse | center, radii [rx,ry], angle |
+| rectangle | origin, width, height |
+| triangle | vertices (3) |
+| regular_polygon | center, radius, angle, sides (5–10) |
+
+Exemplo: POST /api/v1/geometry-operation autenticado.
+```json
+{"schema":"A7_GEOMETRY_OPERATION_V1","kernel":"foundation","source":{"family":"circle","parameters":{"center":[0.5,0.5],"radius":0.2}}}
+```
+
+Retorna result.family, result.program e result.program_sha256; mantém
+flags de não aprovação. O ponto não pinta pixels sozinho. Não arredonda
+parâmetros explicitamente informados nem os vértices do polígono regular.
+Mantém os limites do validador original (margem .01–.99, suporte conservador
+para elipses, comprimento de segmento maior que 1e-5 e área de polígono
+maior que .001), e exige corda não degenerada para curvas abertas. Esses
+limites são deliberadamente da primeira etapa, não uma especificação
+final de desenho livre. As curvas e caminhos lineares são compatíveis
+com o transformador atual; arc, ellipse e rect ainda não são.
+Sem interface de edição nova ou rasterização nesta etapa. Seis testes
+unittest escritos, incluindo todas as famílias, medidas, compatibilidade
+de Bézier, rejeição e API autenticada; execução Python pendente.
+Próximo: visualização de todos os comandos, incluindo círculos e elipses,
+com composição de caminhos em camadas, mantendo autoria separada do corpus.

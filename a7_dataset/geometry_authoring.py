@@ -4,7 +4,7 @@ This API does not render, generate corpus rows or modify the asset library.
 """
 import math
 
-from . import canvas_geometry, region_geometry
+from . import canvas_geometry, region_geometry, foundation_authoring
 
 SCHEMA = "A7_GEOMETRY_OPERATION_V1"
 REGION_OPERATIONS = (*region_geometry.BOOL, "segment_relation", "circle_boundary_relation")
@@ -14,6 +14,7 @@ def capabilities():
     return {"schema": SCHEMA,
             "endpoint": "/api/v1/geometry-operation",
             "canvas": list(canvas_geometry.FAMILIES),
+            "foundation": foundation_authoring.capabilities(),
             "region": list(REGION_OPERATIONS),
             "raster": False}
 
@@ -36,6 +37,8 @@ def execute(data):
     kernel = data["kernel"]
     if kernel == "canvas":
         result = canvas_geometry.solve(data["source"])
+    elif kernel == "foundation":
+        result = foundation_authoring.solve(data["source"])
     elif kernel == "region":
         result = region_geometry.solve(data["source"])
     else:
