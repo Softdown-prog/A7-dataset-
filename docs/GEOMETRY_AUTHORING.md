@@ -457,3 +457,19 @@ Exporta atlas PNG, receita nativa e pedido reproduzível. Cópias em memória,
 sem sincronização com a origem, importação de montagem ou persistência.
 Sem fusão de sólidos ou validação de colisão; renderiza propriedades
 aplicadas. Sem CI, deploy ou alterações na IA.
+
+## Refinamento 4C.3 — recuperação de montagens
+
+O rascunho usa o mesmo pedido versionado de foundation-assembly-preview,
+com peças aplicadas, câmera, size e supersample. Pode ser salvo
+explicitamente no localStorage (uma cópia por prefixo da API, confirmação
+para sobrescrever) ou baixado em JSON compacto sem renderizar. Não armazena
+tokens, PNGs ou informações de treinamento; não é armazenamento na VPS
+nem sincronização entre dispositivos. Não há salvamento automático.
+Importar aceita pedido reproduzível ou rascunho, não a malha nativa isolada.
+Arquivo/texto e recuperação local usam o mesmo endpoint, com limite de
+1 MiB, bloqueio de concorrência e validação integral da resposta. Somente
+depois de obter recibo válido e peças compatíveis com o editor substitui
+a montagem, câmera e resolução; falhas de validação conservam montagem
+e prévia anteriores. A composição 2D permanece independente.
+Sem aprovação automática, mudanças de banco, CI, deploy ou treinamento.

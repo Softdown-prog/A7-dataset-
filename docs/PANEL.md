@@ -314,3 +314,12 @@ Selecione uma camada fechada, ajuste a extrusão e adicione uma cópia.
 Repita para outras peças. Edite e aplique centro Y, espessura, ID e cor.
 Renderize com câmera única e baixe o atlas, receita ou pedido JSON.
 A montagem é independente da composição 2D e fica em memória.
+
+#### Salvar e recuperar montagem (4C.3)
+
+Em Salvar e recuperar montagem, salve uma cópia local explícita ou baixe
+o rascunho JSON. Para retomar, recupere a cópia do navegador ou carregue
+o arquivo/pedido e valide. A substituição exige renderização válida;
+falhas de validação conservam o trabalho aberto. O arquivo reproduzível
+da prévia também pode ser importado. Não importa receita nativa isolada.
+A cópia local não sincroniza entre dispositivos e não contém o token.

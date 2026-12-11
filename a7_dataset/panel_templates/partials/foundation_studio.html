@@ -173,6 +173,17 @@
     </div>
     <p>Use Aplicar propriedades antes de renderizar. Sólidos independentes podem se sobrepor; sem fusão ou validação de colisão.</p>
     <button id="foundationAssemblyRender" type="button" disabled>Renderizar montagem em quatro direções</button>
+    <details>
+      <summary>Salvar e recuperar montagem</summary>
+      <p>Salva peças e propriedades aplicadas, câmera e resolução. Não salva PNG ou token. A cópia local permanece neste navegador; exporte JSON para outro dispositivo.</p>
+      <button id="foundationAssemblySaveLocal" type="button" disabled>Salvar rascunho local</button>
+      <button id="foundationAssemblyRestore" type="button" disabled>Validar e recuperar cópia local</button>
+      <button id="foundationAssemblySaveFile" type="button" disabled>Baixar rascunho JSON</button>
+      <label>Arquivo do pedido de montagem <input id="foundationAssemblyImportFile" type="file" accept=".json,application/json"></label>
+      <label>Pedido JSON <textarea id="foundationAssemblyImportText" rows="6" spellcheck="false"></textarea></label>
+      <button id="foundationAssemblyImport" type="button" disabled>Validar e substituir montagem</button>
+      <p>Use o pedido reproduzível ou rascunho, não a receita nativa de malha. A montagem atual só será substituída após prévia válida.</p>
+    </details>
   </fieldset>
   <div id="foundationAssemblyResult" hidden>
     <h3>Montagem — quatro direções</h3>

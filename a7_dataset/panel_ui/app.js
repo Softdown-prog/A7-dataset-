@@ -1601,6 +1601,10 @@ function foundationAssemblyUpdate(){
   $("foundationAssemblyPartFields").disabled=!active||!p;
   $("foundationAssemblyRemove").disabled=!active||!p;
   $("foundationAssemblyClear").disabled=!active||!foundationAssemblyParts.length;
+  $("foundationAssemblySaveLocal").disabled=!active||!foundationAssemblyParts.length;
+  $("foundationAssemblySaveFile").disabled=!active||!foundationAssemblyParts.length;
+  $("foundationAssemblyRestore").disabled=!active;
+  $("foundationAssemblyImport").disabled=!active;
   const count=foundationAssemblyParts.length,bound=foundationAssemblyBudget(foundationAssemblyParts);
   $("foundationAssemblyRender").disabled=!active||!count||count>cap.partCountRange[1]||
     bound>cap.triangleUpperBoundBudget||!foundationAssemblyParts.every(p=>foundationAssemblySupports(p.source,cap));
@@ -1712,15 +1716,18 @@ async function foundationAssemblyRender(){
     foundationAssemblyClear();foundationMessage("Renderizando montagem por CPU...");
     const result=await api("foundation-assembly-preview",request);
     check();foundationAssemblyValidate(result,request,cap);
-    foundationAssemblyResult=result;
-    $("foundationAssemblyImage").src="data:image/png;base64,"+result.atlas.base64;
-    const m=result.assembly.metrics,warnings=result.views.filter(v=>!v.alpha_bbox||v.touches_frame).map(v=>v.direction);
-    $("foundationAssemblySummary").textContent=m.part_count+" peças · "+m.triangles+" triângulos · soma dos volumes "+
-      m.sum_part_volumes.toPrecision(5)+(warnings.length?" · revise enquadramento: "+warnings.join(", "):" · revisão visual necessária");
-    $("foundationAssemblyResult").hidden=false;
-    for(const id of assemblyDownloads)$(id).disabled=false;
+    foundationAssemblyShow(result);
     foundationMessage("Montagem renderizada; sem validação de colisões.");
   });
+}
+function foundationAssemblyShow(result){
+  foundationAssemblyResult=result;
+  $("foundationAssemblyImage").src="data:image/png;base64,"+result.atlas.base64;
+  const m=result.assembly.metrics,warnings=result.views.filter(v=>!v.alpha_bbox||v.touches_frame).map(v=>v.direction);
+  $("foundationAssemblySummary").textContent=m.part_count+" peças · "+m.triangles+" triângulos · soma dos volumes "+
+    m.sum_part_volumes.toPrecision(5)+(warnings.length?" · revise enquadramento: "+warnings.join(", "):" · revisão visual necessária");
+  $("foundationAssemblyResult").hidden=false;
+  for(const id of assemblyDownloads)$(id).disabled=false;
 }
 function assemblyAction(fn){try{fn();}catch(e){foundationMessage(e.message);}}
 $("foundationAssemblyAdd").addEventListener("click",()=>assemblyAction(()=>foundationAssemblyCapture(false)));
@@ -1747,3 +1754,80 @@ $("foundationAssemblyJSON").addEventListener("click",()=>{
 $("foundationAssemblyReplay").addEventListener("click",()=>{
   const r=foundationAssemblyResult;if(r)downloadBlob(jsonBlob(r.request),"assembly-request-"+r.assembly.source_sha256.slice(0,12)+".json");
 });
+
+
+// Explicit local backup and portable request import; never persist credentials or PNGs.
+function foundationAssemblyStorageKey(){
+  return "a7:foundation-assembly:v1:"+document.querySelector('meta[name="a7-api-base"]').content;
+}
+function foundationAssemblyParse(raw){
+  if(typeof raw!=="string"||!raw.trim())throw Error("Informe um pedido JSON de montagem.");
+  if(new TextEncoder().encode(raw).length>1024*1024)throw Error("Arquivo excede 1 MiB.");
+  const request=JSON.parse(raw),cap=foundationAssemblyCaps;
+  if(!cap||request?.source?.contract!==cap.contract||
+     !Array.isArray(request.source.parts)||!request.source.parts.length||
+     request.source.parts.length>cap.partCountRange[1]||
+     !Number.isInteger(request.size)||request.size<cap.sizeRange[0]||request.size>cap.sizeRange[1]||
+     !cap.supersamples.includes(request.supersample)||request.size*request.supersample>cap.maxRasterEdge)
+    throw Error("Pedido incompatível com a montagem neste servidor.");
+  return request;
+}
+function foundationAssemblySaveLocal(){
+  if(foundationBusy||!foundationAssemblyCaps)return;
+  const request=foundationAssemblyRequest(),key=foundationAssemblyStorageKey(),raw=JSON.stringify(request);
+  if(localStorage.getItem(key)!==null&&!window.confirm("Substituir a cópia local da montagem?"))return;
+  localStorage.setItem(key,raw);
+  if(localStorage.getItem(key)!==raw)throw Error("Não foi possível confirmar o salvamento local.");
+  foundationMessage("Rascunho salvo neste navegador. Validação necessária ao recuperar.");
+}
+function foundationAssemblySaveFile(){
+  if(foundationBusy||!foundationAssemblyCaps)return;
+  const request=foundationAssemblyRequest();
+  downloadBlob(new Blob([JSON.stringify(request)],{type:"application/json"}),"assembly-draft.json");
+  foundationMessage("Rascunho JSON exportado; valide ao importar.");
+}
+function foundationAssemblyCommitImport(request,result){
+  const camera=request.source.camera;
+  foundationAssemblyParts=foundationClone(request.source.parts);
+  foundationAssemblySelected=foundationAssemblyParts.at(-1)?.id??null;
+  foundationAssemblyNextId=1;
+  $("foundationAssemblyElevation").value=String(camera.elevation);
+  $("foundationAssemblySpan").value=String(camera.span);
+  for(const [i,id] of ["foundationAssemblyTX","foundationAssemblyTY","foundationAssemblyTZ"].entries())
+    $(id).value=String(camera.target[i]);
+  $("foundationAssemblySize").value=String(request.size);
+  $("foundationAssemblySS").value=String(request.supersample);
+  foundationAssemblyList();
+  foundationAssemblyShow(result);
+}
+async function foundationAssemblyImport(restore=false){
+  if(!foundationAssemblyCaps)return;
+  return foundationCall(async check=>{
+    const cap=foundationAssemblyCaps;
+    const raw=restore?localStorage.getItem(foundationAssemblyStorageKey()):$("foundationAssemblyImportText").value;
+    if(restore&&raw===null)throw Error("Nenhuma cópia local salva.");
+    const request=foundationAssemblyParse(raw);
+    foundationMessage("Validando montagem e gerando prévia antes de substituir...");
+    const result=await api("foundation-assembly-preview",request);
+    check();
+    foundationAssemblyValidate(result,request,cap);
+    if(!request.source.parts.every(p=>foundationAssemblySupports(p.source,cap)))
+      throw Error("Montagem validada, mas incompatível com os controles deste editor.");
+    foundationAssemblyCommitImport(request,result);
+    foundationMessage(restore?"Montagem local recuperada e renderizada.":"Montagem importada e renderizada.");
+  });
+}
+$("foundationAssemblySaveLocal").addEventListener("click",()=>assemblyAction(foundationAssemblySaveLocal));
+$("foundationAssemblySaveFile").addEventListener("click",()=>assemblyAction(foundationAssemblySaveFile));
+$("foundationAssemblyRestore").addEventListener("click",()=>foundationAssemblyImport(true));
+$("foundationAssemblyImport").addEventListener("click",()=>foundationAssemblyImport(false));
+$("foundationAssemblyImportFile").addEventListener("change",()=>foundationCall(async check=>{
+  const field=$("foundationAssemblyImportFile"),file=field.files[0];
+  try{
+    if(!file)return;
+    if(file.size>1024*1024)throw Error("Arquivo excede 1 MiB.");
+    const raw=await file.text();check();foundationAssemblyParse(raw);
+    $("foundationAssemblyImportText").value=raw;
+    foundationMessage("Arquivo carregado; valide para substituir a montagem.");
+  }finally{field.value="";}
+}));

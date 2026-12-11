@@ -123,7 +123,9 @@ class PanelTests(unittest.TestCase):
                         "foundationAssemblyReplace","foundationAssemblyDepthCenter","foundationAssemblyThickness",
                         "foundationAssemblyColor","foundationAssemblyApply","foundationAssemblyRemove",
                         "foundationAssemblyClear","foundationAssemblyRender","foundationAssemblyImage",
-                        "foundationAssemblyPNG","foundationAssemblyJSON","foundationAssemblyReplay"):
+                        "foundationAssemblyPNG","foundationAssemblyJSON","foundationAssemblyReplay",
+                        "foundationAssemblySaveLocal","foundationAssemblyRestore","foundationAssemblySaveFile",
+                        "foundationAssemblyImportFile","foundationAssemblyImportText","foundationAssemblyImport"):
                 self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
             self.assertNotIn(token.encode(),page.data)
@@ -150,6 +152,9 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'api("foundation-assembly-preview",request)',script.data)
             self.assertIn(b'parts:foundationClone(foundationAssemblyParts)',script.data)
             self.assertIn(b'function foundationAssemblyBudget(parts)',script.data)
+            self.assertIn(b'localStorage.setItem(key,raw)',script.data)
+            self.assertIn(b'foundationAssemblyCommitImport(request,result)',script.data)
+            self.assertIn(b'function foundationAssemblyStorageKey()',script.data)
             self.assertIn(b'id="foundationTransformFields" class="volume-inputs" disabled',page.data)
             self.assertFalse(root.exists())
 
