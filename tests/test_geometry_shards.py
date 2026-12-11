@@ -54,3 +54,24 @@ class ShardTests(unittest.TestCase):
         for bad in ({**q,"generator":"os"},{**q,"shard_size":10001},
                     {**q,"request":{**q["request"],"validation_seeds":[17001]}}):
             with self.assertRaises(ValueError): s.checked(bad)
+
+    def test_audit_rejects_extraneous_entries(self):
+        q=spec()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"out"
+            s.generate(root,q,100)
+            extra=root/"shards"/"unexpected"
+            extra.mkdir()
+            # Complete audit must account for every entry. The isolated
+            # split audit intentionally does not inspect unrelated directories.
+            with self.assertRaisesRegex(ValueError,"unexpected entries"):
+                s.audit(root,q)
+            self.assertEqual(s.audit(root,q,"train")["count"],30)
+            extra.rmdir()
+            d=next(s.descriptors(q,"train"))
+            extra=root/"shards"/d["id"]/"extra.jsonl"
+            extra.write_text("{}")
+            with self.assertRaisesRegex(ValueError,"unexpected shard contents"):
+                s.audit(root,q,"train")
+            extra.unlink()
+            self.assertEqual(s.audit(root,q)["count"],60)

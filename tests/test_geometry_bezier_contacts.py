@@ -30,6 +30,13 @@ class ContactTests(unittest.TestCase):
         # Irrational interior roots; repeated rational root outside lattice.
         for delta in ([1,-3,1],[1,-2,4]):
             with self.assertRaises(ValueError): c.construct(*self.pair(delta))
+        # One lattice root and one unsupported double root must reject
+        # the entire request, rather than return an incomplete point list.
+        with self.assertRaises(ValueError):
+            c.construct(*self.pair([-3,5,-8,12]))
+        # An additional root outside the parameter interval is irrelevant.
+        result=c.construct(*self.pair([-2,-1,4]))
+        self.assertEqual([Fraction(*p["t"]) for p in result["contacts"]],[Fraction(1,2)])
         a,b=self.pair([-8,0,8]);b[1][0]+=1
         with self.assertRaises(ValueError): c.construct(a,b)
         self.assertEqual(c.interior_root_count([1,-6,9]),1)

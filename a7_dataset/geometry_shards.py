@@ -117,6 +117,10 @@ def receipt(ident,d,n,sha,bytes_written):
 
 def verify_one(root,ident,m,d,db=None):
     folder=path_for(path_for(root,"shards"),d["id"])
+    if not folder.exists():
+        raise FileNotFoundError(folder)
+    require(folder.is_dir(),"shard is not a directory")
+    require({p.name for p in folder.iterdir()}=={"receipt.json","data.jsonl"},"unexpected shard contents")
     meta=json.loads(path_for(folder,"receipt.json").read_bytes())
     h=hashlib.sha256();n=0;length=0
     with path_for(folder,"data.jsonl").open("rb") as f:
@@ -163,6 +167,8 @@ def generate(root,spec,limit):
 
 def audit(root,spec,split=None):
     root=Path(root);ident=identity(spec);m=checked(spec)
+    require(root.is_dir() and not root.is_symlink(),"unsafe audit root")
+    require(split is None or split in SPLITS,"invalid split")
     require(json.loads(path_for(root,"plan.json").read_bytes())==ident,"plan or generator changed")
     counts={s:0 for s in SPLITS if split is None or s==split};length=0;shards=0
     # Disposable SQLite index, on disk, not an in-memory set of all IDs.
@@ -175,6 +181,11 @@ def audit(root,spec,split=None):
                 v=verify_one(root,ident,m,d,db)
                 db.commit();counts[d["split"]]+=v["count"];length+=v["bytes"];shards+=1
         finally: db.close()
+    if split is None:
+        # Every expected directory has already been replayed. Counting actual
+        # entries detects extras without retaining a million descriptor IDs.
+        folder=path_for(root,"shards")
+        require(sum(1 for _ in folder.iterdir())==shards,"unexpected entries in shard directory")
     return {"schema":AUDIT,"plan_sha256":ident["plan_sha256"],"package_sha256":ident["package_sha256"],
             "counts":counts,"count":sum(counts.values()),"bytes":length,"shards":shards,
             "cross_split_duplicates_checked":split is None,"scope":"complete_plan" if split is None else split,

@@ -1,9 +1,9 @@
 from fractions import Fraction
-import math
 from pathlib import Path
 import tempfile
 import unittest
 from a7_dataset import geometry_curved_cutouts as c
+from geometry_review_oracle import ring_area
 
 class CutoutTests(unittest.TestCase):
     HOST=[0,0,100,100]
@@ -15,32 +15,15 @@ class CutoutTests(unittest.TestCase):
             "lower":[[75,100],[80,100],[85,100],[90,100]]}
 
     def check_program(self,t):
-        # Independent numerical Green's theorem check of actual Canvas paths.
-        # This is only a test oracle; generation keeps exact Bezier curves.
+        # Integrate the actual Canvas commands in integer-grid units.
         commands=t["program"]["commands"]
         cursor=0
         for ring in t["rings"]:
             self.assertEqual(cursor,ring["command_start"])
             ops=commands[cursor:cursor+ring["command_count"]]
             cursor+=len(ops)
-            self.assertEqual(ops[0]["op"],"moveTo")
-            self.assertEqual(ops[-1]["op"],"closePath")
-            points=[ops[0]["args"]]
-            for op in ops[1:-1]:
-                if op["op"]=="lineTo":
-                    points.append(op["args"])
-                else:
-                    degree=2 if op["op"]=="quadraticCurveTo" else 3
-                    args=op["args"]
-                    self.assertEqual(len(args),2*degree)
-                    controls=[points[-1]]+[args[i:i+2] for i in range(0,len(args),2)]
-                    for i in range(1,1001):
-                        u=i/1000
-                        points.append([sum(math.comb(degree,j)*u**j*(1-u)**(degree-j)*p[k]
-                                           for j,p in enumerate(controls)) for k in (0,1)])
-            area=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(points,points[1:]+points[:1]))/2
-            exact=float(Fraction(*ring["signed_area_grid_rational"]))/c.GRID**2
-            self.assertAlmostEqual(area,exact,delta=1e-6)
+            area=ring_area(ops,c.GRID)
+            self.assertEqual(area,Fraction(*ring["signed_area_grid_rational"]))
             self.assertTrue(area>0 if ring["role"]=="outer" else area<0)
         self.assertEqual(cursor,len(commands))
 
