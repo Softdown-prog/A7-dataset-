@@ -25,3 +25,12 @@
 .compare-table th:first-child{text-align:left;min-width:160px}
 .compare-table td{min-width:90px}
 #compareReport{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
+
+#foundationStudio,#foundationResult,.foundation-columns>div{min-width:0}
+#foundationInputs{min-width:0}
+#foundationLayers{width:100%;max-width:100%}
+#foundationParameters input,#foundationLayerFields input:not([type=checkbox]){width:100%;min-width:0}
+#foundationLayerFields input[type=color]{height:44px;padding:4px}
+#foundationProgram,#foundationReceipt{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
+#foundationImage{max-width:480px}
+#foundationResult[hidden]{display:none}

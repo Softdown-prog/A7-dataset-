@@ -78,7 +78,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{caps=await api("capabilities");volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -652,3 +652,344 @@ for(const [id,key,suffix] of [
     }catch(e){compareMessage(e.message);}
   });
 }
+
+
+// Foundation authoring: server validates geometry and renders the actual RGBA.
+const foundationNames={point:"Ponto",segment:"Segmento",polyline:"Polilinha",
+  quadratic:"Bézier quadrática",cubic:"Bézier cúbica",circle:"Círculo",
+  ellipse:"Elipse",rectangle:"Retângulo",triangle:"Triângulo",regular_polygon:"Polígono regular"};
+const foundationOpen=new Set(["point","segment","polyline","quadratic","cubic"]);
+const foundationDefaults={
+  point:{position:[.5,.5]},segment:{start:[.2,.3],end:[.8,.7]},
+  polyline:{vertices:[[.2,.3],[.4,.6],[.7,.4]]},
+  quadratic:{control_points:[[.2,.5],[.5,.2],[.8,.5]]},
+  cubic:{control_points:[[.2,.5],[.3,.2],[.7,.8],[.8,.5]]},
+  circle:{center:[.5,.5],radius:.2},ellipse:{center:[.5,.5],radii:[.3,.15],angle:0},
+  rectangle:{origin:[.25,.25],width:.5,height:.5},
+  triangle:{vertices:[[.2,.7],[.5,.2],[.8,.7]]},
+  regular_polygon:{center:[.5,.5],radius:.2,angle:0,sides:6}
+};
+let foundationCaps=null,foundationBusy=false,foundationEpoch=0;
+let foundationParts=[],foundationSelected=null,foundationResultData=null,foundationNextId=1;
+const foundationMessage=s=>{$("foundationStatus").textContent=s;};
+const foundationClone=v=>JSON.parse(JSON.stringify(v));
+const foundationSelectedPart=()=>foundationParts.find(p=>p.id===foundationSelected);
+function foundationClear(){
+  foundationResultData=null;
+  $("foundationResult").hidden=true;
+  $("foundationImage").removeAttribute("src");
+  $("foundationSummary").textContent="";
+  $("foundationReceipt").textContent="";
+  $("foundationDownloadPNG").disabled=true;
+  $("foundationDownloadJSON").disabled=true;
+}
+function foundationUpdate(){
+  const active=!!foundationCaps&&!foundationBusy;
+  const index=foundationParts.findIndex(p=>p.id===foundationSelected);
+  $("foundationInputs").disabled=!active;
+  $("foundationLayerFields").disabled=index<0;
+  for(const id of ["foundationReplace","foundationDuplicate","foundationRemove"])
+    $(id).disabled=index<0;
+  $("foundationBack").disabled=index<=0;
+  $("foundationFront").disabled=index<0||index>=foundationParts.length-1;
+  $("foundationRender").disabled=!foundationParts.length;
+}
+function foundationConfigure(geometry,composition){
+  foundationEpoch++;
+  foundationClear();
+  const families=geometry?.foundation?.families;
+  foundationCaps=geometry?.schema==="A7_GEOMETRY_OPERATION_V1"&&
+    composition?.schema==="A7_FOUNDATION_COMPOSITION_V1"&&
+    composition.resultSchema==="A7_FOUNDATION_COMPOSITION_PREVIEW_V1"&&
+    families&&Array.isArray(composition.families)&&Array.isArray(composition.sizeRange)&&
+    Array.isArray(composition.supersamples)?{geometry,composition}:null;
+  if(foundationCaps){
+    const family=$("foundationFamily"),previous=family.value;
+    const available=composition.families.filter(f=>Object.hasOwn(foundationDefaults,f)&&Object.hasOwn(families,f));
+    options(family,available);
+    for(const o of family.options)o.textContent=foundationNames[o.value];
+    if(available.includes(previous))family.value=previous;
+    const size=$("foundationSize");
+    [size.min,size.max]=composition.sizeRange.map(String);
+    const ss=$("foundationSS"),old=ss.value;
+    options(ss,composition.supersamples.map(String));
+    for(const o of ss.options)o.textContent=o.value+"x";
+    ss.value=composition.supersamples.map(String).includes(old)?old:String(composition.defaultSupersample);
+    foundationBuildParameters();
+  }
+  foundationUpdate();
+  foundationMessage(foundationCaps?"Adicione uma forma ou importe uma composição.":"O servidor não anuncia a composição geométrica.");
+}
+function foundationInvalidate(message){
+  foundationClear();
+  foundationMessage(message||"Composição alterada; renderize novamente.");
+}
+function foundationNumber(input){
+  if(!input.value.trim()||!input.checkValidity()||!Number.isFinite(Number(input.value)))
+    throw Error("Valor inválido: "+(input.getAttribute("aria-label")||input.id));
+  return Number(input.value);
+}
+function foundationParamInput(parent,label,path,value,limits={}){
+  const l=document.createElement("label"),i=document.createElement("input");
+  l.textContent=label;i.type="number";i.step=limits.integer?"1":"any";
+  i.value=String(value);i.required=true;i.dataset.path=JSON.stringify(path);
+  i.setAttribute("aria-label",label);
+  if(limits.min!==undefined)i.min=String(limits.min);
+  if(limits.max!==undefined)i.max=String(limits.max);
+  l.append(i);parent.append(l);
+}
+function foundationBuildParameters(){
+  const family=$("foundationFamily").value,node=$("foundationParameters");
+  node.replaceChildren();
+  if(!Object.hasOwn(foundationDefaults,family))return;
+  const defaults=foundationClone(foundationDefaults[family]);
+  const fields=document.createElement("div");fields.className="fields";
+  const labels={position:"Posição",start:"Início",end:"Fim",vertices:"Vértice",
+    control_points:"Controle",center:"Centro",radii:"Raio",origin:"Origem",
+    radius:"Raio",angle:"Ângulo (rad)",width:"Largura",height:"Altura",sides:"Lados"};
+  const render=values=>{
+    fields.replaceChildren();
+    for(const [key,value] of Object.entries(values)){
+      const label=labels[key];
+      if(Array.isArray(value)){
+        if(Array.isArray(value[0])){
+          value.forEach((p,n)=>p.forEach((v,i)=>foundationParamInput(fields,
+            label+" "+(n+1)+" "+(i?"Y":"X"),[key,n,i],v,{min:.01,max:.99})));
+        }else value.forEach((v,i)=>foundationParamInput(fields,label+" "+(i?"Y":"X"),[key,i],v,
+            key==="radii"?{min:0,max:1}:{min:.01,max:.99}));
+      }else foundationParamInput(fields,label,[key],value,key==="sides"?{min:5,max:10,integer:true}:
+          key==="angle"?{}:{min:0,max:1});
+    }
+  };
+  if(family==="polyline"){
+    const l=document.createElement("label"),select=document.createElement("select");
+    l.textContent="Número de vértices";options(select,["3","4","5","6"]);
+    select.addEventListener("change",()=>{
+      try{
+        const previous=foundationReadParameters();
+        const n=Number(select.value);
+        previous.vertices=Array.from({length:n},(_,i)=>previous.vertices[i]||
+          [.2+.6*i/(n-1),i%2?.6:.3]);
+        render(previous);
+      }catch(e){
+        select.value=String(fields.querySelectorAll("input[data-path]").length/2);
+        foundationMessage(e.message);
+      }
+    });
+    l.append(select);node.append(l);
+  }
+  node.append(fields);render(defaults);
+}
+function foundationReadParameters(){
+  const values={};
+  for(const i of $("foundationParameters").querySelectorAll("input[data-path]")){
+    const path=JSON.parse(i.dataset.path),key=path[0],n=foundationNumber(i);
+    if(path.length===1)values[key]=n;
+    else if(path.length===2){values[key]??=[];values[key][path[1]]=n;}
+    else{values[key]??=[];values[key][path[1]]??=[];values[key][path[1]][path[2]]=n;}
+  }
+  return values;
+}
+function foundationNewId(){
+  let id;do{id="layer-"+foundationNextId++;}while(foundationParts.some(p=>p.id===id));
+  return id;
+}
+function foundationDefaultStyle(family){
+  return foundationOpen.has(family)?{fill:null,stroke:[65,140,210,255],stroke_width:2}:
+    {fill:[65,140,210,255],stroke:null,stroke_width:0};
+}
+function foundationLoadLayer(){
+  const p=foundationSelectedPart();
+  $("foundationProgram").textContent=p?JSON.stringify(p.program,null,2):"";
+  if(!p){foundationUpdate();return;}
+  $("foundationId").value=p.id;
+  $("foundationX").value=String(p.offset[0]);$("foundationY").value=String(p.offset[1]);
+  $("foundationOpacity").value=String(p.opacity);$("foundationVisible").checked=p.visible;
+  for(const [key,prefix,fallback] of [["fill","foundationFill",[65,140,210,255]],
+                                     ["stroke","foundationStroke",[32,43,55,255]]]){
+    const rgba=p.style[key]||fallback;
+    $(prefix+"On").checked=p.style[key]!==null;
+    $(prefix).value="#"+rgba.slice(0,3).map(v=>v.toString(16).padStart(2,"0")).join("");
+    $(prefix+"Alpha").value=String(rgba[3]);
+  }
+  $("foundationWidth").value=String(p.style.stroke_width||2);
+  $("foundationFillOn").disabled=foundationOpen.has(p.family);
+  foundationPaintControls();foundationUpdate();
+}
+function foundationPaintControls(){
+  for(const prefix of ["foundationFill","foundationStroke"]){
+    const on=$(prefix+"On").checked;
+    $(prefix).disabled=!on;$(prefix+"Alpha").disabled=!on;
+  }
+  $("foundationWidth").disabled=!$("foundationStrokeOn").checked;
+}
+function foundationList(){
+  const list=$("foundationLayers");
+  options(list,foundationParts.map(p=>p.id));
+  for(const option of list.options){
+    const p=foundationParts.find(x=>x.id===option.value);
+    option.textContent=p.id+" · "+foundationNames[p.family]+(p.visible?"":" · oculto");
+  }
+  if(!foundationSelectedPart())foundationSelected=foundationParts.at(-1)?.id??null;
+  list.value=foundationSelected??"";foundationLoadLayer();
+}
+function foundationRecipe(){
+  const size=foundationNumber($("foundationSize"));
+  if(!Number.isInteger(size))throw Error("Canvas deve ter tamanho inteiro.");
+  return {schema:foundationCaps.composition.schema,size,supersample:Number($("foundationSS").value),
+          layers:foundationClone(foundationParts)};
+}
+async function foundationCall(fn){
+  if(foundationBusy||!foundationCaps)return;
+  foundationBusy=true;foundationUpdate();
+  const epoch=foundationEpoch;
+  try{await fn(()=>{if(epoch!==foundationEpoch)throw Error("Conexão alterada; repita a operação.");});}
+  catch(e){if(epoch===foundationEpoch)foundationMessage(e.message);}
+  finally{foundationBusy=false;foundationUpdate();}
+}
+async function foundationCreate(replaceSelected){
+  return foundationCall(async check=>{
+    const current=foundationSelectedPart(),family=$("foundationFamily").value;
+    if(replaceSelected&&!current)throw Error("Selecione uma camada.");
+    const parameters=foundationReadParameters();
+    foundationMessage("Calculando geometria...");
+    const result=await api("geometry-operation",{schema:foundationCaps.geometry.schema,
+      kernel:"foundation",source:{family,parameters}});
+    check();
+    if(result.schema!==foundationCaps.geometry.schema||result.kernel!=="foundation"||
+       result.art_approved!==false||result.training_approved!==false||
+       result.result?.family!==family||result.result.program?.schema!==foundationCaps.geometry.foundation.program)
+      throw Error("Resposta geométrica incompatível.");
+    const program=result.result.program;
+    if(replaceSelected){
+      current.program=program;
+      if(foundationOpen.has(current.family)!==foundationOpen.has(family))
+        current.style=foundationDefaultStyle(family);
+      current.family=family;
+    }else{
+      const part={id:foundationNewId(),family,program,style:foundationDefaultStyle(family),
+        offset:[0,0],opacity:1,visible:true};
+      foundationParts.push(part);foundationSelected=part.id;
+    }
+    foundationInvalidate("Geometria aplicada; renderize a composição.");
+    foundationList();
+  });
+}
+function foundationRGBA(prefix){
+  if(!$(prefix+"On").checked)return null;
+  const hex=$(prefix).value;
+  return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).concat(foundationNumber($(prefix+"Alpha")));
+}
+function foundationApply(){
+  const p=foundationSelectedPart();
+  if(!p)return;
+  const id=$("foundationId").value;
+  if(!/^[A-Za-z0-9_-]{1,64}$/.test(id)||foundationParts.some(x=>x!==p&&x.id===id))
+    throw Error("ID inválido ou repetido.");
+  const fill=foundationRGBA("foundationFill"),stroke=foundationRGBA("foundationStroke");
+  if((!fill&&!stroke)||(foundationOpen.has(p.family)&&(fill||!stroke)))throw Error("Pintura incompatível com a forma.");
+  const width=stroke?foundationNumber($("foundationWidth")):0;
+  if(width>foundationNumber($("foundationSize")))throw Error("Traço maior que o canvas.");
+  const next={...p,id,offset:[foundationNumber($("foundationX")),foundationNumber($("foundationY"))],
+    opacity:foundationNumber($("foundationOpacity")),visible:$("foundationVisible").checked,
+    style:{fill,stroke,stroke_width:width}};
+  foundationParts[foundationParts.indexOf(p)]=next;foundationSelected=id;
+  foundationInvalidate();foundationList();
+}
+function foundationEdit(action){
+  if(foundationBusy||!foundationCaps)return;
+  const i=foundationParts.findIndex(p=>p.id===foundationSelected);
+  if(i<0)return;
+  if(action==="duplicate"){
+    const p=foundationClone(foundationParts[i]);p.id=foundationNewId();
+    foundationParts.splice(i+1,0,p);foundationSelected=p.id;
+  }else if(action==="remove"){
+    foundationParts.splice(i,1);foundationSelected=foundationParts[Math.min(i,foundationParts.length-1)]?.id??null;
+  }else{
+    const j=i+(action==="front"?1:-1);
+    if(j<0||j>=foundationParts.length)return;
+    [foundationParts[i],foundationParts[j]]=[foundationParts[j],foundationParts[i]];
+  }
+  foundationInvalidate();foundationList();
+}
+function foundationStable(x){
+  if(Array.isArray(x))return x.map(foundationStable);
+  if(x&&typeof x==="object")return Object.fromEntries(Object.keys(x).sort().map(k=>[k,foundationStable(x[k])]));
+  return x;
+}
+function foundationValidateReceipt(result,recipe){
+  const p=result.image;
+  if(result.schema!==foundationCaps.composition.resultSchema||result.status!=="review_required"||
+     result.art_approved!==false||result.training_approved!==false||result.runtime_promotion!==false||
+     JSON.stringify(foundationStable(result.recipe))!==JSON.stringify(foundationStable(recipe))||
+     !/^[a-f0-9]{64}$/.test(result.recipe_sha256||"")||
+     !p||p.media_type!=="image/png"||!Number.isSafeInteger(p.bytes)||p.bytes<=0||
+     typeof p.png_base64!=="string"||p.png_base64.length!==4*Math.ceil(p.bytes/3)||
+     !/^[a-f0-9]{64}$/.test(p.sha256||""))
+    throw Error("Resposta de renderização incompatível.");
+}
+async function foundationRender(importing=false){
+  return foundationCall(async check=>{
+    const recipe=importing?JSON.parse($("foundationImportText").value):foundationRecipe();
+    if(new TextEncoder().encode(JSON.stringify(recipe)).length>1024*1024)
+      throw Error("Composição excede o orçamento HTTP de 1 MiB.");
+    foundationClear();foundationMessage("Renderizando por CPU...");
+    const result=await api("foundation-composition-preview",recipe);
+    check();foundationValidateReceipt(result,recipe);
+    if(importing){
+      foundationParts=foundationClone(result.recipe.layers);
+      $("foundationSize").value=String(result.recipe.size);
+      $("foundationSS").value=String(result.recipe.supersample);
+      foundationSelected=foundationParts.at(-1)?.id??null;foundationList();
+    }
+    foundationResultData=result;
+    $("foundationImage").src="data:image/png;base64,"+result.image.png_base64;
+    $("foundationSummary").textContent=result.recipe.size+" × "+result.recipe.size+" px · "+
+      result.recipe.layers.length+" camadas · "+result.image.bytes+" bytes · "+
+      (result.alpha_bbox?"revisão necessária":"imagem inteiramente transparente");
+    $("foundationReceipt").textContent=JSON.stringify(result.recipe,null,2);
+    $("foundationResult").hidden=false;
+    $("foundationDownloadPNG").disabled=false;$("foundationDownloadJSON").disabled=false;
+    foundationMessage("Prévia das camadas aplicadas. Nenhuma aprovação automática.");
+  });
+}
+$("token").addEventListener("input",()=>foundationConfigure(null,null));
+$("foundationFamily").addEventListener("change",foundationBuildParameters);
+$("foundationLayers").addEventListener("change",()=>{
+  foundationSelected=$("foundationLayers").value;foundationLoadLayer();
+});
+for(const id of ["foundationSize","foundationSS"])
+  $(id).addEventListener("input",()=>foundationInvalidate());
+for(const id of ["foundationFillOn","foundationStrokeOn"])
+  $(id).addEventListener("change",foundationPaintControls);
+$("foundationAdd").addEventListener("click",()=>foundationCreate(false));
+$("foundationReplace").addEventListener("click",()=>foundationCreate(true));
+$("foundationApply").addEventListener("click",()=>{
+  try{if(!foundationBusy&&foundationCaps)foundationApply();}catch(e){foundationMessage(e.message);}
+});
+for(const [id,action] of [["foundationBack","back"],["foundationFront","front"],
+                         ["foundationDuplicate","duplicate"],["foundationRemove","remove"]])
+  $(id).addEventListener("click",()=>foundationEdit(action));
+$("foundationRender").addEventListener("click",()=>foundationRender());
+$("foundationImport").addEventListener("click",()=>foundationRender(true));
+$("foundationImportFile").addEventListener("change",()=>foundationCall(async check=>{
+  const field=$("foundationImportFile"),file=field.files[0];
+  try{
+    if(!file)return;
+    if(file.size>1024*1024)throw Error("Arquivo excede o orçamento HTTP de 1 MiB.");
+    const raw=await file.text();check();JSON.parse(raw);
+    $("foundationImportText").value=raw;
+    foundationMessage("Arquivo carregado; valide para substituir a composição.");
+  }finally{field.value="";}
+}));
+$("foundationDownloadPNG").addEventListener("click",()=>{
+  try{
+    const result=foundationResultData;if(!result)return;
+    const p=result.image,blob=volumeArtifactBlob({...p,base64:p.png_base64});
+    downloadBlob(blob,"geometry-"+result.recipe_sha256.slice(0,12)+".png");
+  }catch(e){foundationMessage(e.message);}
+});
+$("foundationDownloadJSON").addEventListener("click",()=>{
+  const result=foundationResultData;
+  if(result)downloadBlob(jsonBlob(result.recipe),"geometry-"+result.recipe_sha256.slice(0,12)+".json");
+});

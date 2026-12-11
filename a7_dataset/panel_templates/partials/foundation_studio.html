@@ -1,0 +1,74 @@
+<section id="foundationStudio">
+  <h2>Estúdio de geometria — camadas</h2>
+  <p>Construa formas com parâmetros matemáticos, organize as peças e gere uma prévia real por CPU. As edições ficam nesta página até exportar a receita.</p>
+  <fieldset id="foundationInputs" class="volume-inputs" disabled>
+    <legend>Composição</legend>
+    <div class="fields">
+      <label>Canvas (px) <input id="foundationSize" type="number" min="32" max="1024" value="96" step="1"></label>
+      <label>Suavização <select id="foundationSS"><option value="1">1x</option><option value="2">2x</option><option value="4" selected>4x</option></select></label>
+    </div>
+    <div class="studio foundation-columns">
+      <div>
+        <h3>Construir forma</h3>
+        <label>Família <select id="foundationFamily"></select></label>
+        <div id="foundationParameters"></div>
+        <p>Coordenadas normalizadas; X à direita, Y para baixo; ângulos em radianos. Estes parâmetros são um rascunho até adicionar ou substituir.</p>
+        <button id="foundationAdd" type="button">Adicionar camada</button>
+        <button id="foundationReplace" type="button" disabled>Substituir geometria selecionada</button>
+        <h3>Camadas (fundo → frente)</h3>
+        <label>Selecionar peça <select id="foundationLayers" size="6" aria-label="Camadas em ordem de pintura"></select></label>
+        <div>
+          <button id="foundationBack" type="button" disabled>Para trás</button>
+          <button id="foundationFront" type="button" disabled>Para frente</button>
+          <button id="foundationDuplicate" type="button" disabled>Duplicar</button>
+          <button id="foundationRemove" type="button" disabled>Remover</button>
+        </div>
+      </div>
+      <div>
+        <h3>Propriedades da camada</h3>
+        <fieldset id="foundationLayerFields" class="volume-inputs" disabled>
+          <legend>Peça selecionada</legend>
+          <label>ID <input id="foundationId" maxlength="64" pattern="[A-Za-z0-9_-]{1,64}"></label>
+          <div class="fields">
+            <label>Deslocamento X <input id="foundationX" type="number" min="-1" max="1" step="any"></label>
+            <label>Deslocamento Y <input id="foundationY" type="number" min="-1" max="1" step="any"></label>
+            <label>Opacidade (0–1) <input id="foundationOpacity" type="number" min="0" max="1" step="any"></label>
+          </div>
+          <label class="volume-check"><input id="foundationVisible" type="checkbox"> Visível</label>
+          <label class="volume-check"><input id="foundationFillOn" type="checkbox"> Preenchimento</label>
+          <div class="fields">
+            <label>Cor do preenchimento <input id="foundationFill" type="color" value="#418cd2"></label>
+            <label>Alfa do preenchimento (1–255) <input id="foundationFillAlpha" type="number" min="1" max="255" step="1"></label>
+          </div>
+          <label class="volume-check"><input id="foundationStrokeOn" type="checkbox"> Contorno / traço</label>
+          <div class="fields">
+            <label>Cor do traço <input id="foundationStroke" type="color" value="#202b37"></label>
+            <label>Alfa do traço (1–255) <input id="foundationStrokeAlpha" type="number" min="1" max="255" step="1"></label>
+            <label>Espessura (px) <input id="foundationWidth" type="number" min=".25" step="any"></label>
+          </div>
+          <button id="foundationApply" type="button">Aplicar propriedades</button>
+          <p>As propriedades só entram na composição ao aplicar.</p>
+        </fieldset>
+        <details><summary>Programa geométrico original da camada</summary><pre id="foundationProgram"></pre></details>
+      </div>
+    </div>
+    <button id="foundationRender" type="button" disabled>Renderizar composição</button>
+    <details>
+      <summary>Importar composição JSON</summary>
+      <label>Arquivo JSON <input id="foundationImportFile" type="file" accept=".json,application/json"></label>
+      <label>Receita completa <textarea id="foundationImportText" rows="6" spellcheck="false"></textarea></label>
+      <button id="foundationImport" type="button">Validar e substituir composição</button>
+      <p>A importação substitui as camadas atuais somente após uma prévia válida do servidor.</p>
+    </details>
+  </fieldset>
+  <output id="foundationStatus" role="status">Conecte-se ao painel para iniciar.</output>
+  <div id="foundationResult" hidden>
+    <h3>Prévia RGBA</h3>
+    <img id="foundationImage" alt="Composição de formas em fundo transparente">
+    <p id="foundationSummary"></p>
+    <button id="foundationDownloadPNG" type="button" disabled>Baixar PNG</button>
+    <button id="foundationDownloadJSON" type="button" disabled>Baixar receita validada</button>
+    <details><summary>Receita renderizada</summary><pre id="foundationReceipt"></pre></details>
+  </div>
+  <p>Sem aprovação automática, gravação no dataset ou treinamento.</p>
+</section>

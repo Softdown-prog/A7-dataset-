@@ -183,3 +183,14 @@ Retorna PNG RGBA, receita, hashes e limites alfa; sem escrita persistente.
 Veja [GEOMETRY_AUTHORING.md](GEOMETRY_AUTHORING.md) para campos e limites.
 Controles de criação, reordenação e edição visual no navegador serão
 integrados em 1C.2. Sem homologação, deploy ou treinamento.
+
+#### Editor de camadas
+
+Após conectar, use Estúdio de geometria — camadas: selecione família e
+preencha parâmetros numéricos, adicione ou substitua uma camada, selecione
+a peça, aplique propriedades de estilo/posição e organize a ordem.
+Renderizar composição envia a receita aplicada ao servidor; os campos de
+rascunho não entram automaticamente na prévia. Importe JSON de composição
+com validação prévia no servidor ou exporte PNG/receita da prévia atual.
+Sem alterações no dataset e sem gravação automática. A geometria permanece
+limitada ao contrato de fundamentos; edição por arraste ainda não existe.

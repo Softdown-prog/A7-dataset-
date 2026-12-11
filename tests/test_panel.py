@@ -92,6 +92,27 @@ class PanelTests(unittest.TestCase):
             self.assertEqual(client.get("/style.css").status_code,200)
             self.assertEqual(client.get("/panel_templates/base.html").status_code,404)
 
+    def test_foundation_studio_controls_and_mount_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="local-test-token-1234567890"
+            client=panel.create_app(root,token).test_client()
+            page=client.get("/",environ_overrides={"SCRIPT_NAME":"/dataset-forge"})
+            self.assertEqual(page.status_code,200)
+            for id_ in ("foundationInputs","foundationFamily","foundationParameters",
+                        "foundationAdd","foundationReplace","foundationLayers",
+                        "foundationBack","foundationFront","foundationDuplicate","foundationRemove",
+                        "foundationApply","foundationRender","foundationImport","foundationImage",
+                        "foundationDownloadPNG","foundationDownloadJSON"):
+                self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
+            self.assertIn(b'/dataset-forge/api/v1/',page.data)
+            self.assertNotIn(token.encode(),page.data)
+            script=client.get("/app.js")
+            self.assertEqual(script.status_code,200)
+            self.assertIn(b'foundationConfigure(caps.geometry_authoring,caps.foundation_composition)',script.data)
+            self.assertIn(b'api("foundation-composition-preview",recipe)',script.data)
+            self.assertFalse(root.exists())
+
     def test_volume_animation_controls_and_mount_prefix(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"library"

@@ -137,3 +137,25 @@ booleanas de caminhos livres e controles gráficos permanecem próximos passos.
 Oito testes escritos para paridade de uma camada nas dez famílias,
 ordem, alfa, deslocamento, clipping, grade comum, hashes, rejeição e API.
 Checkout local bloqueado por DNS; testes Python ainda pendentes.
+
+## Refinamento 1C.2 — editor de composição Flask
+
+A seção Estúdio de geometria usa as APIs 1A e 1C.1, sem novo motor.
+Controles numéricos das dez famílias, quantidade de vértices da polilinha,
+adicionar/substituir geometria, seleção por ID, duplicar, remover e
+reordenar de trás para frente. Propriedades de camada editadas mediante
+Aplicar: ID, deslocamento, visibilidade, opacidade, cor RGBA e traço.
+Os parâmetros da forma são rascunho explícito, não inferidos da geometria
+selecionada. Substituir troca a geometria, preserva ID, offset, ordem,
+visibilidade e opacidade; ao trocar entre forma aberta e fechada usa
+estilo padrão compatível. O programa original pode ser inspecionado.
+A prévia só é renderizada por solicitação explícita e usa as camadas
+aplicadas, não os rascunhos. Alterações aplicadas invalidam downloads
+anteriores. Importação de composição JSON valida no servidor antes
+de substituir as camadas; PNG e JSON baixados correspondem à prévia
+validada, com tamanho decodificado do PNG conferido no download.
+Hashes do servidor não são recalculados no navegador. Estado em memória,
+sem biblioteca, persistência automática ou novo acesso MCP. Limites
+originais de geometria/HTTP continuam; transformações gerais e edição
+por arraste ficam para próximos refinamentos. Sem execução de CI ou
+homologação no navegador nesta sessão; a VPS fará a validação.
