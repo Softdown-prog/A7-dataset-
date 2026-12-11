@@ -78,7 +78,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{caps=await api("capabilities");options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{caps=await api("capabilities");volumeConfigure(caps.volume_animation);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -178,4 +178,138 @@ bind("directionExport",async()=>{
   if(!directionJob)throw Error("Nenhum conjunto completo.");
   const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(directionJob,null,2)],{type:"application/json"}));
   a.href=url;a.download=directionJob.characterId+"-views.json";a.click();URL.revokeObjectURL(url);
+});
+
+
+// Native volumetric animation lab. All renders use the authenticated API.
+let volumeCaps=null, volumeBusy=false, volumeClips=[];
+const volumeMessage=s=>{$("volumeStatus").textContent=s;};
+function volumeClear(){
+  $("volumeResult").hidden=true;
+  $("volumeOverview").removeAttribute("src");
+  $("volumeSummary").textContent="";
+  $("volumeManifest").textContent="";
+}
+function volumeObject(value, contract, label){
+  if(!value||typeof value!=="object"||Array.isArray(value)||value.contract!==contract)
+    throw Error(label+": contrato esperado "+contract);
+  return value;
+}
+function volumeUpdateButton(){
+  $("volumeRender").disabled=volumeBusy||!volumeCaps||!volumeClips.length;
+}
+function volumeConfigure(config){
+  volumeCaps=config?.contract==="A7_PANEL_VOLUME_ANIMATION_PREVIEW_V1"?config:null;
+  if(volumeCaps){
+    const size=$("volumeSize");
+    [size.min,size.max]=volumeCaps.sizeRange.map(String);
+    if(!size.reportValidity())size.value=String(volumeCaps.defaultSize);
+    volumeMessage("Carregue a receita e selecione um movimento.");
+  }else volumeMessage("O servidor não anuncia a API volumétrica.");
+  volumeUpdateButton();
+}
+function volumeTimeline(){
+  const c=volumeClips.find(clip=>clip.id===$("volumeClip").value);
+  $("volumeTimeline").textContent=c?
+    c.frameCount+" quadros · "+c.frameDurationMs+" ms/quadro · "+(c.loop?"cíclica":"não cíclica"):
+    "Carregue os movimentos para selecionar um clip.";
+}
+function volumeReadClips(){
+  const selected=$("volumeClip").value;
+  volumeClips=[];
+  try{
+    const text=$("volumeClips").value.trim();
+    if(text){
+      const value=JSON.parse(text),list=Array.isArray(value)?value:[value];
+      if(!list.length)throw Error("A lista de movimentos está vazia.");
+      for(const clip of list){
+        volumeObject(clip,"A7_VOLUME_CLIP_V1","Movimento");
+        if(typeof clip.id!=="string"||!clip.id||!Number.isInteger(clip.frameCount)||
+           !Number.isInteger(clip.frameDurationMs)||typeof clip.loop!=="boolean")
+          throw Error("Movimento sem ID ou linha do tempo válida.");
+      }
+      if(new Set(list.map(c=>c.id)).size!==list.length)throw Error("IDs de movimentos duplicados.");
+      volumeClips=list;
+    }
+    options($("volumeClip"),volumeClips.map(c=>c.id));
+    if(volumeClips.some(c=>c.id===selected))$("volumeClip").value=selected;
+    volumeMessage(volumeClips.length?"Movimentos carregados; gere a prévia para validar.":"Informe um movimento.");
+  }catch(e){
+    options($("volumeClip"),[]);
+    volumeMessage(e.message);
+  }
+  $("volumeClip").disabled=!volumeClips.length;
+  volumeTimeline();
+  volumeUpdateButton();
+}
+function volumeMaskControls(){
+  const enabled=$("volumeUseMasks").checked;
+  $("volumeMaskFields").hidden=!enabled;
+  $("volumeMaskFile").disabled=!enabled;
+  $("volumeMaskSpec").disabled=!enabled;
+  $("volumeMaskSpec").required=enabled;
+}
+function volumeSetBusy(busy){
+  volumeBusy=busy;
+  $("volumeInputs").disabled=busy;
+  volumeUpdateButton();
+}
+for(const id of ["volumeRecipe","volumeClips","volumeClip","volumeSize","volumeUseMasks","volumeMaskSpec"]){
+  $(id).addEventListener("input",()=>{
+    volumeClear();
+    volumeMessage("Parâmetros alterados; gere novamente.");
+    if(id==="volumeClips")volumeReadClips();
+    if(id==="volumeClip")volumeTimeline();
+    if(id==="volumeUseMasks")volumeMaskControls();
+  });
+}
+for(const [fileId,target] of [["volumeRecipeFile","volumeRecipe"],["volumeClipsFile","volumeClips"],["volumeMaskFile","volumeMaskSpec"]]){
+  $(fileId).addEventListener("change",async()=>{
+    const input=$(fileId),file=input.files[0];
+    if(!file||volumeBusy)return;
+    volumeClear();volumeSetBusy(true);
+    try{
+      // The existing HTTP JSON body budget is 1 MiB. Do not read larger files.
+      if(file.size>1024*1024)throw Error("Arquivo excede o orçamento de formato HTTP de 1 MiB.");
+      const raw=await file.text();
+      JSON.parse(raw); // Keep original JSON text, not a silently edited recipe.
+      $(target).value=raw;
+      volumeMessage("Arquivo carregado; valide gerando a prévia.");
+      if(target==="volumeClips")volumeReadClips();
+    }catch(e){volumeMessage("Falha ao carregar: "+e.message);}
+    finally{input.value="";volumeSetBusy(false);}
+  });
+}
+$("volumeForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(volumeBusy||!volumeCaps)return;
+  volumeClear();
+  try{
+    const recipe=volumeObject(JSON.parse($("volumeRecipe").value),volumeCaps.recipeContract,"Receita");
+    volumeObject(recipe.rig,volumeCaps.rigContract,"Rig");
+    const clip=volumeClips.find(c=>c.id===$("volumeClip").value);
+    if(!clip)throw Error("Selecione um movimento.");
+    const size=num("volumeSize"),[min,max]=volumeCaps.sizeRange;
+    if(size<min||size>max)throw Error("Resolução fora do intervalo anunciado.");
+    const request={recipe,clip,size};
+    if($("volumeUseMasks").checked)
+      request.mask_spec=volumeObject(JSON.parse($("volumeMaskSpec").value),volumeCaps.maskContract,"Máscaras");
+    if(new TextEncoder().encode(JSON.stringify(request)).length>1024*1024)
+      throw Error("Pedido excede o orçamento de formato HTTP de 1 MiB.");
+    volumeSetBusy(true);
+    volumeMessage("Renderizando por CPU; não há progresso por quadro nesta API.");
+    const result=await api("volume-animation-preview",request);
+    if(result.contract!==volumeCaps.contract||result.status!=="review_required"||
+       result.art_approved!==false||result.training_approved!==false||result.runtime_promotion!==false||
+       result.manifest?.id!==clip.id||result.manifest.size!==size||
+       result.overview?.media_type!=="image/gif"||typeof result.overview.base64!=="string")
+      throw Error("Resposta incompatível com a prévia solicitada.");
+    $("volumeOverview").src="data:image/gif;base64,"+result.overview.base64;
+    $("volumeSummary").textContent=result.manifest.id+" · "+result.manifest.frameCount+
+      " quadros por direção · "+size+" px · revisão artística necessária.";
+    $("volumeManifest").textContent=JSON.stringify(result.manifest,null,2);
+    $("volumeResult").hidden=false;
+    volumeMessage("Prévia gerada; ainda não aprovada.");
+  }catch(e){volumeClear();volumeMessage(e.message);}
+  finally{volumeSetBusy(false);}
 });

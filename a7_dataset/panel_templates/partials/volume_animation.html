@@ -1,0 +1,45 @@
+<section id="volumeAnimation">
+  <h2>Estúdio de animação volumétrica</h2>
+  <p>Carregue a receita do personagem com rig, escolha um movimento e gere uma prévia real por CPU nas quatro direções. Os arquivos são apenas candidatos para revisão.</p>
+  <form id="volumeForm">
+    <fieldset id="volumeInputs" class="volume-inputs">
+      <legend>Personagem e movimento</legend>
+      <div class="studio volume-editors">
+        <div>
+          <label>Arquivo de receita <input id="volumeRecipeFile" type="file" accept=".json,application/json"></label>
+          <label>Receita JSON (A7_VOLUMETRIC_V1)
+            <textarea id="volumeRecipe" rows="9" required spellcheck="false" placeholder="Cole a receita com o rig declarado"></textarea>
+          </label>
+        </div>
+        <div>
+          <label>Arquivo de movimentos <input id="volumeClipsFile" type="file" accept=".json,application/json"></label>
+          <label>Movimento JSON ou lista de movimentos
+            <textarea id="volumeClips" rows="9" required spellcheck="false" placeholder="Cole um clip A7_VOLUME_CLIP_V1 ou uma lista"></textarea>
+          </label>
+        </div>
+      </div>
+      <div class="fields">
+        <label>Movimento <select id="volumeClip" required disabled></select></label>
+        <label>Canvas por quadro (px) <input id="volumeSize" type="number" min="32" max="1024" step="1" value="96" required></label>
+      </div>
+      <p id="volumeTimeline" aria-live="polite">Carregue os movimentos para selecionar um clip.</p>
+      <label class="volume-check"><input id="volumeUseMasks" type="checkbox"> Exportar máscaras animadas</label>
+      <div id="volumeMaskFields" hidden>
+        <label>Arquivo de máscaras <input id="volumeMaskFile" type="file" accept=".json,application/json" disabled></label>
+        <label>Especificação JSON (A7_VOLUME_MASK_SPEC_V1)
+          <textarea id="volumeMaskSpec" rows="5" spellcheck="false" disabled></textarea>
+        </label>
+      </div>
+      <p>Resoluções altas e muitas máscaras podem aumentar o uso de CPU, memória e armazenamento temporário. O tamanho escolhido não é a altura da silhueta.</p>
+      <button id="volumeRender" type="submit" disabled>Gerar animação</button>
+    </fieldset>
+  </form>
+  <output id="volumeStatus" role="status">Conecte-se ao painel e carregue os arquivos.</output>
+  <div id="volumeResult" hidden>
+    <h3>Prévia em quatro direções</h3>
+    <img id="volumeOverview" alt="GIF de revisão do movimento nas quatro direções">
+    <p id="volumeSummary"></p>
+    <details><summary>Manifesto de exportação</summary><pre id="volumeManifest"></pre></details>
+  </div>
+  <p>Sem gravação no dataset, treinamento ou aprovação automática.</p>
+</section>

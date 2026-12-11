@@ -92,6 +92,30 @@ class PanelTests(unittest.TestCase):
             self.assertEqual(client.get("/style.css").status_code,200)
             self.assertEqual(client.get("/panel_templates/base.html").status_code,404)
 
+    def test_volume_animation_controls_and_mount_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="local-test-token-1234567890"
+            client=panel.create_app(root,token).test_client()
+            page=client.get("/",environ_overrides={"SCRIPT_NAME":"/dataset-forge"})
+            self.assertEqual(page.status_code,200)
+            for id_ in ("volumeForm","volumeInputs","volumeRecipeFile","volumeRecipe",
+                        "volumeClipsFile","volumeClips","volumeClip","volumeSize",
+                        "volumeUseMasks","volumeMaskFile","volumeMaskSpec","volumeRender",
+                        "volumeStatus","volumeResult","volumeOverview","volumeManifest"):
+                with self.subTest(id=id_):
+                    self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
+            self.assertIn(b'/dataset-forge/api/v1/',page.data)
+            self.assertIn(b'/dataset-forge/app.js',page.data)
+            self.assertIn(b'id="volumeRender" type="submit" disabled',page.data)
+            self.assertNotIn(token.encode(),page.data)
+            self.assertIn("img-src 'self' data:",page.headers["Content-Security-Policy"])
+            script=client.get("/app.js")
+            self.assertEqual(script.status_code,200)
+            self.assertIn(b'api("volume-animation-preview",request)',script.data)
+            self.assertIn(b'data:image/gif;base64,',script.data)
+            self.assertFalse(root.exists())
+
     def test_template_relocation_and_existing_sqlite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"library"

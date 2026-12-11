@@ -133,3 +133,17 @@ unittest methods covering raster/ZIP/mask integrity, auth and isolation, and
 invalid input rejection. Tests and CI not executed; no deployment. Browser
 controls and before/after comparison endpoint remain separate next steps.
 See docs/PANEL.md for API details.
+
+## Phase 2e.2 — native browser animation controls
+
+Added a Flask/Jinja2 partial, native JS and scoped CSS for local JSON
+recipe/clip/mask import or paste, clip selection by ID, size and optional
+mask specification, one explicit authenticated render and basic real GIF
+and manifest preview. Uses existing prefix-aware api() and Bearer token.
+No external libraries, inline script, preset file packaging, library or
+queue writes. Clears stale preview on input changes, disables controls while
+busy, rejects invalid input/response, retains the existing 1 MiB JSON format
+budget and native size range. One new unittest verifies template mounting,
+unique controls, CSP and static API wiring; no browser execution, tests,
+CI or deployment performed. Detailed atlas, frame inspection and downloads
+remain next, then paired comparison UI and functional/visual homologation.

@@ -83,5 +83,21 @@ A renderização é síncrona, usa CPU e diretório temporário exclusivo, remov
 ao terminar ou falhar; não altera a biblioteca, SQLite, fila ou modelos.
 O ZIP e a resposta Base64 usam memória proporcional ao resultado; máscaras
 numerosas e tamanhos grandes podem ser caros. Não há redução automática.
-A interface de animação e a comparação antes/depois ainda não estão expostas
-no navegador. Sem aprovação artística, treino ou promoção automática.
+O laboratório de animação está disponível na página do painel. A comparação antes/depois ainda não está exposta no navegador. Sem aprovação artística, treino ou promoção automática.
+
+### Controles do estúdio de animação
+
+Conecte-se com o token existente. Em Estúdio de animação volumétrica, carregue
+ou cole uma receita com rig e um clip JSON ou uma lista de clips. Selecione
+o movimento pelo ID, configure o canvas por quadro (96 px por padrão) e
+ative as máscaras somente se fornecer a especificação correspondente.
+O formulário envia um único clip à API autenticada, sem iniciar jobs.
+Os campos ficam bloqueados durante a renderização; edição posterior limpa
+a prévia anterior. A interface exibe o GIF real e o manifesto, sem aprovação.
+O limite de formato HTTP de 1 MiB é verificado no navegador e no servidor;
+o motor mantém sua faixa nativa de resolução, sem redução de qualidade.
+A interface aceita arquivos locais: não depende de examples/ estar copiado
+no Docker. Não instala presets no servidor. A visualização detalhada do
+atlas e os downloads da animação, bem como comparação antes/depois, são
+etapas seguintes. A resposta ainda carrega o ZIP em memória, mesmo que
+o navegador ainda não ofereça seu download. Sem deploy ou homologação.
