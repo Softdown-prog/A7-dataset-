@@ -804,7 +804,7 @@ function foundationDefaultStyle(family){
 }
 function foundationLoadLayer(){
   const p=foundationSelectedPart();
-  $("foundationProgram").textContent=p?JSON.stringify(p.region?{program:p.program,region:p.region}:p.program,null,2):"";
+  $("foundationProgram").textContent=p?JSON.stringify(p.shape_boolean?{program:p.program,shape_boolean:p.shape_boolean}:p.region?{program:p.program,region:p.region}:p.program,null,2):"";
   foundationTransformInspect();
   foundationRegionLoad();
   if(!p){foundationUpdate();return;}
@@ -834,7 +834,7 @@ function foundationList(){
   options(list,foundationParts.map(p=>p.id));
   for(const option of list.options){
     const p=foundationParts.find(x=>x.id===option.value);
-    option.textContent=p.id+" · "+foundationNames[p.family]+(p.region?" · região "+p.region.operation:"")+(p.visible?"":" · oculto");
+    option.textContent=p.id+" · "+foundationNames[p.family]+(p.shape_boolean?" · booleana "+p.shape_boolean.operation:"")+(p.region?" · região "+p.region.operation:"")+(p.visible?"":" · oculto");
   }
   if(!foundationSelectedPart())foundationSelected=foundationParts.at(-1)?.id??null;
   list.value=foundationSelected??"";foundationLoadLayer();
@@ -857,6 +857,7 @@ async function foundationCreate(replaceSelected){
   return foundationCall(async check=>{
     const current=foundationSelectedPart(),family=$("foundationFamily").value;
     if(replaceSelected&&!current)throw Error("Selecione uma camada.");
+    if(replaceSelected&&current.shape_boolean)throw Error("Edite a composição JSON para remover shape_boolean antes de trocar a base.");
     if(replaceSelected&&current.region)throw Error("Remova a região no editor antes de substituir a geometria base.");
     const parameters=foundationReadParameters();
     foundationMessage("Calculando geometria...");
@@ -1156,11 +1157,11 @@ function foundationRegionConfigure(){
   foundationRegionLoad();
 }
 function foundationRegionUpdate(){
-  const p=foundationSelectedPart(),active=!!foundationRegionCaps&&!foundationBusy&&p?.family==="rectangle";
+  const p=foundationSelectedPart(),active=!!foundationRegionCaps&&!foundationBusy&&p?.family==="rectangle"&&!p.shape_boolean;
   $("foundationRegionFields").disabled=!active;
   $("foundationRegionApply").disabled=!active||!$("foundationRegionOp").value;
   $("foundationRegionReset").disabled=!active||!p.region;
-  if(p?.region)$("foundationReplace").disabled=true;
+  if(p?.region||p?.shape_boolean)$("foundationReplace").disabled=true;
 }
 function foundationRegionLoad(){
   const p=foundationSelectedPart(),rect=p?.family==="rectangle";
@@ -1192,7 +1193,7 @@ async function foundationRegionApply(){
   if(!foundationRegionCaps)return;
   return foundationCall(async check=>{
     const p=foundationSelectedPart(),operation=$("foundationRegionOp").value;
-    if(p?.family!=="rectangle"||!foundationRegionCaps.operations.includes(operation))
+    if(p?.family!=="rectangle"||p.shape_boolean||!foundationRegionCaps.operations.includes(operation))
       throw Error("Selecione uma camada retangular e uma operação.");
     const b=foundationRegionInputs.map(id=>foundationNumber($(id)));
     if(b.some(v=>!Number.isInteger(v)||v<0||v>1000)||b[0]>=b[2]||b[1]>=b[3])

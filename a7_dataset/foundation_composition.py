@@ -13,6 +13,7 @@ from . import foundation_geometry as foundation
 from . import foundation_preview as raster
 from . import foundation_transform as affine
 from . import foundation_region as regions
+from . import foundation_shape_boolean as shape_boolean
 from .canvas_geometry import fields, number, vector
 
 SCHEMA = "A7_FOUNDATION_COMPOSITION_V1"
@@ -23,7 +24,8 @@ LAYER_FIELDS = ("id", "family", "program", "style", "offset", "opacity", "visibl
 def capabilities():
     return {"schema": SCHEMA, "resultSchema": RESULT,
             "endpoint": "/api/v1/foundation-composition-preview",
-            "layerFields": list(LAYER_FIELDS), "optionalLayerFields": ["transform","region"],
+            "layerFields": list(LAYER_FIELDS), "optionalLayerFields": ["transform","region","shape_boolean"],
+            "shape_boolean": shape_boolean.capabilities(),
             "region": regions.capabilities(),
             "transform": affine.capabilities(), "families": list(foundation.FAMILIES),
             "sizeRange": list(raster.SIZE_RANGE), "supersamples": list(raster.SUPERSAMPLES),
@@ -44,7 +46,7 @@ def validate(recipe):
     ids = set()
     for layer in layers:
         raster.require(isinstance(layer,dict) and set(LAYER_FIELDS) <= layer.keys()
-                       and not layer.keys()-set(LAYER_FIELDS)-{"transform","region"}, "invalid layer fields")
+                       and not layer.keys()-set(LAYER_FIELDS)-{"transform","region","shape_boolean"}, "invalid layer fields")
         if "transform" in layer:
             affine.validate_matrix(layer["transform"])
         ident = layer["id"]
@@ -60,6 +62,8 @@ def validate(recipe):
         raster.validate(layer["family"],layer["program"],size,layer["style"],ss)
         if "region" in layer:
             regions.resolve(layer)
+        if "shape_boolean" in layer:
+            shape_boolean.validate(layer,size,ss)
     return recipe
 
 
@@ -71,7 +75,9 @@ def rasterize(recipe):
     for layer in recipe["layers"]:
         if not layer["visible"] or layer["opacity"] == 0:
             continue
-        if "region" in layer:
+        if "shape_boolean" in layer:
+            image = shape_boolean.rasterize(layer,size,ss)
+        elif "region" in layer:
             image = regions.rasterize(layer,size,ss)
         else:
             image = raster._rasterize_supersampled(

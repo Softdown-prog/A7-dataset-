@@ -230,3 +230,12 @@ kernel exato e mostra área e quantidade de células. Remover região
 recupera A sem alterar as propriedades da camada. A precisa estar
 alinhada à grade, e a operação precede a matriz e o deslocamento.
 Renderize novamente para obter o PNG e a receita atualizados.
+
+#### Booleanas de formas fechadas (3C.1)
+
+Importe uma composição com shape_boolean opcional em camada fechada,
+contendo operation e operand (family e program). União, interseção,
+diferença e XOR usam cobertura geométrica na grade supersampled antes
+da pintura. Não é resultado vetorial exato. O método retangular region
+continua disponível separadamente. Controles visuais do operando B
+serão adicionados em 3C.2; por enquanto edite a receita JSON.

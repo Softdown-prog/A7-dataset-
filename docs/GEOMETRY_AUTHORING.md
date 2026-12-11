@@ -250,3 +250,29 @@ não altera estilo, matriz, offset ou programa. Substituir geometria
 exige remover a região primeiro. A prévia e os downloads anteriores são
 invalidados; o usuário solicita nova renderização. Sem arredondamento
 silencioso, operações curvas, CI, deploy ou treino nesta etapa.
+
+## Refinamento 3C.1 — booleanas de formas fechadas
+
+Campo opcional shape_boolean de uma camada fechada (rectangle, triangle,
+regular_polygon, circle, ellipse): {"operation":"difference","operand":
+{"family":"ellipse","program":<programa Canvas válido>}}. As quatro operações
+do lote 003 são suportadas, com a mesma semântica de conjuntos, mas por
+um novo adaptador de cobertura, não pelo particionador retangular exato.
+A e B usam o mesmo espaço local anterior à matriz e ao offset da camada.
+Não combina region e shape_boolean na mesma camada. O programa original
+e o operando B são preservados na receita; a pintura é aplicada somente
+ao resultado. A pertinência é calculada analiticamente (elipses/círculos
+e retângulos) ou por paridade de cruzamentos (polígonos) na grade comum
+supersampled. Usa a inversa da matriz, sem redimensionar PNG.
+O contorno é traçado sobre as transições de cobertura, inclusive cavidades;
+padding evita criar contornos artificiais na borda do canvas. A geometria
+de saída e contornos são aproximados pela amostragem, não são caminhos
+vetoriais booleanos exatos; contatos e detalhes subpixel podem desaparecer
+ou ocupar uma amostra. O contorno é quantizado e pode diferir do renderer
+de forma isolada. A resolução e supersampling não são reduzidos
+automaticamente. NumPy calcula em blocos de 64 linhas; o padding para
+traços largos aumenta memória e tempo. Sem novas dependências. A API e
+importação JSON aceitam a operação; a interface identifica essas camadas
+e evita substituição de base ou aplicação de região retangular conflitante.
+Controles dedicados de B e remoção de shape_boolean ficam para 3C.2.
+Sete testes escritos; execução pendente na VPS. Sem CI, deploy ou treino.
