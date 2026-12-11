@@ -1,0 +1,27 @@
+name: Geometry curriculum batch 005
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/plans/curriculum-005.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pool:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_geometry_assemblies.py -v
+      - run: python -m workers.pool run --plan workers/plans/curriculum-005.json --output out/curriculum-005
+      - run: python -m workers.pool status --output out/curriculum-005 --verify
+      - run: git rev-parse HEAD > out/curriculum-005/generator-revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curriculum-005-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/curriculum-005/
+          if-no-files-found: error
+          retention-days: 30

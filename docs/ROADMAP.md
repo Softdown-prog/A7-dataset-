@@ -72,3 +72,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.2: lote 002 confirmado (1000, 800/200, três workflows verdes); lote 003 solicitado via worker relations, 1000 relações e operações de regiões. Próximo: conferir recibos, volume e projeção 2.5D; depois contornos complexos. Sem treino ou promoção.
 
 - V0.9.3: lote 003 confirmado, 3000 exemplos acumulados e três workflows verdes. Lote 004 solicitado via worker volume (1000 sólidos/projeções). Próximo: verificar recibo e composição estrutural com restrições. Sem treino.
+
+- V0.9.4: lote 004 confirmado, 4000 exemplos acumulados, três workflows verdes. Lote 005 solicitado via worker assemblies, dez famílias de objetos compostos. Próximo: confirmar recibos e anatomia articulada/criaturas, depois vegetação e terrenos. Sem treino ou promoção.

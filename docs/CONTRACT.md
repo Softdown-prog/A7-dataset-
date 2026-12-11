@@ -114,3 +114,5 @@ A7_TRANSFORM_CORPUS_V1 / A7_TRANSFORM_SAMPLE_V1: relações afins e subdivisão 
 A7_RELATION_CORPUS_V1 / A7_RELATION_SAMPLE_V1: interseções e regiões de retângulos, [contrato](GEOMETRY_RELATIONS.md).
 
 A7_VOLUME_CORPUS_V1 / A7_VOLUME_SAMPLE_V1 / A7_CONVEX_SOLID_PROJECTION_V1: sólidos convexos e projeção ortográfica, [contrato](GEOMETRY_VOLUME.md).
+
+A7_ASSEMBLY_CORPUS_V1 / A7_ASSEMBLY_SAMPLE_V1 / A7_SEMANTIC_ASSEMBLY_V1: composição de partes e contatos, [contrato](GEOMETRY_ASSEMBLIES.md).

@@ -27,3 +27,5 @@ Plano curriculum-002: index + transforms (1000 relações afins/Bézier). Workfl
 Plano curriculum-003: index + relations (1000 relações de segmentos, círculos e retângulos). Workflow Geometry curriculum batch 003, artefato por 30 dias. Sem treino.
 
 Plano curriculum-004: index + volume (1000 sólidos e projeções ortográficas). Workflow Geometry curriculum batch 004, artefato por 30 dias, sem treino.
+
+Plano curriculum-005: index + assemblies (1000 composições semânticas). Workflow Geometry curriculum batch 005, artefato por 30 dias; sem treino.

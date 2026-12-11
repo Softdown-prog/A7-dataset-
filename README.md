@@ -278,3 +278,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Relações e regiões V0.9.2](docs/GEOMETRY_RELATIONS.md): lote 003, interseções e booleanas exatas de retângulos, via pool.
 
 - [Volumes e projeções V0.9.3](docs/GEOMETRY_VOLUME.md): lote 004 de 1000 lições 2.5D, via workers.
+
+- [Composição semântica V0.9.4](docs/GEOMETRY_ASSEMBLIES.md): lote 005, 1000 objetos compostos com contatos e extrusões por parte.

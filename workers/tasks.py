@@ -27,6 +27,9 @@ def validate(task,params):
     elif task=="volume":
         from a7_dataset.geometry_volume import config
         config(params)
+    elif task=="assemblies":
+        from a7_dataset.geometry_assemblies import config
+        config(params)
     elif task=="geometry":
         from a7_dataset.geometry_first import config
         require(set(params)=={"profiles","train_seeds","validation_seeds","count","size"},
@@ -97,6 +100,12 @@ def execute(task,params,out):
         meta=v.build(params,payload)
         checks={s:v.verify(payload,s) for s in v.SPLITS}
         return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
+    if task=="assemblies":
+        from a7_dataset import geometry_assemblies as a
+        payload=out/"corpus"
+        meta=a.build(params,payload)
+        checks={s:a.verify(payload,s) for s in a.SPLITS}
+        return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
     if task=="geometry":
         from a7_dataset import geometry_first as g
         payload=out/"corpus"
@@ -118,6 +127,7 @@ CATALOG={
     "transforms":"Generate and verify affine and Bezier relation corpus",
     "relations":"Generate and verify intersections and exact region algebra corpus",
     "volume":"Generate and verify convex volume and orthographic projection lessons",
+    "assemblies":"Generate and verify semantic assemblies with extruded parts",
     "geometry":"Generate and verify geometry-first corpus",
     "quality":"Generate existing train-only quality review matrix",
 }

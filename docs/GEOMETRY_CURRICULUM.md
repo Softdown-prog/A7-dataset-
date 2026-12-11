@@ -39,3 +39,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 004 — volume e projeções
 
 [Contrato](GEOMETRY_VOLUME.md): 1000 exemplos solicitados (800/200), dez sólidos convexos, câmera ortográfica, faces visíveis e profundidade, sem imagens. Lote 003 confirmado, run 48686377570, total 3000. Lote 004 não contar antes de confirmação.
+
+## Lote 005 — objetos e estruturas compostos
+
+[Contrato](GEOMETRY_ASSEMBLIES.md): 1000 exemplos solicitados (800/200), dez famílias com hierarquia, contatos e extrusão por parte. Lote 004 confirmado no run 48687743629; total confirmado 4000. Sem imagens, não contar lote 005 antes do recibo.
