@@ -443,3 +443,17 @@ vezes). Não valida colisão, encaixe ou manifold global e não faz CSG.
 A prévia reutiliza o atlas nativo de quatro direções, com pedido e
 receita reproduzíveis; não grava nem promove. Controle Flask de montagem
 fica para 4C.2. Seis testes preparados; sem execução de CI ou deploy.
+
+## Refinamento 4C.2 — montagem volumétrica no Flask
+
+Adicionar copia explicitamente a camada aplicada e parâmetros de extrusão,
+sem câmera individual. Substituir mantém ID e centro Y da peça, mas
+captura novamente geometria, cor, espessura e resolução. Aplicar
+propriedades altera ID, espessura, cor e centro Y somente na montagem.
+A câmera compartilhada é independente. O pedido preserva todas as
+receitas; verifica orçamento conservador e limite HTTP antes de enviar.
+O recibo confere IDs, tipos, profundidade, espessura, material e contagens.
+Exporta atlas PNG, receita nativa e pedido reproduzível. Cópias em memória,
+sem sincronização com a origem, importação de montagem ou persistência.
+Sem fusão de sólidos ou validação de colisão; renderiza propriedades
+aplicadas. Sem CI, deploy ou alterações na IA.

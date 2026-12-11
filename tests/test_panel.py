@@ -118,13 +118,18 @@ class PanelTests(unittest.TestCase):
                         "foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ",
                         "foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionImage",
                         "foundationExtrusionPNG","foundationExtrusionJSON","foundationExtrusionReplay",
-                        "foundationExtrusionRegion","foundationExtrusionMeshField","foundationExtrusionMeshResolution"):
+                        "foundationExtrusionRegion","foundationExtrusionMeshField","foundationExtrusionMeshResolution",
+                        "foundationAssemblyFields","foundationAssemblyParts","foundationAssemblyAdd",
+                        "foundationAssemblyReplace","foundationAssemblyDepthCenter","foundationAssemblyThickness",
+                        "foundationAssemblyColor","foundationAssemblyApply","foundationAssemblyRemove",
+                        "foundationAssemblyClear","foundationAssemblyRender","foundationAssemblyImage",
+                        "foundationAssemblyPNG","foundationAssemblyJSON","foundationAssemblyReplay"):
                 self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
             self.assertNotIn(token.encode(),page.data)
             script=client.get("/app.js")
             self.assertEqual(script.status_code,200)
-            self.assertIn(b'foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview)',script.data)
+            self.assertIn(b'foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview,caps.foundation_assembly)',script.data)
             self.assertIn(b'api("foundation-composition-preview",recipe)',script.data)
             self.assertIn(b'kernel:"layer_transform"',script.data)
             self.assertIn(b'part.transform=foundationClone(result.matrix)',script.data)
@@ -142,6 +147,9 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'geo?.supportsSampledShapeBooleans!==true',script.data)
             self.assertIn(b'source.shape_boolean=foundationClone(p.shape_boolean)',script.data)
             self.assertIn(b'source.mesh_resolution=resolution',script.data)
+            self.assertIn(b'api("foundation-assembly-preview",request)',script.data)
+            self.assertIn(b'parts:foundationClone(foundationAssemblyParts)',script.data)
+            self.assertIn(b'function foundationAssemblyBudget(parts)',script.data)
             self.assertIn(b'id="foundationTransformFields" class="volume-inputs" disabled',page.data)
             self.assertFalse(root.exists())
 

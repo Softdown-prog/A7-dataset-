@@ -108,7 +108,7 @@
             <label>Quadro (px) <input id="foundationExtrusionSize" type="number" min="32" max="1024" step="1" value="96"></label>
             <label>Suavização <select id="foundationExtrusionSS"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></label>
           </div>
-          <p>Extruda apenas a forma selecionada, com matriz e deslocamento aplicados. Cor opaca explícita; não incorpora contorno, transparência ou outras camadas. Recortes retangulares exatos atravessam a profundidade inteira quando o servidor oferece suporte. Booleanas fechadas usam grade de malha independente da resolução do PNG; cavidades atravessam toda a profundidade. Regiões vazias e contatos somente por vértice são rejeitados. Múltiplas peças ainda não suportadas.</p>
+          <p>Extruda apenas a forma selecionada, com matriz e deslocamento aplicados. Cor opaca explícita; não incorpora contorno, transparência ou outras camadas. Recortes retangulares exatos atravessam a profundidade inteira quando o servidor oferece suporte. Booleanas fechadas usam grade de malha independente da resolução do PNG; cavidades atravessam toda a profundidade. Regiões vazias e contatos somente por vértice são rejeitados. Para várias peças, use a montagem volumétrica abaixo.</p>
           <button id="foundationExtrusionRender" type="button" disabled>Renderizar quatro direções</button>
         </fieldset>
         <details><summary>Programa geométrico original da camada</summary><pre id="foundationProgram"></pre></details>
@@ -140,6 +140,48 @@
     <button id="foundationExtrusionPNG" type="button" disabled>Baixar atlas PNG</button>
     <button id="foundationExtrusionJSON" type="button" disabled>Baixar receita volumétrica</button>
     <button id="foundationExtrusionReplay" type="button" disabled>Baixar pedido de prévia</button>
+  </div>
+  <fieldset id="foundationAssemblyFields" class="volume-inputs" disabled>
+    <legend>Montagem volumétrica</legend>
+    <p>Copie a camada selecionada com os parâmetros de extrusão acima. As cópias não acompanham alterações da origem.</p>
+    <output id="foundationAssemblyHelp" aria-live="polite"></output>
+    <button id="foundationAssemblyAdd" type="button" disabled>Adicionar cópia da camada</button>
+    <button id="foundationAssemblyReplace" type="button" disabled>Substituir peça pela camada</button>
+    <label>Peças <select id="foundationAssemblyParts" size="5"></select></label>
+    <fieldset id="foundationAssemblyPartFields" disabled>
+      <legend>Propriedades da peça</legend>
+      <p id="foundationAssemblyPartInfo"></p>
+      <div class="fields">
+        <label>ID <input id="foundationAssemblyId" maxlength="64"></label>
+        <label>Centro de profundidade Y <input id="foundationAssemblyDepthCenter" type="number" min="-20" max="20" step="any" value="0"></label>
+        <label>Espessura <input id="foundationAssemblyThickness" type="number" min="0" max="10" step="any" value=".2"></label>
+        <label>Cor sólida <input id="foundationAssemblyColor" type="color" value="#418cd2"></label>
+      </div>
+      <button id="foundationAssemblyApply" type="button">Aplicar propriedades</button>
+    </fieldset>
+    <button id="foundationAssemblyRemove" type="button" disabled>Remover peça</button>
+    <button id="foundationAssemblyClear" type="button" disabled>Limpar montagem</button>
+    <h3>Câmera compartilhada</h3>
+    <div class="fields">
+      <label>Elevação (graus) <input id="foundationAssemblyElevation" type="number" min="0" max="90" step="any" value="35"></label>
+      <label>Campo <input id="foundationAssemblySpan" type="number" min="0" max="40" step="any" value="2"></label>
+      <label>Alvo X <input id="foundationAssemblyTX" type="number" step="any" value="0"></label>
+      <label>Alvo Y <input id="foundationAssemblyTY" type="number" step="any" value="0"></label>
+      <label>Alvo Z <input id="foundationAssemblyTZ" type="number" step="any" value="0"></label>
+      <label>Quadro (px) <input id="foundationAssemblySize" type="number" min="32" max="1024" step="1" value="96"></label>
+      <label>Suavização <select id="foundationAssemblySS"><option value="2">2x</option></select></label>
+    </div>
+    <p>Use Aplicar propriedades antes de renderizar. Sólidos independentes podem se sobrepor; sem fusão ou validação de colisão.</p>
+    <button id="foundationAssemblyRender" type="button" disabled>Renderizar montagem em quatro direções</button>
+  </fieldset>
+  <div id="foundationAssemblyResult" hidden>
+    <h3>Montagem — quatro direções</h3>
+    <p>Superior: Sul, Leste. Inferior: Norte, Oeste.</p>
+    <img id="foundationAssemblyImage" alt="Atlas da montagem volumétrica">
+    <p id="foundationAssemblySummary"></p>
+    <button id="foundationAssemblyPNG" type="button" disabled>Baixar atlas PNG</button>
+    <button id="foundationAssemblyJSON" type="button" disabled>Baixar receita volumétrica</button>
+    <button id="foundationAssemblyReplay" type="button" disabled>Baixar pedido reproduzível</button>
   </div>
   <p>Sem aprovação automática, gravação no dataset ou treinamento.</p>
 </section>

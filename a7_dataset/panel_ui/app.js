@@ -78,7 +78,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview,caps.foundation_assembly);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -698,8 +698,9 @@ function foundationUpdate(){
   foundationRegionUpdate();
   foundationBooleanUpdate();
   foundationExtrusionUpdate();
+  foundationAssemblyUpdate();
 }
-function foundationConfigure(geometry,composition,extrusionPreview=null){
+function foundationConfigure(geometry,composition,extrusionPreview=null,assembly=null){
   foundationEpoch++;
   foundationClear();
   const families=geometry?.foundation?.families;
@@ -726,6 +727,7 @@ function foundationConfigure(geometry,composition,extrusionPreview=null){
   foundationRegionConfigure();
   foundationBooleanConfigure();
   foundationExtrusionConfigure(extrusionPreview);
+  foundationAssemblyConfigure(assembly);
   foundationUpdate();
   foundationMessage(foundationCaps?"Adicione uma forma ou importe uma composição.":"O servidor não anuncia a composição geométrica.");
 }
@@ -1449,20 +1451,16 @@ function foundationExtrusionUpdate(){
     p?.shape_boolean?"B: "+(foundationNames[p.shape_boolean.operand.family]||p.shape_boolean.operand.family)+
       " · use os controles booleanos acima para editar.":"";
 }
-function foundationExtrusionRequest(p){
+function foundationExtrusionSource(p){
   if(!foundationExtrusionEligible(p,foundationExtrusionCaps))throw Error("Forma incompatível com a extrusão.");
   const read=id=>foundationNumber($(id));
-  const thickness=read("foundationExtrusionDepth"),elevation=read("foundationExtrusionElevation"),
-    span=read("foundationExtrusionSpan"),size=read("foundationExtrusionSize"),ss=Number($("foundationExtrusionSS").value);
-  if(thickness<=0||elevation<=0||elevation>=90||span<=0)throw Error("Profundidade, campo e elevação fora do domínio.");
-  if(!Number.isInteger(size)||!foundationExtrusionCaps.preview.supersamples.includes(ss)||
-     size*ss>foundationExtrusionCaps.preview.maxRasterEdge)throw Error("Resolução excede o domínio do motor volumétrico.");
+  const thickness=read("foundationExtrusionDepth");
+  if(thickness<=0||thickness>10)throw Error("Profundidade fora do domínio.");
   const color=$("foundationExtrusionColor").value;
   const source={family:p.family,program:foundationClone(p.program),transform:foundationClone(p.transform??foundationIdentity),
     offset:foundationClone(p.offset),thickness,curve_segments:!p.shape_boolean&&["circle","ellipse"].includes(p.family)?
       read("foundationExtrusionSegments"):null,
-    color:[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)),
-    camera:{elevation,span,target:["foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ"].map(read)}};
+    color:[1,3,5].map(i=>parseInt(color.slice(i,i+2),16))};
   if(p.region)source.region=foundationClone(p.region);
   if(p.shape_boolean){
     const resolution=Number($("foundationExtrusionMeshResolution").value);
@@ -1471,6 +1469,16 @@ function foundationExtrusionRequest(p){
     source.shape_boolean=foundationClone(p.shape_boolean);
     source.mesh_resolution=resolution;
   }
+  return source;
+}
+function foundationExtrusionRequest(p){
+  const read=id=>foundationNumber($(id)),source=foundationExtrusionSource(p);
+  const elevation=read("foundationExtrusionElevation"),span=read("foundationExtrusionSpan"),
+    size=read("foundationExtrusionSize"),ss=Number($("foundationExtrusionSS").value);
+  if(elevation<=0||elevation>=90||span<=0)throw Error("Campo e elevação fora do domínio.");
+  if(!Number.isInteger(size)||!foundationExtrusionCaps.preview.supersamples.includes(ss)||
+     size*ss>foundationExtrusionCaps.preview.maxRasterEdge)throw Error("Resolução excede o domínio do motor volumétrico.");
+  source.camera={elevation,span,target:["foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ"].map(read)};
   return {source,size,supersample:ss};
 }
 async function foundationExtrusionRender(){
@@ -1532,4 +1540,210 @@ $("foundationExtrusionJSON").addEventListener("click",()=>{
 });
 $("foundationExtrusionReplay").addEventListener("click",()=>{
   const r=foundationExtrusionData;if(r)downloadBlob(jsonBlob(r.request),"extrusion-request-"+r.extrusion.source_sha256.slice(0,12)+".json");
+});
+
+
+// Independent snapshots of applied 2D geometry, with per-part volumetric settings.
+let foundationAssemblyCaps=null,foundationAssemblyParts=[],foundationAssemblySelected=null,
+  foundationAssemblyNextId=1,foundationAssemblyResult=null;
+const assemblySelected=()=>foundationAssemblyParts.find(p=>p.id===foundationAssemblySelected);
+const assemblySame=(a,b)=>JSON.stringify(foundationStable(a))===JSON.stringify(foundationStable(b));
+const assemblyDownloads=["foundationAssemblyPNG","foundationAssemblyJSON","foundationAssemblyReplay"];
+const assemblyCameraIds=["foundationAssemblyElevation","foundationAssemblySpan","foundationAssemblyTX",
+  "foundationAssemblyTY","foundationAssemblyTZ","foundationAssemblySize","foundationAssemblySS"];
+function foundationAssemblyClear(){
+  foundationAssemblyResult=null;
+  $("foundationAssemblyResult").hidden=true;
+  $("foundationAssemblyImage").removeAttribute("src");
+  $("foundationAssemblySummary").textContent="";
+  for(const id of assemblyDownloads)$(id).disabled=true;
+}
+function foundationAssemblyConfigure(cap){
+  foundationAssemblyClear();foundationAssemblyCaps=null;
+  if(foundationExtrusionCaps&&cap?.contract==="A7_FOUNDATION_ASSEMBLY_V1"&&
+     cap.previewContract==="A7_FOUNDATION_ASSEMBLY_PREVIEW_V1"&&cap.recipeContract==="A7_VOLUMETRIC_V1"&&
+     cap.endpoint==="foundation-assembly-preview"&&cap.volumeUnion===false&&cap.collisionValidation===false&&
+     cap.persistent===false&&cap.atlasColumns===2&&cap.atlasRows===2&&
+     assemblySame(cap.directions,foundationExtrusionOrder)&&
+     assemblySame(cap.partFields,["id","depth_center","source"])&&
+     assemblySame(cap.sourceFields,foundationExtrusionCaps.geo.sourceFields?.filter(k=>k!=="camera"))&&
+     Array.isArray(cap.sourceFields)&&Array.isArray(cap.optionalSourceFields)&&
+     assemblySame(cap.partCountRange,[1,256])&&cap.depthExtentLimit===20&&
+     Number.isSafeInteger(cap.triangleUpperBoundBudget)&&cap.triangleUpperBoundBudget>0&&
+     assemblySame(cap.sizeRange,foundationExtrusionCaps.preview.sizeRange)&&
+     assemblySame(cap.supersamples,foundationExtrusionCaps.preview.supersamples)&&
+     cap.maxRasterEdge===foundationExtrusionCaps.preview.maxRasterEdge){
+    foundationAssemblyCaps=cap;
+    const size=$("foundationAssemblySize"),ss=$("foundationAssemblySS"),previous=ss.value;
+    [size.min,size.max]=cap.sizeRange.map(String);
+    options(ss,cap.supersamples.map(String));
+    for(const o of ss.options)o.textContent=o.value+"x";
+    ss.value=cap.supersamples.map(String).includes(previous)?previous:String(cap.supersamples[0]);
+  }
+  foundationAssemblyList();
+}
+function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
+  return !!cap&&foundationExtrusionEligible(source,foundationExtrusionCaps)&&
+    cap.sourceFields.every(k=>Object.hasOwn(source,k))&&
+    Object.keys(source).every(k=>cap.sourceFields.includes(k)||cap.optionalSourceFields.includes(k))&&
+    (!source.shape_boolean||foundationExtrusionMeshResolutions(foundationExtrusionCaps).includes(source.mesh_resolution));
+}
+function foundationAssemblyBudget(parts){
+  return parts.reduce((sum,p)=>sum+(p.source.shape_boolean?12*p.source.mesh_resolution**2:p.source.region?108:508),0);
+}
+function foundationAssemblyUpdate(){
+  const cap=foundationAssemblyCaps,p=assemblySelected(),layer=foundationSelectedPart();
+  const active=!!cap&&!!foundationCaps&&!foundationBusy;
+  $("foundationAssemblyFields").disabled=!active;
+  const capture=active&&foundationExtrusionEligible(layer,foundationExtrusionCaps);
+  $("foundationAssemblyAdd").disabled=!capture||foundationAssemblyParts.length>=(cap?.partCountRange[1]??0);
+  $("foundationAssemblyReplace").disabled=!capture||!p;
+  $("foundationAssemblyPartFields").disabled=!active||!p;
+  $("foundationAssemblyRemove").disabled=!active||!p;
+  $("foundationAssemblyClear").disabled=!active||!foundationAssemblyParts.length;
+  const count=foundationAssemblyParts.length,bound=foundationAssemblyBudget(foundationAssemblyParts);
+  $("foundationAssemblyRender").disabled=!active||!count||count>cap.partCountRange[1]||
+    bound>cap.triangleUpperBoundBudget||!foundationAssemblyParts.every(p=>foundationAssemblySupports(p.source,cap));
+  $("foundationAssemblyHelp").textContent=!cap?"Servidor sem montagem compatível.":
+    count+" peças · orçamento conservador "+bound+" / "+cap.triangleUpperBoundBudget+
+    " triângulos. "+(layer?"Camada 2D selecionada: "+layer.id+".":"Nenhuma camada 2D selecionada.");
+}
+function foundationAssemblyList(){
+  const list=$("foundationAssemblyParts");
+  options(list,foundationAssemblyParts.map(p=>p.id));
+  for(const o of list.options){
+    const p=foundationAssemblyParts.find(x=>x.id===o.value);
+    o.textContent=p.id+" · "+foundationNames[p.source.family]+(p.source.shape_boolean?" · booleana":p.source.region?" · região":"");
+  }
+  if(!assemblySelected())foundationAssemblySelected=foundationAssemblyParts.at(-1)?.id??null;
+  list.value=foundationAssemblySelected??"";
+  const p=assemblySelected();
+  $("foundationAssemblyId").value=p?.id??"";
+  $("foundationAssemblyDepthCenter").value=String(p?.depth_center??0);
+  $("foundationAssemblyThickness").value=String(p?.source.thickness??.2);
+  $("foundationAssemblyColor").value="#"+(p?.source.color??[65,140,210]).map(v=>v.toString(16).padStart(2,"0")).join("");
+  $("foundationAssemblyPartInfo").textContent=p?
+    "Cópia: "+foundationNames[p.source.family]+(p.source.shape_boolean?" · grade "+p.source.mesh_resolution:
+      p.source.curve_segments?" · "+p.source.curve_segments+" segmentos":""):"";
+  foundationAssemblyUpdate();
+}
+function foundationAssemblyCapture(replace=false){
+  if(foundationBusy||!foundationAssemblyCaps)return;
+  const current=assemblySelected();
+  if(replace&&!current)throw Error("Selecione uma peça.");
+  if(!replace&&foundationAssemblyParts.length>=foundationAssemblyCaps.partCountRange[1])throw Error("Limite de peças.");
+  const source=foundationExtrusionSource(foundationSelectedPart());
+  if(!foundationAssemblySupports(source))throw Error("Geometria incompatível.");
+  let id=current?.id;
+  if(!replace){do{id="piece_"+foundationAssemblyNextId++;}while(foundationAssemblyParts.some(p=>p.id===id));}
+  const entry={id,depth_center:replace?current.depth_center:0,source};
+  if(Math.abs(entry.depth_center)+source.thickness/2>20)throw Error("Extensão de profundidade excedida.");
+  if(replace)foundationAssemblyParts[foundationAssemblyParts.indexOf(current)]=entry;
+  else foundationAssemblyParts.push(entry);
+  foundationAssemblySelected=id;foundationAssemblyClear();foundationAssemblyList();
+  foundationMessage("Cópia aplicada; renderize para validar.");
+}
+function foundationAssemblyApply(){
+  if(foundationBusy||!foundationAssemblyCaps)return;
+  const p=assemblySelected();if(!p)return;
+  const id=$("foundationAssemblyId").value,depth=foundationNumber($("foundationAssemblyDepthCenter")),
+    thickness=foundationNumber($("foundationAssemblyThickness"));
+  if(!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(id)||foundationAssemblyParts.some(x=>x!==p&&x.id===id))
+    throw Error("ID inválido ou repetido.");
+  if(thickness<=0||thickness>10||Math.abs(depth)+thickness/2>20)throw Error("Extensão de profundidade inválida.");
+  const hex=$("foundationAssemblyColor").value;
+  foundationAssemblyParts[foundationAssemblyParts.indexOf(p)]={id,depth_center:depth,
+    source:{...foundationClone(p.source),thickness,color:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}};
+  foundationAssemblySelected=id;foundationAssemblyClear();foundationAssemblyList();
+  foundationMessage("Propriedades da peça aplicadas.");
+}
+function foundationAssemblyRequest(){
+  const cap=foundationAssemblyCaps,read=id=>foundationNumber($(id));
+  if(!cap||!foundationAssemblyParts.length||foundationAssemblyParts.length>cap.partCountRange[1]||
+     !foundationAssemblyParts.every(p=>foundationAssemblySupports(p.source,cap)))throw Error("Montagem vazia ou incompatível.");
+  if(foundationAssemblyBudget(foundationAssemblyParts)>cap.triangleUpperBoundBudget)throw Error("Orçamento de triângulos excedido.");
+  const elevation=read("foundationAssemblyElevation"),span=read("foundationAssemblySpan"),
+    size=read("foundationAssemblySize"),ss=Number($("foundationAssemblySS").value);
+  if(elevation<=0||elevation>=90||span<=0||span>40||!Number.isInteger(size)||
+     size<cap.sizeRange[0]||size>cap.sizeRange[1]||!cap.supersamples.includes(ss)||size*ss>cap.maxRasterEdge)
+    throw Error("Câmera ou resolução inválida.");
+  const request={source:{contract:cap.contract,camera:{elevation,span,
+    target:["foundationAssemblyTX","foundationAssemblyTY","foundationAssemblyTZ"].map(read)},
+    parts:foundationClone(foundationAssemblyParts)},size,supersample:ss};
+  if(new TextEncoder().encode(JSON.stringify(request)).length>1024*1024)throw Error("Pedido excede 1 MiB.");
+  return request;
+}
+function foundationAssemblyValidate(result,request,cap){
+  const a=result.atlas,e=result.assembly,m=e?.metrics,parts=request.source.parts;
+  if(result.contract!==cap.previewContract||!assemblySame(result.request,request)||
+     result.status!=="review_required"||result.art_approved!==false||result.training_approved!==false||
+     result.runtime_promotion!==false||e?.contract!==cap.contract||e.runtime_promotion!==false||
+     e.recipe?.contract!==cap.recipeContract||!assemblySame(e.recipe.camera,request.source.camera)||
+     !/^[a-f0-9]{64}$/.test(e.recipe_sha256||"")||!/^[a-f0-9]{64}$/.test(e.source_sha256||"")||
+     m?.part_count!==parts.length||m.volume_union!==false||m.collision_validation!==false||
+     !Number.isSafeInteger(m.triangles)||m.triangles<=0||
+     m.triangle_upper_bound!==foundationAssemblyBudget(parts)||m.triangles>m.triangle_upper_bound||
+     !Number.isFinite(m.sum_part_volumes)||m.sum_part_volumes<=0||
+     !Array.isArray(e.parts)||e.parts.length!==parts.length||
+     !Array.isArray(e.recipe.parts)||e.recipe.parts.length!==parts.length||
+     !Array.isArray(result.views)||result.views.length!==4||
+     result.views.some((v,i)=>v.direction!==foundationExtrusionOrder[i]||
+       !assemblySame(v.rect,[(i%2)*request.size,Math.floor(i/2)*request.size,request.size,request.size]))||
+     a?.media_type!=="image/png"||a.width!==2*request.size||a.height!==2*request.size||
+     !Number.isSafeInteger(a.bytes)||a.bytes<=0||typeof a.base64!=="string"||
+     a.base64.length!==4*Math.ceil(a.bytes/3)||!/^[a-f0-9]{64}$/.test(a.sha256||""))
+    throw Error("Recibo de montagem incompatível.");
+  for(let i=0;i<parts.length;i++){
+    const p=parts[i],r=e.parts[i],n=e.recipe.parts[i],s=p.source;
+    const kind=s.shape_boolean?"booleanPrism":s.region?"regionPrism":"polygonSolid";
+    const depth=kind==="polygonSolid"?(n.center?.[1]??0):(n.depthCenter??0);
+    if(r.id!==p.id||n.id!==p.id||r.kind!==kind||n.kind!==kind||
+       r.depth_center!==p.depth_center||depth!==p.depth_center||n.thickness!==s.thickness||
+       r.metrics?.closed_edge_incidence!==true||!Number.isSafeInteger(r.metrics.triangles)||r.metrics.triangles<=0||
+       !assemblySame(e.recipe.materials?.[n.material],s.color))
+      throw Error("Recibo incompatível para peça "+p.id+".");
+  }
+  if(e.parts.reduce((sum,p)=>sum+p.metrics.triangles,0)!==m.triangles)throw Error("Contagem de triângulos incompatível.");
+}
+async function foundationAssemblyRender(){
+  if(!foundationAssemblyCaps)return;
+  return foundationCall(async check=>{
+    const cap=foundationAssemblyCaps,request=foundationAssemblyRequest();
+    foundationAssemblyClear();foundationMessage("Renderizando montagem por CPU...");
+    const result=await api("foundation-assembly-preview",request);
+    check();foundationAssemblyValidate(result,request,cap);
+    foundationAssemblyResult=result;
+    $("foundationAssemblyImage").src="data:image/png;base64,"+result.atlas.base64;
+    const m=result.assembly.metrics,warnings=result.views.filter(v=>!v.alpha_bbox||v.touches_frame).map(v=>v.direction);
+    $("foundationAssemblySummary").textContent=m.part_count+" peças · "+m.triangles+" triângulos · soma dos volumes "+
+      m.sum_part_volumes.toPrecision(5)+(warnings.length?" · revise enquadramento: "+warnings.join(", "):" · revisão visual necessária");
+    $("foundationAssemblyResult").hidden=false;
+    for(const id of assemblyDownloads)$(id).disabled=false;
+    foundationMessage("Montagem renderizada; sem validação de colisões.");
+  });
+}
+function assemblyAction(fn){try{fn();}catch(e){foundationMessage(e.message);}}
+$("foundationAssemblyAdd").addEventListener("click",()=>assemblyAction(()=>foundationAssemblyCapture(false)));
+$("foundationAssemblyReplace").addEventListener("click",()=>assemblyAction(()=>foundationAssemblyCapture(true)));
+$("foundationAssemblyApply").addEventListener("click",()=>assemblyAction(foundationAssemblyApply));
+$("foundationAssemblyParts").addEventListener("change",()=>{foundationAssemblySelected=$("foundationAssemblyParts").value;foundationAssemblyList();});
+$("foundationAssemblyRemove").addEventListener("click",()=>{
+  if(foundationBusy||!foundationAssemblyCaps)return;
+  foundationAssemblyParts=foundationAssemblyParts.filter(p=>p.id!==foundationAssemblySelected);
+  foundationAssemblyClear();foundationAssemblyList();
+});
+$("foundationAssemblyClear").addEventListener("click",()=>{
+  if(foundationBusy||!foundationAssemblyCaps)return;
+  foundationAssemblyParts=[];foundationAssemblySelected=null;foundationAssemblyClear();foundationAssemblyList();
+});
+for(const id of assemblyCameraIds)$(id).addEventListener("input",foundationAssemblyClear);
+$("foundationAssemblyRender").addEventListener("click",foundationAssemblyRender);
+$("foundationAssemblyPNG").addEventListener("click",()=>assemblyAction(()=>{
+  const r=foundationAssemblyResult;if(r)downloadBlob(volumeArtifactBlob(r.atlas),"assembly-"+r.atlas.sha256.slice(0,12)+".png");
+}));
+$("foundationAssemblyJSON").addEventListener("click",()=>{
+  const r=foundationAssemblyResult;if(r)downloadBlob(jsonBlob(r.assembly.recipe),"assembly-"+r.assembly.recipe_sha256.slice(0,12)+".json");
+});
+$("foundationAssemblyReplay").addEventListener("click",()=>{
+  const r=foundationAssemblyResult;if(r)downloadBlob(jsonBlob(r.request),"assembly-request-"+r.assembly.source_sha256.slice(0,12)+".json");
 });

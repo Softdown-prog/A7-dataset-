@@ -307,3 +307,10 @@ O atlas RGBA 2x2 usa o mesmo z-buffer para todas. O recibo preserva
 a receita nativa e informa contagens e soma de volumes, não união
 volumétrica. Consulte GEOMETRY_AUTHORING.md. Controles no editor
 serão adicionados em 4C.2.
+
+#### Editor de montagem (4C.2)
+
+Selecione uma camada fechada, ajuste a extrusão e adicione uma cópia.
+Repita para outras peças. Edite e aplique centro Y, espessura, ID e cor.
+Renderize com câmera única e baixe o atlas, receita ou pedido JSON.
+A montagem é independente da composição 2D e fica em memória.

@@ -53,3 +53,8 @@
 #foundationExtrusionFields input,#foundationExtrusionFields select{width:100%;min-width:0}
 #foundationExtrusionImage{width:100%;max-width:512px;image-rendering:pixelated}
 #foundationExtrusionResult[hidden]{display:none}
+
+#foundationAssemblyFields{margin-top:18px;min-width:0}
+#foundationAssemblyFields input,#foundationAssemblyFields select{width:100%;min-width:0}
+#foundationAssemblyImage{width:100%;max-width:512px;image-rendering:pixelated}
+#foundationAssemblyResult[hidden]{display:none}
