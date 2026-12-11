@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "articulation",
+      "task": "articulation",
+      "params": {
+        "schema": "A7_ARTICULATION_REQUEST_V1",
+        "train_seeds": [
+          6001,
+          6002,
+          6003,
+          6004
+        ],
+        "validation_seeds": [
+          9601
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}

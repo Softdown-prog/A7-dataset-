@@ -116,3 +116,5 @@ A7_RELATION_CORPUS_V1 / A7_RELATION_SAMPLE_V1: interseções e regiões de retâ
 A7_VOLUME_CORPUS_V1 / A7_VOLUME_SAMPLE_V1 / A7_CONVEX_SOLID_PROJECTION_V1: sólidos convexos e projeção ortográfica, [contrato](GEOMETRY_VOLUME.md).
 
 A7_ASSEMBLY_CORPUS_V1 / A7_ASSEMBLY_SAMPLE_V1 / A7_SEMANTIC_ASSEMBLY_V1: composição de partes e contatos, [contrato](GEOMETRY_ASSEMBLIES.md).
+
+A7_ARTICULATION_CORPUS_V1 / A7_ARTICULATION_SAMPLE_V1 / A7_PLANAR_ARTICULATION_V1: cinemática direta planar e comprimentos preservados, [contrato](GEOMETRY_ARTICULATION.md).

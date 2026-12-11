@@ -43,3 +43,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 005 — objetos e estruturas compostos
 
 [Contrato](GEOMETRY_ASSEMBLIES.md): 1000 exemplos solicitados (800/200), dez famílias com hierarquia, contatos e extrusão por parte. Lote 004 confirmado no run 48687743629; total confirmado 4000. Sem imagens, não contar lote 005 antes do recibo.
+
+## Lote 006 — anatomia articulada e criaturas
+
+[Contrato](GEOMETRY_ARTICULATION.md): 1000 exemplos solicitados (800/200), dez famílias de esqueletos e poses. Lote 005 confirmado no run 48689631721, artifact 16476186223; total confirmado 5000. Não contar lote 006 antes do recibo. Sem treino.

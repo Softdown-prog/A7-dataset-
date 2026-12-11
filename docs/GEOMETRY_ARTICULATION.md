@@ -1,0 +1,9 @@
+# Lote 006 — articulação planar e criaturas (V0.9.5)
+
+A7_ARTICULATION_CORPUS_V1 / A7_ARTICULATION_SAMPLE_V1 / A7_PLANAR_ARTICULATION_V1. Pedido de 1000 exemplos (800 treino, 200 validação), dez topologias/proporções esquemáticas: humanoide, humanoide robusto, quadrúpede, bípede alado, quadrúpede alado, serpente, aracnídeo, inseto, hidra e peixe. Humanoides compartilham topologia; outras famílias também reutilizam cadeias. Não são dez anatomias biologicamente validadas.
+
+Entrada: família, escala global, multiplicadores de comprimento por osso [.9,1.1] e deslocamentos angulares locais [-.18,.18] rad. A tabela original LAYOUTS fixa as proporções base e a hierarquia. Alvo: juntas de repouso e pose em coordenadas normalizadas XY (Y para baixo), árvore de ossos, comprimentos, ângulos relativos ao pai, limites de deslocamento e caminhos Canvas moveTo/lineTo. Raiz fixa (.5,.5); cinemática direta preserva comprimentos e contatos exatos nos pivôs. Não confundir limites sintéticos de deslocamento com limites articulares anatômicos reais. Sem IK, colisão, pele, volume, RGB, sprites, espelhamento de vistas ou animação temporal. Não comprova aprendizagem: a tarefa tem solução analítica. Proveniência/seed e alvo não são features de entrada.
+
+Seeds 6001–6004 e 9601 disjuntas; validação intra-domínio, não OOD. Deduplicação exata de entradas e amostras dentro do lote, hash e regeneração de cada split sem abrir o outro. Sem promoção nem treino. Plano workers/plans/curriculum-006.json, worker articulation e index; workflow Geometry curriculum batch 006, recibos/artefato por 30 dias.
+
+Lote 005 confirmado: run 48689631721, artifact 16476186223, 800/200, SHA-256 train bff26e3e641c405437a488dc60f232842ad181a7398284cb4588d8ad306dc245 e validation 1666f26600109db9cea9ada89ad3ef1f5e711d49e71cbf19c9e5daaf4e9754f0. Próximo: verificar lote 006 e estender anatomia a contornos segmentados e restrições de pose, depois vegetação e terrenos.
