@@ -6,3 +6,12 @@
 .volume-check{display:flex;align-items:center;gap:8px}
 #volumeOverview{max-width:384px}#volumeManifest{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
 @media(max-width:620px){.volume-inputs{padding:10px}}
+
+#volumeResult{min-width:0}
+.volume-atlas-scroll{max-width:100%;overflow:auto;max-height:480px;border:1px solid #506274;border-radius:6px}
+#volumeAtlas{display:block;width:auto;max-width:none;height:auto;aspect-ratio:auto;border:0}
+#volumeAtlasScroll[hidden],#volumeInspector[hidden],#volumeResult[hidden]{display:none}
+#volumeFrameCanvas{display:block;width:min(100%,320px);height:auto;image-rendering:pixelated;border:1px solid #506274;background:repeating-conic-gradient(#2b3947 0% 25%,#202b37 0% 50%) 0 0/24px 24px}
+#volumeFileSizes,#volumeFrameInfo{overflow-wrap:anywhere}
+
+#volumeAnimation{min-width:0}.volume-atlas-scroll{min-width:0;width:100%}

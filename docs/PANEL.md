@@ -97,7 +97,20 @@ a prévia anterior. A interface exibe o GIF real e o manifesto, sem aprovação.
 O limite de formato HTTP de 1 MiB é verificado no navegador e no servidor;
 o motor mantém sua faixa nativa de resolução, sem redução de qualidade.
 A interface aceita arquivos locais: não depende de examples/ estar copiado
-no Docker. Não instala presets no servidor. A visualização detalhada do
-atlas e os downloads da animação, bem como comparação antes/depois, são
-etapas seguintes. A resposta ainda carrega o ZIP em memória, mesmo que
-o navegador ainda não ofereça seu download. Sem deploy ou homologação.
+no Docker. Não instala presets no servidor.
+
+### Inspeção e download
+
+Após gerar, o painel exibe o GIF e a spritesheet RGBA original com rolagem
+em tamanho nativo. Selecione uma direção e um quadro (ou anterior/próximo)
+para inspecionar o recorte do atlas pelo manifesto, sem nova chamada ao
+motor. Os botões baixam os bytes originais do PNG, GIF e ZIP; o manifesto
+JSON é exportado separadamente. O ZIP contém os PNGs individuais originais
+e máscaras opcionais. A inspeção por canvas não constitui um novo PNG
+original. O painel confere a estrutura do manifesto, dimensões do atlas
+e tamanho Base64; SHA256 vem do servidor, não é recalculado no navegador.
+O ZIP permanece em memória até alteração de parâmetros ou nova renderização.
+Se o navegador não conseguir decodificar um atlas muito grande, a inspeção
+fica indisponível, mas os downloads continuam disponíveis. Não há redução
+automática da resolução. Comparação antes/depois segue pendente.
+Sem deploy ou homologação.

@@ -39,6 +39,29 @@
     <h3>Prévia em quatro direções</h3>
     <img id="volumeOverview" alt="GIF de revisão do movimento nas quatro direções">
     <p id="volumeSummary"></p>
+    <h3>Spritesheet RGBA original</h3>
+    <div id="volumeAtlasScroll" class="volume-atlas-scroll" tabindex="0" aria-label="Spritesheet com rolagem">
+      <img id="volumeAtlas" alt="Atlas com quatro linhas de direção e todos os quadros">
+    </div>
+    <div id="volumeInspector" hidden>
+      <h3>Inspeção de quadro</h3>
+      <div class="fields">
+        <label>Direção <select id="volumeViewDirection"></select></label>
+        <label>Quadro <input id="volumeViewFrame" type="number" min="1" max="1" value="1" step="1"></label>
+      </div>
+      <button id="volumePreviousFrame" type="button">Anterior</button>
+      <button id="volumeNextFrame" type="button">Próximo</button>
+      <output id="volumeFrameInfo" aria-live="polite"></output>
+      <canvas id="volumeFrameCanvas" width="1" height="1" aria-label="Quadro selecionado da spritesheet"></canvas>
+    </div>
+    <output id="volumeInspectStatus" role="status"></output>
+    <h3>Arquivos da prévia</h3>
+    <p id="volumeFileSizes"></p>
+    <button id="volumeDownloadAtlas" type="button" disabled>Baixar PNG original</button>
+    <button id="volumeDownloadGif" type="button" disabled>Baixar GIF</button>
+    <button id="volumeDownloadZip" type="button" disabled>Baixar ZIP completo</button>
+    <button id="volumeDownloadManifest" type="button" disabled>Baixar manifesto JSON</button>
+    <p>O ZIP inclui os PNGs individuais originais, receitas e máscaras (quando solicitadas). O quadro isolado acima é uma inspeção do atlas, não uma nova renderização.</p>
     <details><summary>Manifesto de exportação</summary><pre id="volumeManifest"></pre></details>
   </div>
   <p>Sem gravação no dataset, treinamento ou aprovação automática.</p>

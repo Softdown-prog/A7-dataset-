@@ -147,3 +147,19 @@ budget and native size range. One new unittest verifies template mounting,
 unique controls, CSP and static API wiring; no browser execution, tests,
 CI or deployment performed. Detailed atlas, frame inspection and downloads
 remain next, then paired comparison UI and functional/visual homologation.
+
+## Phase 2e.3 — atlas inspection and original artifact downloads
+
+Extended the existing browser animation lab with native scrollable RGBA
+atlas, direction/frame selection, previous/next controls and canvas
+inspection of the corresponding manifest cell. Original PNG, GIF and ZIP
+payloads download without re-rendering or re-encoding; a separate JSON
+manifest download is provided. Individual original PNGs and masks remain
+in ZIP, not reconstructed from canvas. Validate response shape, timeline,
+row order, encoded length and decoded byte count on download; server
+SHA256 is retained in payload, not verified client-side. If a browser
+cannot decode a very large atlas, preserve original downloads. Stale
+results and download controls clear with input edits; no new API, library
+write or dependency. Expanded template/static wiring unittest. No CI,
+local tests, browser run or deployment in this session. Next: comparison
+and diagnostic API/UI, then functional and visual homologation.

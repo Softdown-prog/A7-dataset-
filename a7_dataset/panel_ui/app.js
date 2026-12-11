@@ -182,9 +182,20 @@ bind("directionExport",async()=>{
 
 
 // Native volumetric animation lab. All renders use the authenticated API.
-let volumeCaps=null, volumeBusy=false, volumeClips=[];
+let volumeCaps=null, volumeBusy=false, volumeClips=[], volumeResultData=null;
+const volumeDownloadIds=["volumeDownloadAtlas","volumeDownloadGif","volumeDownloadZip","volumeDownloadManifest"];
 const volumeMessage=s=>{$("volumeStatus").textContent=s;};
 function volumeClear(){
+  volumeResultData=null;
+  volumeDownloadIds.forEach(id=>$(id).disabled=true);
+  $("volumeInspector").hidden=true;
+  $("volumeAtlas").removeAttribute("src");
+  $("volumeAtlasScroll").hidden=false;
+  $("volumeFrameCanvas").width=1;
+  $("volumeFrameCanvas").height=1;
+  $("volumeFrameInfo").textContent="";
+  $("volumeInspectStatus").textContent="";
+  $("volumeFileSizes").textContent="";
   $("volumeResult").hidden=true;
   $("volumeOverview").removeAttribute("src");
   $("volumeSummary").textContent="";
@@ -280,6 +291,130 @@ for(const [fileId,target] of [["volumeRecipeFile","volumeRecipe"],["volumeClipsF
     finally{input.value="";volumeSetBusy(false);}
   });
 }
+// Keep original encoded artifacts for downloads; decoding occurs only when requested.
+function volumeValidateArtifact(payload,media){
+  if(!payload||payload.media_type!==media||typeof payload.base64!=="string"||
+     !Number.isSafeInteger(payload.bytes)||payload.bytes<=0||
+     typeof payload.sha256!=="string"||!/^([0-9a-f]{64})$/.test(payload.sha256))
+    throw Error("Artefato de exportação inválido: "+media);
+  const encoded=payload.base64;
+  if(encoded.length!==4*Math.ceil(payload.bytes/3))
+    throw Error("Tamanho Base64 incompatível.");
+}
+function volumeValidateAtlas(manifest,clip,size){
+  if(manifest.contract!=="A7_VOLUME_ANIMATION_PREVIEW_V1"||
+     manifest.frameCount!==clip.frameCount||manifest.frameDurationMs!==clip.frameDurationMs||
+     manifest.loop!==clip.loop||manifest.artApproved!==false||manifest.runtimePromotion!==false||
+     !Array.isArray(manifest.rowOrder)||manifest.rowOrder.join(",")!=="south,east,north,west"||
+     !Number.isInteger(size)||size<32||size>1024||
+     !Number.isInteger(manifest.frameCount)||manifest.frameCount<4||manifest.frameCount>32)
+    throw Error("Manifesto do atlas incompatível.");
+  for(const direction of manifest.rowOrder){
+    const frames=manifest.directions?.[direction];
+    if(!Array.isArray(frames)||frames.length!==manifest.frameCount||
+       frames.some(name=>typeof name!=="string"||!name.endsWith(".png")))
+      throw Error("Lista de quadros inválida.");
+  }
+}
+function volumeDrawFrame(){
+  const m=volumeResultData?.manifest;
+  if(!m||$("volumeInspector").hidden)return;
+  const atlas=$("volumeAtlas"),direction=$("volumeViewDirection").value;
+  const row=m.rowOrder.indexOf(direction),field=$("volumeViewFrame");
+  const frame=Number(field.value);
+  const valid=row>=0&&field.value.trim()&&Number.isInteger(frame)&&frame>=1&&frame<=m.frameCount;
+  $("volumePreviousFrame").disabled=!valid||frame<=1;
+  $("volumeNextFrame").disabled=!valid||frame>=m.frameCount;
+  const canvas=$("volumeFrameCanvas");
+  canvas.width=m.size;canvas.height=m.size;
+  if(!valid){
+    $("volumeFrameInfo").textContent="Selecione um quadro entre 1 e "+m.frameCount+".";
+    return;
+  }
+  const ctx=canvas.getContext("2d");
+  if(!ctx)throw Error("Canvas indisponível neste navegador.");
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(atlas,(frame-1)*m.size,row*m.size,m.size,m.size,0,0,m.size,m.size);
+  $("volumeFrameInfo").textContent=directionLabels[direction]+" · "+frame+"/"+m.frameCount+
+    " · "+m.directions[direction][frame-1]+" · "+m.size+" × "+m.size+" px";
+}
+function volumeFrameChanged(){
+  try{volumeDrawFrame();}
+  catch(e){$("volumeInspectStatus").textContent=e.message;}
+}
+for(const id of ["volumeViewDirection","volumeViewFrame"])
+  $(id).addEventListener("input",volumeFrameChanged);
+for(const [id,delta] of [["volumePreviousFrame",-1],["volumeNextFrame",1]]){
+  $(id).addEventListener("click",()=>{
+    const m=volumeResultData?.manifest;
+    if(!m)return;
+    const field=$("volumeViewFrame"),next=Number(field.value)+delta;
+    if(Number.isInteger(next)&&next>=1&&next<=m.frameCount){field.value=String(next);volumeFrameChanged();}
+  });
+}
+async function volumeShowResult(result){
+  volumeResultData=result;
+  const m=result.manifest,atlas=$("volumeAtlas");
+  $("volumeOverview").src="data:image/gif;base64,"+result.overview.base64;
+  $("volumeSummary").textContent=m.id+" · "+m.frameCount+
+    " quadros por direção · "+m.size+" px · revisão artística necessária.";
+  $("volumeManifest").textContent=JSON.stringify(m,null,2);
+  const bytes=n=>new Intl.NumberFormat("pt-BR").format(n)+" bytes";
+  $("volumeFileSizes").textContent="PNG: "+bytes(result.spritesheet.bytes)+
+    " · GIF: "+bytes(result.overview.bytes)+" · ZIP: "+bytes(result.bundle.bytes);
+  $("volumeResult").hidden=false;
+  volumeDownloadIds.forEach(id=>$(id).disabled=false);
+  // Image decoding may fail at browser-specific maximum atlas dimensions.
+  // Preserve the original downloads even when inspection is unsupported.
+  atlas.src="data:image/png;base64,"+result.spritesheet.base64;
+  try{
+    await atlas.decode();
+    if(atlas.naturalWidth!==m.size*m.frameCount||atlas.naturalHeight!==m.size*m.rowOrder.length)
+      throw Error("Dimensões do PNG não correspondem ao manifesto.");
+    options($("volumeViewDirection"),m.rowOrder);
+    for(const option of $("volumeViewDirection").options)
+      option.textContent=directionLabels[option.value];
+    $("volumeViewFrame").max=String(m.frameCount);
+    $("volumeViewFrame").value="1";
+    $("volumeInspector").hidden=false;
+    volumeDrawFrame();
+  }catch(e){
+    $("volumeInspector").hidden=true;
+    $("volumeAtlasScroll").hidden=true;
+    atlas.removeAttribute("src");
+    $("volumeInspectStatus").textContent="Não foi possível inspecionar o atlas neste navegador: "+
+      e.message+". Os downloads originais permanecem disponíveis.";
+  }
+}
+function volumeArtifactBlob(payload){
+  // Decode on demand, in chunks aligned to Base64 quartets.
+  const chunks=[];
+  let total=0;
+  for(let i=0;i<payload.base64.length;i+=65536){
+    const raw=atob(payload.base64.slice(i,i+65536)),bytes=new Uint8Array(raw.length);
+    for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j);
+    chunks.push(bytes);total+=bytes.length;
+  }
+  if(total!==payload.bytes)throw Error("Tamanho do arquivo não corresponde ao recibo.");
+  return new Blob(chunks,{type:payload.media_type});
+}
+for(const [id,key,suffix] of [
+  ["volumeDownloadAtlas","spritesheet","-spritesheet.png"],
+  ["volumeDownloadGif","overview","-overview.gif"],
+  ["volumeDownloadZip","bundle","-preview.zip"]
+]){
+  $(id).addEventListener("click",()=>{
+    try{
+      if(!volumeResultData)throw Error("Gere a prévia primeiro.");
+      const payload=volumeResultData[key];
+      downloadBlob(volumeArtifactBlob(payload),volumeResultData.manifest.id+suffix);
+    }catch(e){volumeMessage(e.message);}
+  });
+}
+$("volumeDownloadManifest").addEventListener("click",()=>{
+  if(volumeResultData)downloadBlob(jsonBlob(volumeResultData.manifest),
+    volumeResultData.manifest.id+"-animation.json");
+});
 $("volumeForm").addEventListener("submit",async event=>{
   event.preventDefault();
   if(volumeBusy||!volumeCaps)return;
@@ -304,11 +439,11 @@ $("volumeForm").addEventListener("submit",async event=>{
        result.manifest?.id!==clip.id||result.manifest.size!==size||
        result.overview?.media_type!=="image/gif"||typeof result.overview.base64!=="string")
       throw Error("Resposta incompatível com a prévia solicitada.");
-    $("volumeOverview").src="data:image/gif;base64,"+result.overview.base64;
-    $("volumeSummary").textContent=result.manifest.id+" · "+result.manifest.frameCount+
-      " quadros por direção · "+size+" px · revisão artística necessária.";
-    $("volumeManifest").textContent=JSON.stringify(result.manifest,null,2);
-    $("volumeResult").hidden=false;
+    volumeValidateAtlas(result.manifest,clip,size);
+    volumeValidateArtifact(result.spritesheet,"image/png");
+    volumeValidateArtifact(result.overview,"image/gif");
+    volumeValidateArtifact(result.bundle,"application/zip");
+    await volumeShowResult(result);
     volumeMessage("Prévia gerada; ainda não aprovada.");
   }catch(e){volumeClear();volumeMessage(e.message);}
   finally{volumeSetBusy(false);}

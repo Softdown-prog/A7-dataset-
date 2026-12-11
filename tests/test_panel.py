@@ -102,7 +102,11 @@ class PanelTests(unittest.TestCase):
             for id_ in ("volumeForm","volumeInputs","volumeRecipeFile","volumeRecipe",
                         "volumeClipsFile","volumeClips","volumeClip","volumeSize",
                         "volumeUseMasks","volumeMaskFile","volumeMaskSpec","volumeRender",
-                        "volumeStatus","volumeResult","volumeOverview","volumeManifest"):
+                        "volumeStatus","volumeResult","volumeOverview","volumeManifest",
+                        "volumeAtlasScroll","volumeAtlas","volumeInspector","volumeViewDirection",
+                        "volumeViewFrame","volumePreviousFrame","volumeNextFrame","volumeFrameCanvas",
+                        "volumeFrameInfo","volumeInspectStatus","volumeFileSizes","volumeDownloadAtlas",
+                        "volumeDownloadGif","volumeDownloadZip","volumeDownloadManifest"):
                 with self.subTest(id=id_):
                     self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
@@ -114,6 +118,11 @@ class PanelTests(unittest.TestCase):
             self.assertEqual(script.status_code,200)
             self.assertIn(b'api("volume-animation-preview",request)',script.data)
             self.assertIn(b'data:image/gif;base64,',script.data)
+            self.assertIn(b'data:image/png;base64,',script.data)
+            self.assertIn(b'ctx.drawImage(atlas,(frame-1)*m.size,row*m.size',script.data)
+            self.assertIn(b'downloadBlob(volumeArtifactBlob(payload)',script.data)
+            for id_ in ("volumeDownloadAtlas","volumeDownloadGif","volumeDownloadZip","volumeDownloadManifest"):
+                self.assertIn(('id="'+id_+'" type="button" disabled').encode(),page.data)
             self.assertFalse(root.exists())
 
     def test_template_relocation_and_existing_sqlite(self):
