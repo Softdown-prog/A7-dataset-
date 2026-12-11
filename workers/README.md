@@ -39,3 +39,5 @@ Plano curriculum-008: index + vegetation (1000 lições de hierarquias de planta
 Plano curriculum-009: index + relief (1000 lições de rochas e terrenos). Workflow Geometry curriculum batch 009 somente manual; sem treino.
 
 Plano curriculum-010: index + composition (1000 lições de cenas com restrições). Workflow manual; sem treino.
+
+Plano curriculum-011: index + union_contours (1000 lições de união ortogonal). Workflow manual; sem treino.

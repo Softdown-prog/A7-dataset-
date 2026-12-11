@@ -291,3 +291,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 
 - [Composições com restrições V0.9.9](docs/GEOMETRY_COMPOSITION.md): lote 010 de 1000 exemplos planejados de cenas, contatos e espaços livres.
 - [Plano de escala](docs/DATASET_SCALE.md): 100 mil a 3 milhões, expansão condicionada a diversidade, auditoria e avaliação.
+
+- [União de contornos V0.9.10](docs/GEOMETRY_UNION_CONTOURS.md): lote 011, 1000 exemplos planejados de união ortogonal exata, com cavidades e anéis.

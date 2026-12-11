@@ -63,3 +63,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 010 — composições avançadas
 
 [Contrato](GEOMETRY_COMPOSITION.md): 1000 exemplos planejados (800/200) de dez cenas com contatos, grupos, simetria e espaços livres. Dez lotes implementados, 10 mil planejados; total confirmado 6000, 007–010 sem recibo. Próxima meta de 1–3 milhões descrita em [DATASET_SCALE.md](DATASET_SCALE.md). Sem treino.
+
+## Lote 011 — união de contornos
+
+[Contrato](GEOMETRY_UNION_CONTOURS.md): 1000 exemplos planejados (800/200) de dez topologias ortogonais, anéis simplificados e cavidades, sem curvas. Total planejado 11000; confirmado 6000, 007–011 sem recibo. Workflow manual.

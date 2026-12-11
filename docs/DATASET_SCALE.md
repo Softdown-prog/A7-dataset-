@@ -36,3 +36,7 @@ A distribuição é hipótese inicial, ajustar por ablação, cobertura e ganho 
 - Relatórios separados por capacidade, métricas de acerto geométrico, diversidade, baselines, erros por família e qualidade visual; avaliação do treinador pela frente responsável. Sem promoção automática.
 
 Este documento é planejamento: não implementa sharding, agendamento, render sob demanda nem treinamento. Nenhuma geração de milhões iniciada. Próxima implementação recomendada: catálogo de topologias e planejador de shards com auditoria, primeiro piloto de 100 mil após validação dos dez lotes.
+
+## Extensão exploratória (50–100 milhões)
+
+O proprietário levantou a possibilidade de 50–100 milhões, sem fixar nova quota. Priorizar inventário de cobertura Terrania, famílias e topologias originais, não multiplicar seeds para alcançar um número. 10/50/100 milhões são hipóteses após os marcos menores, condicionadas a ganho, custo e capacidade; não autorizam geração maciça. A 10 KB por exemplo, 100 milhões representam 1 TB decimal bruto. Avaliar geração determinística sob demanda, shards, deduplicação persistente e orçamento antes de escalar. Lote 011 amplia as operações de contorno, não implementa o sistema de escala.

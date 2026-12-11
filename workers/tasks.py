@@ -45,6 +45,9 @@ def validate(task,params):
     elif task=="composition":
         from a7_dataset.geometry_composition import config
         config(params)
+    elif task=="union_contours":
+        from a7_dataset.geometry_union_contours import config
+        config(params)
     elif task=="geometry":
         from a7_dataset.geometry_first import config
         require(set(params)=={"profiles","train_seeds","validation_seeds","count","size"},
@@ -151,6 +154,12 @@ def execute(task,params,out):
         meta=c.build(params,payload)
         checks={s:c.verify(payload,s) for s in c.SPLITS}
         return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
+    if task=="union_contours":
+        from a7_dataset import geometry_union_contours as u
+        payload=out/"corpus"
+        meta=u.build(params,payload)
+        checks={s:u.verify(payload,s) for s in u.SPLITS}
+        return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
     if task=="geometry":
         from a7_dataset import geometry_first as g
         payload=out/"corpus"
@@ -178,6 +187,7 @@ CATALOG={
     "vegetation":"Generate and verify rooted plant hierarchies and closed contours",
     "relief":"Generate and verify 2.5D height surfaces and contours",
     "composition":"Generate and verify constrained planar scenes",
+    "union_contours":"Generate and verify exact orthogonal union contour lessons",
     "geometry":"Generate and verify geometry-first corpus",
     "quality":"Generate existing train-only quality review matrix",
 }

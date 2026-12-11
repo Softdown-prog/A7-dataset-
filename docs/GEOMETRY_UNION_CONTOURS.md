@@ -1,0 +1,15 @@
+# Lote 011 — união de contornos ortogonais (V0.9.10)
+
+Referência conceitual consultada: [Skia PathOps README](https://github.com/fonttools/skia-pathops/blob/c11e91f442462d1efc1a45d76c76ae9e74aa0de4/README.md), [testes (nomes e escopo)](https://github.com/fonttools/skia-pathops/blob/c11e91f442462d1efc1a45d76c76ae9e74aa0de4/tests/pathops_test.py) e [licença BSD de três cláusulas](https://github.com/fonttools/skia-pathops/blob/c11e91f442462d1efc1a45d76c76ae9e74aa0de4/LICENSE). A ideia estudada é operação de região seguida por contorno fechado simplificado, incluindo cavidades e orientação. Implementação independente em stdlib Python, sem copiar código, exemplos, pesos ou testes externos; sem vincular Skia. Não é uma reprodução do algoritmo geral do Skia nem comparação numérica contra ele.
+
+Contrato A7_UNION_CONTOUR_REQUEST_V1, A7_UNION_CONTOUR_CORPUS_V1, A7_UNION_CONTOUR_SAMPLE_V1, A7_ORTHOGONAL_UNION_V1. Entrada somente operação, grade 1000, retângulos inteiros fechados (1 a 32, dimensões positivas). A grade é unidade de coordenadas, não resolução raster. Alvo: anéis orientados de contorno, comandos Canvas 2D com fill_rule nonzero, área exata e perímetro por anel. A compressão de coordenadas usa apenas bordas dos operandos; células analíticas cobertas são unidas, arestas internas opostas canceladas, ciclos externos e internos traçados e pontos colineares removidos. Área assinada positiva em coordenadas y-down indica externo; negativa indica cavidade. Ordem e ponto inicial canônicos; união independente da ordem dos operandos. Sem linhas de costura internas. Contato por vértice com grau de fronteira maior que dois é rejeitado explicitamente; não há suporte a curvas, diagonais, pinças, autointerseções arbitrárias, offset ou raster. Não afirmar que esta etapa funde os tubos Bézier do lote 007.
+
+Dez topologias originais: L, T, cruz, escada, moldura aberta, moldura fechada, duas janelas, ilhas separadas, sobreposição e contenção. Variações por espaçamento de nós inteiros, sem confundir 1000 exemplos com 1000 topologias. Entrada não contém família esperada, medidas nem anéis do alvo. Família é metadado de avaliação. 1000 exemplos planejados, 800 treino (11001–11004), 200 validação (11901), 20 por família/grupo. Separação intra-domínio por seed; hash e rejeição de duplicatas exatas, replay isolado por split. Testes previstos de ocupação por ponto independente em pequenas coordenadas, área, cavidades, simplificação, contatos, invariância de ordem, replay e adulteração.
+
+```sh
+python -m unittest discover -s tests -p test_geometry_union_contours.py -v
+python -m workers.pool run --plan workers/plans/curriculum-011.json --output out/curriculum-011
+python -m workers.pool status --output out/curriculum-011 --verify
+```
+
+Workflow manual, Python 3.11, CPU. Nenhuma execução de CI solicitada, sem geração/treino/promoção. 6000 exemplos confirmados previamente; 5000 planejados dos lotes 007–011 aguardam recibo. Próximas etapas: offsets e interseções de curvas; cavidades curvas e suavização orgânica depois. Inventário de lacunas do Terrania e sharding permanecem frentes futuras separadas.
