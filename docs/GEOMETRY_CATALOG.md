@@ -12,3 +12,7 @@ python -m unittest discover -s tests -p test_geometry_catalog.py -v
 ```
 
 Sem CI, treinamento ou execução massiva. Total planejado 18600, confirmado anteriormente 6000. Ainda falta validação Python dos lotes pendentes, medição de custo, paralelismo e índice persistente entre releases. Próximo: roupas e composição reutilizável; prioridade validar antes de escalar.
+
+## Revisão opcional do lote 018 — candidato V2
+
+`python -m a7_dataset.geometry_staff_refinement --family ivy --seed 18001 --index 0` retorna comparação JSON do mesmo exemplo V1 com candidato V2, restrita aos grupos de treino 18001–18004 e índices 0–19. V1 permanece intacto; não entra no catálogo de corpus nem altera contagem. Seis camadas: haste, coroa com arredondamento seletivo, ornamento, gema interna e duas faixas. Os extremos da base da coroa permanecem agudos para preservar contato. Contenção por winding e interseção exatas, gema afastada de triângulos dos cantos, detalhes da haste não sobrepostos. Sem raster, cor/material, ramificações curvas na haste ou aprovação. Pré-checagem JS das cinco coroas; suíte Python escrita, pendente. Comparação visual e nova revisão antes de promover qualquer candidato.
