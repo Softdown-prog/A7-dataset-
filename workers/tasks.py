@@ -18,6 +18,9 @@ def validate(task,params):
     elif task=="foundations":
         from a7_dataset.foundation_geometry import config
         config(params)
+    elif task=="transforms":
+        from a7_dataset.geometry_transforms import config
+        config(params)
     elif task=="geometry":
         from a7_dataset.geometry_first import config
         require(set(params)=={"profiles","train_seeds","validation_seeds","count","size"},
@@ -70,6 +73,12 @@ def execute(task,params,out):
         meta=f.build(params,payload)
         checks={s:f.verify(payload,s) for s in f.SPLITS}
         return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
+    if task=="transforms":
+        from a7_dataset import geometry_transforms as t
+        payload=out/"corpus"
+        meta=t.build(params,payload)
+        checks={s:t.verify(payload,s) for s in t.SPLITS}
+        return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
     if task=="geometry":
         from a7_dataset import geometry_first as g
         payload=out/"corpus"
@@ -88,6 +97,7 @@ CATALOG={
     "index":"Index Python modules and top-level symbols for agents",
     "tests":"Run existing unit suite and retain logs",
     "foundations":"Generate and verify original Canvas geometry corpus",
+    "transforms":"Generate and verify affine and Bezier relation corpus",
     "geometry":"Generate and verify geometry-first corpus",
     "quality":"Generate existing train-only quality review matrix",
 }

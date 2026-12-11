@@ -108,3 +108,5 @@ A7_GEOMETRY_FIRST_CORPUS_V1 / A7_GEOMETRY_FIRST_SAMPLE_V1 / A7_GEOMETRY_PROGRAM_
 A7_FOUNDATION_CORPUS_V1 / A7_FOUNDATION_SAMPLE_V1 / A7_CANVAS_GEOMETRY_V1: fundamentos geométricos normalizados, [contrato](GEOMETRY_CURRICULUM.md).
 
 A7_DEV_WORKER_PLAN_V1 / A7_DEV_WORKER_RECEIPT_V1 / A7_DEV_WORKER_RUN_V1: execução explícita de tarefas tipadas com recibos, [contrato](../workers/README.md).
+
+A7_TRANSFORM_CORPUS_V1 / A7_TRANSFORM_SAMPLE_V1: relações afins e subdivisão de Bézier, [contrato](GEOMETRY_TRANSFORMS.md).

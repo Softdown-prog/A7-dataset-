@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "transforms",
+      "task": "transforms",
+      "params": {
+        "schema": "A7_TRANSFORM_REQUEST_V1",
+        "train_seeds": [
+          2001,
+          2002,
+          2003,
+          2004
+        ],
+        "validation_seeds": [
+          9201
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}

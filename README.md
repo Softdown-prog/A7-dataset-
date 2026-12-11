@@ -272,3 +272,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Currículo geométrico original V0.8.9](docs/GEOMETRY_CURRICULUM.md): primeiro lote de 1.000 programas Canvas 2D solicitado via Actions, sem imagens.
 
 - [Pool de workers V0.9.0](workers/README.md): tarefas paralelas de indexação, geração, testes e revisão, com recibos e comandos curtos via Actions.
+
+- [Relações geométricas V0.9.1](docs/GEOMETRY_TRANSFORMS.md): lote 002 de mil exemplos com transformações afins e subdivisão Bézier, via pool.

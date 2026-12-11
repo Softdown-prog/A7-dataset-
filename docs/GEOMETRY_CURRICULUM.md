@@ -27,3 +27,7 @@ python -m a7_dataset.foundation_geometry verify --corpus out/foundations --split
 ```
 
 Dot: preservar contrato, desenvolver próximas etapas em módulos separados, não substituir dataset histórico. Medir cobertura semântica e estrutural, não apenas volume. Antes de treinar, verificar compatibilidade com consumidor de programas geométricos. Próxima etapa: transformações com pares entrada/saída e invariantes; depois operações de composição e volume. Sem alterar Asset Forge nesta frente.
+
+## Lote 002 — transformações e subdivisão
+
+[Contrato de relações geométricas](GEOMETRY_TRANSFORMS.md), 1000 exemplos solicitados (800/200). O modelo recebe a forma e uma operação; o alvo contém o resultado matemático. Geração pelo pool de workers. Lote 001 confirmado no run 48679292743, artifact 16471027370. Lote 002 sujeito à confirmação do CI; não contar como gerado antes de verificar o recibo.

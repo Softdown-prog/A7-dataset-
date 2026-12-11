@@ -21,3 +21,5 @@ Cada job possui diretório separado e recibo com PID, duração, resultado, erro
 Falha preserva evidências; run retorna código não zero, sem promoção, sem retry automático, sem sobrescrever diretórios. Interrupção pode deixar summary running ou jobs queued; consulte os recibos, reexecute com novo ID/diretório. Não há retomada automática nem monitor persistente de progresso por amostra. Status verifica hashes existentes, não reexecuta tarefas nem prova aprovação artística. Artefatos temporários por 7 dias. Não misturar dados privados/pesos com estes resultados públicos sintéticos.
 
 Para agentes: use index.json para descobrir arquivos/símbolos e seus números de linha; leia apenas os módulos relevantes. Delegue geração e auditoria aos workers, preserve análise humana e desenho de novas fórmulas. O pool não substitui autorização para commits, geração maior, treino ou promoção.
+
+Plano curriculum-002: index + transforms (1000 relações afins/Bézier). Workflow Geometry curriculum batch 002 dispara somente com pedido explícito no caminho do plano ou execução manual. Recibos do pool e corpus por 30 dias; não treina.
