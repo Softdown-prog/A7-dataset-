@@ -91,3 +91,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 017 — pictogramas de inventário
 
 [Contrato](GEOMETRY_SHARDS.md): 1000 exemplos planejados (800/200), dez perfis abstratos, 50 blocos. 17100 planejados, 6000 confirmados; 007–017 aguardam recibos. CLI manual.
+
+## Lote 018 — cajados e bordões decorativos
+
+[Contrato](GEOMETRY_CATALOG.md): 1500 exemplos planejados (1200/300), 15 perfis em cinco coroas, 75 blocos. 18600 planejados, 6000 confirmados; 007–018 pendentes. CLI manual.

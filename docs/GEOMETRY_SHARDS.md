@@ -17,3 +17,7 @@ python -m a7_dataset.geometry_shards audit --request workers/plans/shards-017.js
 ```
 
 Python 3.11 CPU/stdlib, SQLite da biblioteca padrão. Testes escritos, não executados no GitHub. Nenhuma alteração VPS, treinador, Terrania ou Asset Forge. Próxima fase: testes locais/recibos, medição real e expansão gradual para demais geradores; manter evolução de receitas e ferramentas em paralelo.
+
+## Atualização V0.9.17
+
+Registro ampliado a 18 geradores, catalog e sample; [contrato atualizado](GEOMETRY_CATALOG.md). A exceção do lote 001 preserva deduplicação de programas e condições repetidas. Não retomar diretórios de outra revisão com hash diferente.

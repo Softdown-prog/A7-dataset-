@@ -100,3 +100,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.15: lote 016 implementado via fantasy_bows, onze perfis de ícones de arco e âncoras visuais. 16100 planejados, 6000 confirmados; sem homologação de identidades. Próximo: flechas e acessórios visuais, validação pendente e shards. Sem treino/CI.
 
 - V0.9.16: gerador por blocos V1 e lote 017 (1000 pictogramas planejados). 17100 planejados, 6000 confirmados. Evoluir receitas e ferramenta conjuntamente; próximo validar blocos, benchmark e bordões/roupas. Sem CI/treino.
+
+- V0.9.17: catálogo, geração individual sob demanda, registro de 18 geradores e lote 018 de 1500 exemplos planejados. 18600 planejados, 6000 confirmados. Validação e benchmark pendentes; próximo roupas e composição. Sem CI/treino.

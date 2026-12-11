@@ -16,8 +16,7 @@ from .foundation_geometry import canonical,digest,require,FLAGS,SPLITS
 SCHEMA="A7_SHARD_PLAN_V1"
 RECEIPT="A7_SHARD_RECEIPT_V1"
 AUDIT="A7_SHARD_AUDIT_V1"
-REGISTRY={"smoothing":"geometry_smoothing","fantasy_bows":"geometry_fantasy_bows",
-          "inventory_icons":"geometry_inventory_icons"}
+REGISTRY={"foundations":"foundation_geometry","transforms":"geometry_transforms","relations":"geometry_relations","volume":"geometry_volume","assemblies":"geometry_assemblies","articulation":"geometry_articulation","contours":"geometry_contours","vegetation":"geometry_vegetation","relief":"geometry_relief","composition":"geometry_composition","union_contours":"geometry_union_contours","offsets":"geometry_offsets","bezier_contacts":"geometry_bezier_contacts","curved_cutouts":"geometry_curved_cutouts","smoothing":"geometry_smoothing","fantasy_bows":"geometry_fantasy_bows","inventory_icons":"geometry_inventory_icons","fantasy_staffs":"geometry_fantasy_staffs"}
 MAX_SHARD=10000
 MAX_SHARDS=1000000
 
@@ -86,9 +85,30 @@ def initialize(root,spec):
 def row_bytes(m,d,i):
     row={**m.make(d["family"],d["seed_group"],i),"split":d["split"]}
     require(all(row.get(k) is v for k,v in FLAGS.items()),"unexpected approval")
-    require(row["sample_id"]==digest(canonical({"input":row["input"],"target":row["target"]})),
+    payload=row["target"] if m.__name__.endswith(".foundation_geometry") else {"input":row["input"],"target":row["target"]}
+    require(row["sample_id"]==digest(canonical(payload)),
             "sample identity mismatch")
     return row,canonical(row)+b"\n"
+
+def input_key(m,row):
+    # Foundations condition only on family; repeated conditions are intentional.
+    # Their immutable contract deduplicates target programs, not conditions.
+    return digest(canonical(row["target"] if m.__name__.endswith(".foundation_geometry") else row["input"]))
+
+def catalog():
+    return {"schema":"A7_RECIPE_CATALOG_V1","generators":[
+        {"generator":name,"request_schema":module_for(name).REQUEST,
+         "families":list(module_for(name).FAMILIES),
+         "protocol":"seed_group_in_domain","validated":False}
+        for name in REGISTRY]}
+
+def sample(spec,split,family,group,index):
+    m=checked(spec);q=spec["request"]
+    require(split in SPLITS and family in m.FAMILIES and type(group) is int
+            and group in q[split+"_seeds"] and type(index) is int
+            and 0<=index<q["per_family_per_seed"],"sample outside plan")
+    row,_=row_bytes(m,{"family":family,"seed_group":group,"split":split},index)
+    return {"identity":identity(spec),"row":row,"scope":"single_unaudited_example"}
 
 def receipt(ident,d,n,sha,bytes_written):
     return {"schema":RECEIPT,"plan_sha256":ident["plan_sha256"],
@@ -108,7 +128,7 @@ def verify_one(root,ident,m,d,db=None):
             if db is not None:
                 try:
                     db.execute("INSERT INTO identities VALUES (?,?)",
-                               (row["sample_id"],digest(canonical(row["input"]))))
+                               (row["sample_id"],input_key(m,row)))
                 except sqlite3.IntegrityError as e:
                     raise ValueError("duplicate sample or input across audited shards") from e
         require(not f.read(1),"extra shard rows")
@@ -131,7 +151,7 @@ def generate(root,spec,limit):
             h=hashlib.sha256();length=0;n=0;seen=set();inputs=set()
             with (stage/"data.jsonl").open("xb") as f:
                 for i in range(d["start"],d["stop"]):
-                    row,raw=row_bytes(m,d,i);key=row["sample_id"];inp=digest(canonical(row["input"]))
+                    row,raw=row_bytes(m,d,i);key=row["sample_id"];inp=input_key(m,row)
                     require(key not in seen and inp not in inputs,"duplicate within shard")
                     seen.add(key);inputs.add(inp);f.write(raw);h.update(raw);length+=len(raw);n+=1
             atomic_json(stage/"receipt.json",receipt(ident,d,n,h.hexdigest(),length))
@@ -162,15 +182,23 @@ def audit(root,spec,split=None):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command",choices=("plan","generate","audit"))
-    p.add_argument("--request",required=True,type=Path)
+    p.add_argument("command",choices=("catalog","sample","plan","generate","audit"))
+    p.add_argument("--request",type=Path)
+    p.add_argument("--family")
+    p.add_argument("--seed",type=int)
+    p.add_argument("--index",type=int)
     p.add_argument("--output",type=Path)
     p.add_argument("--limit",type=int,default=1)
     p.add_argument("--split",choices=SPLITS)
     a=p.parse_args()
     try:
+        if a.command=="catalog":
+            print(json.dumps(catalog(),sort_keys=True));return
+        require(a.request is not None,"request required")
         spec=json.loads(a.request.read_bytes());m=checked(spec)
-        if a.command=="plan":
+        if a.command=="sample":
+            out=sample(spec,a.split,a.family,a.seed,a.index)
+        elif a.command=="plan":
             counts={s:len(spec["request"][s+"_seeds"])*len(m.FAMILIES)*spec["request"]["per_family_per_seed"] for s in SPLITS}
             out={"identity":identity(spec),"counts":counts,"count":sum(counts.values()),
                  "shards":sum(1 for _ in descriptors(spec))}

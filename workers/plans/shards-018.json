@@ -1,0 +1,18 @@
+{
+  "schema": "A7_SHARD_PLAN_V1",
+  "generator": "fantasy_staffs",
+  "shard_size": 20,
+  "request": {
+    "schema": "A7_FANTASY_STAFF_REQUEST_V1",
+    "train_seeds": [
+      18001,
+      18002,
+      18003,
+      18004
+    ],
+    "validation_seeds": [
+      18901
+    ],
+    "per_family_per_seed": 20
+  }
+}

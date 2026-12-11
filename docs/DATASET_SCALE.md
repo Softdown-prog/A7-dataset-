@@ -48,3 +48,5 @@ O proprietário levantou a possibilidade de 50–100 milhões, sem fixar nova qu
 ## Implementação inicial V0.9.16
 
 [Gerador por blocos V1](GEOMETRY_SHARDS.md) implementa geração limitada, retomada e auditoria global SQLite para três geradores. Ainda falta benchmark, execução, ampliação do registro, deduplicação entre releases e agendamento. Não há geração massiva autorizada.
+
+V0.9.17: catálogo e geração individual sob demanda, 18 geradores registrados, adaptação de identidade histórica das fundações. Sem benchmark ou geração de milhões. [Contrato](GEOMETRY_CATALOG.md).

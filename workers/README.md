@@ -53,3 +53,5 @@ Plano curriculum-015: index + smoothing (1000 lições de suavização seletiva)
 Plano curriculum-016: index + fantasy_bows (1100 lições de ícones de arco). Workflow manual; sem treino.
 
 Plano shards-017.json usa CLI tipada a7_dataset.geometry_shards, não o pool existente. Execução manual limitada por --limit; audit completo antes de considerar corpus válido. Ver docs/GEOMETRY_SHARDS.md.
+
+Plano shards-018.json, catálogo e sample no CLI a7_dataset.geometry_shards, registro fechado de 18 geradores. Execução manual.
