@@ -81,3 +81,30 @@ This sets the frame canvas to 96 px, not the silhouette height; game-scale plann
 Ported the original `volume_masks.py` unchanged (source blob 832c003964b9d76e66f883bcca899e133cf05279). Added exact original wizard V03 and abyssal pirate V04 mask specifications with Git blob identities in the provenance manifest. Verified asset IDs and complete disjoint partitions statically: wizard 72 parts, pirate 107 parts. Slots, materials, optional regions and optional equipmentSlots are resolved from the same native depth pass; RGB part IDs use R+256*G, with zero reserved for background. Static export retains the original 32–256 px bounds; the underlying posed view function uses the renderer's native size limits. It is not an equipment replacement/compositing system: hidden surfaces are excluded by design, and a new equipped configuration needs a new render.
 
 Seven unittest methods cover original depth/partition/ID-256/invalid-group cases, the imported fixtures, static file export and real posed wizard geometry in four views. Source inspection only; no tests or CI executed. The original skeleton pirate V03 export fixture was not imported; the test here instead exercises the already migrated characters and a small original fixture. No change to the existing animation exporter yet. Next: opt-in animated mask sequences and original sword/shield integration checks, then comparison boards and diagnostics. No promotion, training or deploy.
+
+## Phase 2d.2b — opt-in animated masks
+
+The native animation exporter now accepts the keyword-only `mask_spec` and CLI
+`--mask-spec PATH`. The original beauty, atlas, GIF and manifest fields stay
+unchanged when omitted. When provided, `animation.json` adds a `masks` object
+(`A7_VOLUME_ANIMATION_MASKS_V1`) with stable part IDs, semantic groups and
+one entry per direction/frameIndex, referencing the corresponding beauty PNG,
+RGB part-ID PNG and binary L PNG for each group. Paths are relative to the
+clip directory. All masks and beauty use the same posed mesh, camera, depth
+pass and shadow map at native resolution, without resampling. The original
+32–1024 px animation range stays intact; no mask atlases are allocated.
+Individual masks are written per frame, not retained for the entire timeline.
+
+Example (fresh output directory):
+```sh
+python -m a7_dataset.volume_engine.volume_animation_preview --recipe examples/volume_engine/wizard/wizard_v03.rigged.recipe.json --clips examples/volume_engine/wizard/wizard_v03.walk.json --mask-spec examples/volume_engine/wizard/wizard_v03.masks.json --output out/wizard-walk-masks --size 96
+```
+
+Masks describe visible pixels only, not hidden layers or interchangeable
+equipment. No automatic game-size/1 MB enforcement or asset promotion. Many
+groups and large frames can produce substantial disk usage; no automatic
+reduction or skipped groups. Added two unittest methods for per-pixel
+partition and ID correspondence, moving masks, unchanged legacy export,
+and rejection before writing. Tests not executed in this session; CI skipped.
+Next: original sword/shield integration checks, then comparison boards and
+diagnostics, followed by panel integration and actual visual review.

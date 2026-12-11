@@ -87,6 +87,69 @@ class VolumeAnimationPreviewTests(unittest.TestCase):
                 preview.run(recipe, [clip], root, 32)
         self.assertEqual((recipe, clip), original)
 
+    def test_animated_masks_match_every_frame_and_preserve_legacy_export(self):
+        recipe, clip = fixture()
+        recipe["lighting"] = {"shadows": True}
+        spec = {"contract": "A7_VOLUME_MASK_SPEC_V1",
+                "slots": {"body": ["base"], "sleeve": ["arm"]},
+                "regions": {"lower": ["base"], "upper": ["arm"]},
+                "equipmentSlots": {"fixed": ["base"], "item": ["arm"]}}
+        original = copy.deepcopy((recipe, clip, spec))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            legacy, = preview.run(recipe, [clip], root / "legacy", 48)
+            result, = preview.run(recipe, [clip], root / "masked", 48, mask_spec=spec)
+            folder = root / "masked" / "walk"
+            self.assertNotIn("masks", legacy)
+            self.assertEqual({k: v for k, v in result.items() if k != "masks"}, legacy)
+            self.assertEqual(json.loads((folder / "animation.json").read_text()), result)
+            masks = result["masks"]
+            self.assertEqual(masks["contract"], "A7_VOLUME_ANIMATION_MASKS_V1")
+            self.assertEqual(masks["supersample"], 1)
+            self.assertEqual([o["code"] for o in masks["objects"]], [1, 2])
+            self.assertEqual(set(masks["groups"]), {"slots", "regions", "equipmentSlots", "materials"})
+            for filename in ("spritesheet.png", "overview.gif"):
+                self.assertEqual((folder / filename).read_bytes(),
+                                 (root / "legacy" / "walk" / filename).read_bytes())
+            for direction, entries in masks["directions"].items():
+                self.assertEqual(len(entries), 4)
+                moving_masks = []
+                for index, entry in enumerate(entries):
+                    with self.subTest(direction=direction, frame=index):
+                        self.assertEqual(entry["frameIndex"], index)
+                        self.assertEqual(entry["beauty"], result["directions"][direction][index])
+                        with Image.open(folder / entry["beauty"]) as beauty, \
+                                Image.open(folder / entry["partIds"]) as ids:
+                            alpha = list(beauty.getchannel("A").getdata())
+                            codes = [r + 256*g for r, g, _ in ids.getdata()]
+                            self.assertEqual((ids.mode, ids.size), ("RGB", (48, 48)))
+                            self.assertEqual([255 if c else 0 for c in codes], alpha)
+                            for family, groups in masks["groups"].items():
+                                arrays = []
+                                for name, members in groups.items():
+                                    with Image.open(folder / entry[family][name]) as mask:
+                                        self.assertEqual((mask.mode, mask.size), ("L", (48, 48)))
+                                        pixels = list(mask.getdata())
+                                        selected = {o["code"] for o in masks["objects"]
+                                                    if o["part"] in members}
+                                        self.assertEqual(pixels, [255 if c in selected else 0
+                                                                  for c in codes])
+                                        arrays.append(pixels)
+                                        if family == "equipmentSlots" and name == "item":
+                                            moving_masks.append(mask.tobytes())
+                                self.assertEqual([sum(v) for v in zip(*arrays)], alpha)
+                self.assertNotEqual(moving_masks[0], moving_masks[2])
+        self.assertEqual((recipe, clip, spec), original)
+
+    def test_invalid_mask_spec_is_rejected_before_writing(self):
+        recipe, clip = fixture()
+        spec = {"contract": "A7_VOLUME_MASK_SPEC_V1", "slots": {"incomplete": ["base"]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "new"
+            with self.assertRaisesRegex(ValueError, "exactly once"):
+                preview.run(recipe, [clip], root, 32, mask_spec=spec)
+            self.assertFalse(root.exists())
+
     def test_missing_rig_and_duplicate_clip_rejected_before_export(self):
         recipe, clip = fixture()
         with tempfile.TemporaryDirectory() as directory:
