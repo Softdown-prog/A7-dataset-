@@ -359,3 +359,22 @@ rigs não são suportados, nem compatibilidade com consumidores externos
 foi homologada. Controles Flask de recortes, extrusão curva e composição
 de várias peças ficam para próximos refinamentos. Cinco testes escritos,
 não executados; sem CI, deploy, treinamento ou promoção.
+
+## Refinamento 4B.2 — recortes volumétricos no estúdio Flask
+
+O painel habilita extrusão de uma região retangular aplicada quando
+foundation_extrusion anuncia supportsExactRectangularRegions e region
+em optionalSourceFields. Servidores antigos continuam permitindo
+formas simples, sem habilitar regiões por engano. O pedido preserva
+a operação e os limites de B junto à geometria base, matriz, offset,
+profundidade, cor e câmera. A resposta precisa conter regionPrism
+para região ou polygonSolid para forma simples; área, volume e
+contagens válidas são conferidos. A prévia e downloads são os mesmos
+da etapa 4A.2 (atlas PNG, receita de malha nativa e pedido reproduzível).
+O editor informa que as cavidades atravessam toda a profundidade e
+que regiões vazias ou contatos por vértice são rejeitados. Alterações
+aplicadas invalidam o recibo anterior, sem alterar o programa 2D.
+Ainda não há extrusão booleana curva, rig, união volumétrica ou
+composição de múltiplas peças. Não é exportação OBJ. Teste autenticado
+de prévia e replay escrito, validação funcional pendente na VPS.
+Sem CI ou deploy.

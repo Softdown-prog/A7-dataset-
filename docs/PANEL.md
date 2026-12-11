@@ -272,3 +272,12 @@ O motor cria regionPrism com cavidades reais e paredes compartilhadas
 sem faces internas. A prévia existente em quatro direções aceita essa
 fonte. O controle de extrusão no editor permanece restrito a formas
 simples até 4B.2. Rigs e booleanas curvas não são suportados.
+
+#### Recortes volumétricos no editor (4B.2)
+
+Aplique uma região retangular exata e use Renderizar quatro direções
+na mesma camada. Ajuste profundidade, câmera e cor; o servidor cria
+regionPrism com paredes externas e internas. O atlas e a receita
+volumétrica são exportáveis; o pedido de prévia mantém a operação.
+Em servidores anteriores a opção para regiões fica desativada.
+Cavidades curvas e múltiplas peças continuam pendentes.

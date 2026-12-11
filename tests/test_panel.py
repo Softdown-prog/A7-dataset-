@@ -117,7 +117,8 @@ class PanelTests(unittest.TestCase):
                         "foundationExtrusionSegments","foundationExtrusionColor","foundationExtrusionElevation",
                         "foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ",
                         "foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionImage",
-                        "foundationExtrusionPNG","foundationExtrusionJSON","foundationExtrusionReplay"):
+                        "foundationExtrusionPNG","foundationExtrusionJSON","foundationExtrusionReplay",
+                        "foundationExtrusionRegion"):
                 self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
             self.assertNotIn(token.encode(),page.data)
@@ -135,6 +136,9 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'p.shape_boolean=foundationClone(spec)',script.data)
             self.assertIn(b'delete p.shape_boolean;',script.data)
             self.assertIn(b'api("foundation-extrusion-preview",request)',script.data)
+            self.assertIn(b'function foundationExtrusionEligible(p,cap)',script.data)
+            self.assertIn(b'if(p.region)source.region=foundationClone(p.region)',script.data)
+            self.assertIn(b'geo.supportsExactRectangularRegions===true',script.data)
             self.assertIn(b'id="foundationTransformFields" class="volume-inputs" disabled',page.data)
             self.assertFalse(root.exists())
 

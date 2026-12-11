@@ -75,3 +75,33 @@ class RegionExtrusionTests(unittest.TestCase):
         self.assertTrue(all(v["alpha_bbox"] is not None for v in r["views"]))
         self.assertFalse(r["art_approved"])
         self.assertFalse(r["runtime_promotion"])
+
+
+    def test_authenticated_region_preview_and_replay(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from a7_dataset import panel
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="region-extrusion-preview-token"
+            client=panel.create_app(root,token).test_client()
+            headers={"Authorization":"Bearer "+token}
+            caps=client.get("/api/v1/capabilities",headers=headers).json
+            geo=caps["geometry_authoring"]["foundation_extrusion"]
+            self.assertTrue(geo["supportsExactRectangularRegions"])
+            self.assertIn("region",geo["optionalSourceFields"])
+            self.assertFalse(geo["supportsBooleanRegions"])
+            data={"source":request(),"size":48,"supersample":1}
+            url="/api/v1/foundation-extrusion-preview"
+            self.assertEqual(client.post(url,json=data).status_code,401)
+            result=client.post(url,json=data,headers=headers)
+            self.assertEqual(result.status_code,200)
+            receipt=result.json
+            self.assertEqual(receipt["request"],data)
+            self.assertEqual(receipt["extrusion"]["recipe"]["parts"][0]["kind"],"regionPrism")
+            self.assertEqual(client.post(url,json=receipt["request"],headers=headers).json,receipt)
+            self.assertFalse(receipt["art_approved"])
+            self.assertFalse(receipt["training_approved"])
+            data["source"]=request("difference",[100,100,900,900])
+            self.assertEqual(client.post(url,json=data,headers=headers).status_code,400)
+            self.assertFalse(root.exists())
