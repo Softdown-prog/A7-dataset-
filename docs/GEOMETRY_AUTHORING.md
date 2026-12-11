@@ -212,3 +212,25 @@ Rascunhos das propriedades não são aplicados por uma transformação.
 Compatibilidade do frontend com servidor anterior: seção desabilitada
 quando a capacidade não é anunciada; receitas antigas permanecem válidas.
 Sem CI, deploy, treinamento ou execução de testes em navegador nesta sessão.
+
+## Refinamento 3A — regiões retangulares exatas em camadas
+
+O compositor aceita campo opcional region em uma camada rectangle:
+```json
+{"operation":"difference","b_rect_grid":[400,400,600,600]}
+```
+A região A vem do programa original rect (x,y,w,h), com os quatro
+limites na grade 0..1000, sem arredondamento geométrico silencioso
+(tolerância de 1e-9 na unidade da grade apenas para erro de float).
+B usa limites inteiros explícitos. Reutiliza region_geometry.region
+para union, intersection, difference e xor, sem acessar corpus ou
+alterar o programa base. A partição não sobreposta é pintada uma vez;
+arestas internas compartilhadas são canceladas antes de desenhar o
+contorno, inclusive para cavidades e componentes separados. Resultado
+vazio permitido; buracos mostram camadas inferiores. Transform e offset
+atuam sobre a região resultante; traço em pixels finais, antialiasing
+após composição. Não é operação booleana de caminhos curvos ou recorte
+de imagens. Contrato antigo permanece válido sem region. Importação JSON
+funciona pelo compositor existente, e o painel identifica a região e
+bloqueia a substituição direta de sua base até haver controles dedicados.
+Oito testes escritos; execução fica com a VPS. Sem CI, deploy ou treino.

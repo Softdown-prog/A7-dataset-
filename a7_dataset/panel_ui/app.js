@@ -802,7 +802,7 @@ function foundationDefaultStyle(family){
 }
 function foundationLoadLayer(){
   const p=foundationSelectedPart();
-  $("foundationProgram").textContent=p?JSON.stringify(p.program,null,2):"";
+  $("foundationProgram").textContent=p?JSON.stringify(p.region?{program:p.program,region:p.region}:p.program,null,2):"";
   foundationTransformInspect();
   if(!p){foundationUpdate();return;}
   $("foundationId").value=p.id;
@@ -831,7 +831,7 @@ function foundationList(){
   options(list,foundationParts.map(p=>p.id));
   for(const option of list.options){
     const p=foundationParts.find(x=>x.id===option.value);
-    option.textContent=p.id+" · "+foundationNames[p.family]+(p.visible?"":" · oculto");
+    option.textContent=p.id+" · "+foundationNames[p.family]+(p.region?" · região "+p.region.operation:"")+(p.visible?"":" · oculto");
   }
   if(!foundationSelectedPart())foundationSelected=foundationParts.at(-1)?.id??null;
   list.value=foundationSelected??"";foundationLoadLayer();
@@ -854,6 +854,7 @@ async function foundationCreate(replaceSelected){
   return foundationCall(async check=>{
     const current=foundationSelectedPart(),family=$("foundationFamily").value;
     if(replaceSelected&&!current)throw Error("Selecione uma camada.");
+    if(replaceSelected&&current.region)throw Error("Região booleana: edite a receita JSON para trocar a geometria base.");
     const parameters=foundationReadParameters();
     foundationMessage("Calculando geometria...");
     const result=await api("geometry-operation",{schema:foundationCaps.geometry.schema,

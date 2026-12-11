@@ -12,6 +12,7 @@ from PIL import Image
 from . import foundation_geometry as foundation
 from . import foundation_preview as raster
 from . import foundation_transform as affine
+from . import foundation_region as regions
 from .canvas_geometry import fields, number, vector
 
 SCHEMA = "A7_FOUNDATION_COMPOSITION_V1"
@@ -22,7 +23,8 @@ LAYER_FIELDS = ("id", "family", "program", "style", "offset", "opacity", "visibl
 def capabilities():
     return {"schema": SCHEMA, "resultSchema": RESULT,
             "endpoint": "/api/v1/foundation-composition-preview",
-            "layerFields": list(LAYER_FIELDS), "optionalLayerFields": ["transform"],
+            "layerFields": list(LAYER_FIELDS), "optionalLayerFields": ["transform","region"],
+            "region": regions.capabilities(),
             "transform": affine.capabilities(), "families": list(foundation.FAMILIES),
             "sizeRange": list(raster.SIZE_RANGE), "supersamples": list(raster.SUPERSAMPLES),
             "defaultSupersample": 4, "offsetRange": [-1,1],
@@ -42,7 +44,7 @@ def validate(recipe):
     ids = set()
     for layer in layers:
         raster.require(isinstance(layer,dict) and set(LAYER_FIELDS) <= layer.keys()
-                       and not layer.keys()-set(LAYER_FIELDS)-{"transform"}, "invalid layer fields")
+                       and not layer.keys()-set(LAYER_FIELDS)-{"transform","region"}, "invalid layer fields")
         if "transform" in layer:
             affine.validate_matrix(layer["transform"])
         ident = layer["id"]
@@ -56,6 +58,8 @@ def validate(recipe):
                        "invalid layer opacity or visibility")
         # Hidden layers must also remain valid editable geometry.
         raster.validate(layer["family"],layer["program"],size,layer["style"],ss)
+        if "region" in layer:
+            regions.resolve(layer)
     return recipe
 
 
@@ -67,9 +71,12 @@ def rasterize(recipe):
     for layer in recipe["layers"]:
         if not layer["visible"] or layer["opacity"] == 0:
             continue
-        image = raster._rasterize_supersampled(
-            layer["family"],layer["program"],size,layer["style"],ss,
-            offset=tuple(layer["offset"]), transform=layer.get("transform", affine.IDENTITY))
+        if "region" in layer:
+            image = regions.rasterize(layer,size,ss)
+        else:
+            image = raster._rasterize_supersampled(
+                layer["family"],layer["program"],size,layer["style"],ss,
+                offset=tuple(layer["offset"]), transform=layer.get("transform", affine.IDENTITY))
         opacity = layer["opacity"]
         if opacity != 1:
             # Apply opacity to the entire layer after fill/stroke composition.

@@ -212,3 +212,12 @@ matriz. O programa, pintura e deslocamento permanecem intactos. A matriz
 e determinante ficam visíveis. Renderize novamente para obter PNG/JSON
 atualizados. O painel usa exclusivamente o kernel autenticado existente,
 sem IA; controles desativados se as capacidades forem incompatíveis.
+
+#### Regiões booleanas (3A)
+
+Uma camada rectangle pode conter region com operation (union,
+intersection, difference, xor) e b_rect_grid [x,y,X,Y] de 0 a 1000.
+O retângulo original deve estar alinhado à mesma grade. O resultado
+exato é renderizado com contornos externos e de cavidades, sem linhas
+internas da partição. Importação/exportação JSON mantém a operação.
+Controles próprios no editor serão integrados em 3B.
