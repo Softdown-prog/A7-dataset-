@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "relations",
+      "task": "relations",
+      "params": {
+        "schema": "A7_RELATION_REQUEST_V1",
+        "train_seeds": [
+          3001,
+          3002,
+          3003,
+          3004
+        ],
+        "validation_seeds": [
+          9301
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}

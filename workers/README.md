@@ -23,3 +23,5 @@ Falha preserva evidências; run retorna código não zero, sem promoção, sem r
 Para agentes: use index.json para descobrir arquivos/símbolos e seus números de linha; leia apenas os módulos relevantes. Delegue geração e auditoria aos workers, preserve análise humana e desenho de novas fórmulas. O pool não substitui autorização para commits, geração maior, treino ou promoção.
 
 Plano curriculum-002: index + transforms (1000 relações afins/Bézier). Workflow Geometry curriculum batch 002 dispara somente com pedido explícito no caminho do plano ou execução manual. Recibos do pool e corpus por 30 dias; não treina.
+
+Plano curriculum-003: index + relations (1000 relações de segmentos, círculos e retângulos). Workflow Geometry curriculum batch 003, artefato por 30 dias. Sem treino.

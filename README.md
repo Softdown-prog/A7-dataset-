@@ -274,3 +274,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Pool de workers V0.9.0](workers/README.md): tarefas paralelas de indexação, geração, testes e revisão, com recibos e comandos curtos via Actions.
 
 - [Relações geométricas V0.9.1](docs/GEOMETRY_TRANSFORMS.md): lote 002 de mil exemplos com transformações afins e subdivisão Bézier, via pool.
+
+- [Relações e regiões V0.9.2](docs/GEOMETRY_RELATIONS.md): lote 003, interseções e booleanas exatas de retângulos, via pool.

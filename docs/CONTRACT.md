@@ -110,3 +110,5 @@ A7_FOUNDATION_CORPUS_V1 / A7_FOUNDATION_SAMPLE_V1 / A7_CANVAS_GEOMETRY_V1: funda
 A7_DEV_WORKER_PLAN_V1 / A7_DEV_WORKER_RECEIPT_V1 / A7_DEV_WORKER_RUN_V1: execução explícita de tarefas tipadas com recibos, [contrato](../workers/README.md).
 
 A7_TRANSFORM_CORPUS_V1 / A7_TRANSFORM_SAMPLE_V1: relações afins e subdivisão de Bézier, [contrato](GEOMETRY_TRANSFORMS.md).
+
+A7_RELATION_CORPUS_V1 / A7_RELATION_SAMPLE_V1: interseções e regiões de retângulos, [contrato](GEOMETRY_RELATIONS.md).

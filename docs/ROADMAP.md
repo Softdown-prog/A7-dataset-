@@ -68,3 +68,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.0: lote 001 de 1.000 fundamentos confirmado no Actions 48679292743, três workflows V0.8.9 verdes. Pool de workers de desenvolvimento com catálogo tipado, planos, recibos, índice e execução paralela; homologar primeiro smoke. Depois transformações geométricas. Sem alterar fila VPS/treinador.
 
 - V0.9.1: pool V0.9.0 validado, três CIs verdes. Lote 002 solicitado via worker transforms (1000 relações, 10 operações). Próximo: conferir recibo, interseções e composição de regiões, volume. Sem treino ou promoção.
+
+- V0.9.2: lote 002 confirmado (1000, 800/200, três workflows verdes); lote 003 solicitado via worker relations, 1000 relações e operações de regiões. Próximo: conferir recibos, volume e projeção 2.5D; depois contornos complexos. Sem treino ou promoção.

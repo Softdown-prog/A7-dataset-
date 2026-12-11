@@ -31,3 +31,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 002 — transformações e subdivisão
 
 [Contrato de relações geométricas](GEOMETRY_TRANSFORMS.md), 1000 exemplos solicitados (800/200). O modelo recebe a forma e uma operação; o alvo contém o resultado matemático. Geração pelo pool de workers. Lote 001 confirmado no run 48679292743, artifact 16471027370. Lote 002 sujeito à confirmação do CI; não contar como gerado antes de verificar o recibo.
+
+## Lote 003 — composição de regiões e interseções
+
+[Contrato](GEOMETRY_RELATIONS.md): 1000 relações solicitadas, 800/200; quatro booleanas de retângulos e seis cenários de interseção de segmentos/círculos. Lote 002 confirmado em 48683633438; total confirmado 2000. Sem render ou treinamento.
