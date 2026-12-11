@@ -45,3 +45,5 @@ Não usar famílias de teste oficial dos perfis legados como treino (ex.: ring e
 ## Acompanhamento posterior ao snapshot V1
 
 Lote 016: [arcos de fantasia](GEOMETRY_FANTASY_BOWS.md) implementa onze perfis candidatos associados aos IDs da categoria weapon_bows. A matriz JSON V1 continua baseline histórico; status de homologação permanece pendente. Não declarar 11 lacunas encerradas antes de validar identidade, geometria e revisão visual. Os perfis têm uma topologia compartilhada e não incluem ornamentos ou espessura variável.
+
+Lote 017: pictogramas originais associados aos IDs reed e iron e oito distintivos de inventário; não encerra lacunas de geometria específica nem homologação. Gerador por blocos V1 documentado em [GEOMETRY_SHARDS.md](GEOMETRY_SHARDS.md).

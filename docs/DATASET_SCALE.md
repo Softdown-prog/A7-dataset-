@@ -44,3 +44,7 @@ O proprietário levantou a possibilidade de 50–100 milhões, sem fixar nova qu
 ## Cobertura antes de escala
 
 [Inventário Terrania V1](TERRANIA_COVERAGE.md) é a primeira matriz parcial de identidade → família candidata → lacuna. Não multiplica topologias automaticamente, nem autoriza famílias reservadas. Completar fontes pendentes e priorizar receitas específicas antes de quantificar a capacidade de 100 milhões.
+
+## Implementação inicial V0.9.16
+
+[Gerador por blocos V1](GEOMETRY_SHARDS.md) implementa geração limitada, retomada e auditoria global SQLite para três geradores. Ainda falta benchmark, execução, ampliação do registro, deduplicação entre releases e agendamento. Não há geração massiva autorizada.

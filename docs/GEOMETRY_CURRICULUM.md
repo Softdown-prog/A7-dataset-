@@ -87,3 +87,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 016 — arcos de fantasia
 
 [Contrato](GEOMETRY_FANTASY_BOWS.md): 1100 exemplos planejados (880/220), onze perfis de ícones originais, mesma topologia básica. Total planejado 16100, 6000 confirmados; 007–016 aguardam recibos. Workflow manual.
+
+## Lote 017 — pictogramas de inventário
+
+[Contrato](GEOMETRY_SHARDS.md): 1000 exemplos planejados (800/200), dez perfis abstratos, 50 blocos. 17100 planejados, 6000 confirmados; 007–017 aguardam recibos. CLI manual.

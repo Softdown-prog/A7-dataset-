@@ -1,0 +1,18 @@
+{
+  "schema": "A7_SHARD_PLAN_V1",
+  "generator": "inventory_icons",
+  "shard_size": 20,
+  "request": {
+    "schema": "A7_INVENTORY_ICON_REQUEST_V1",
+    "train_seeds": [
+      17001,
+      17002,
+      17003,
+      17004
+    ],
+    "validation_seeds": [
+      17901
+    ],
+    "per_family_per_seed": 20
+  }
+}

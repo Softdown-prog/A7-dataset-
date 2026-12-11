@@ -98,3 +98,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Auditoria Terrania V1: 218 registros de fontes selecionadas, 137 bases genéricas e 81 lacunas especializadas; zero identidades homologadas. [Inventário](TERRANIA_COVERAGE.md). Próximo: especializar equipamento (arco, flecha, bordão e roupas) e planejar shards; validar 007–015 antes de geração ampliada. Sem CI/treino.
 
 - V0.9.15: lote 016 implementado via fantasy_bows, onze perfis de ícones de arco e âncoras visuais. 16100 planejados, 6000 confirmados; sem homologação de identidades. Próximo: flechas e acessórios visuais, validação pendente e shards. Sem treino/CI.
+
+- V0.9.16: gerador por blocos V1 e lote 017 (1000 pictogramas planejados). 17100 planejados, 6000 confirmados. Evoluir receitas e ferramenta conjuntamente; próximo validar blocos, benchmark e bordões/roupas. Sem CI/treino.

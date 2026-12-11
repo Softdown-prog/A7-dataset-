@@ -305,3 +305,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Inventário de cobertura Terrania V1](docs/TERRANIA_COVERAGE.md): lacunas por identidade e prioridades de novas receitas, snapshot fixado; não é homologação artística.
 
 - [Arcos de fantasia V0.9.15](docs/GEOMETRY_FANTASY_BOWS.md): lote 016, 1100 exemplos planejados de onze perfis de ícones curvos com encaixes visuais.
+
+- [Gerador por blocos V1 e lote 017](docs/GEOMETRY_SHARDS.md): geração retomável, recibos por bloco, auditoria SQLite e dez pictogramas de inventário (1000 exemplos planejados).
