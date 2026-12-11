@@ -13,3 +13,33 @@ Next stages:
 4. Only after validation, retire duplicate Forge tool implementations and retain model-facing interfaces.
 
 Original Forge files remain untouched. No automatic training or inference dependencies are needed for the imported core. The advanced engine is a separate volumetric path; no promise of direct compatibility with the existing 2D anatomy contract.
+
+## Phase 2a — static dependency and contract review
+
+Reviewed imports of all 25 Python modules in the migrated package at
+`5422c33bc5661a5da8adee31a67c266286e3a36b`: only standard library, package-local modules and Pillow.
+The generator Docker image already uses Python 3.11 and installs Pillow.
+No external Forge checkout or neural runtime is required by these imports.
+This is a source inspection, not an executed import smoke.
+
+- `A7_VOLUMETRIC_V1`: right-handed XYZ, Z up; Euler rotations in degrees,
+  model-unit dimensions, orthographic projection, RGBA output.
+- `A7_VOLUME_RIG_V1`: bind-space pivots, parent chains, optional skinning,
+  IK limits in degrees (0 straight, 180 folded), pole coordinates and
+  equipment contacts. A contact names exactly one joint or IK chain;
+  orientation is only accepted for the chain form. The TypedDict now
+  exposes those already-supported fields without changing runtime validation.
+- `A7_VOLUME_CLIP_V1`: normalized time [0,1], frame duration in milliseconds;
+  loops omit the duplicate endpoint and require matching authored endpoints.
+  Foot plants and equipment targets use the spatial rig, not 2D normalized anatomy.
+- Existing native 2D anatomy and geometry contracts remain separate; no
+  implicit conversion between coordinate spaces or angle units.
+
+Added unittest-discoverable package import and rig contract checks.
+Run only these checks locally with:
+`python -m unittest discover -s tests -p test_volume_engine_contract.py -v`.
+The checks were not executed here. Existing imported pytest-style suites
+still need conversion to the repository's unittest convention; do not
+interpret unittest discovery as covering their parameterized functions.
+Next: port the original walking recipe/clip with provenance and then
+migrate the remaining integration tests. No runtime or artistic approval.

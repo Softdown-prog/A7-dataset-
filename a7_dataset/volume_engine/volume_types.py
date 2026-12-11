@@ -154,11 +154,37 @@ class RigJoint(TypedDict):
     parent: str | None
 
 
+class IKChainSpec(TypedDict):
+    joints: list[str]
+    limits: NotRequired[list[list[Number] | None]]
+    pole: NotRequired[Vec3]
+
+
+class EquipmentContactBase(TypedDict):
+    part: str
+    socket: Vec3
+    effector: Vec3
+
+
+class JointEquipmentContactSpec(EquipmentContactBase):
+    joint: str
+
+
+class ChainEquipmentContactSpec(EquipmentContactBase):
+    chain: str
+    orientation: NotRequired[Vec3]
+
+
+EquipmentContactSpec: TypeAlias = JointEquipmentContactSpec | ChainEquipmentContactSpec
+
+
 class RigSpec(TypedDict):
     contract: Literal["A7_VOLUME_RIG_V1"]
     joints: list[RigJoint]
     bindings: dict[str, str]
     skinChains: NotRequired[dict[str, list[str]]]
+    ikChains: NotRequired[dict[str, IKChainSpec]]
+    equipmentContacts: NotRequired[dict[str, EquipmentContactSpec]]
 
 
 class RecipeMetadata(TypedDict):
