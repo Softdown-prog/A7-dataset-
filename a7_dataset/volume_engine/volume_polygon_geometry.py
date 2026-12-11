@@ -1,0 +1,88 @@
+"""Planar simple-polygon triangulation and closed solidification."""
+import math
+from .volume_geometry import cross, normalize, subtract
+
+
+def dot(a,b):
+    return sum(x*y for x,y in zip(a,b))
+
+
+def turn(a,b,c):
+    return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+
+
+def intersects(a,b,c,d,eps):
+    t,u,v,w = turn(a,b,c),turn(a,b,d),turn(c,d,a),turn(c,d,b)
+    if ((t>eps and u< -eps) or (t< -eps and u>eps)) and (
+            (v>eps and w< -eps) or (v< -eps and w>eps)):
+        return True
+
+    def on(p,q,r,s):
+        return abs(s)<=eps and all(min(p[i],q[i])-math.sqrt(eps)<=r[i]<=
+                                  max(p[i],q[i])+math.sqrt(eps) for i in (0,1))
+    return on(a,b,c,t) or on(a,b,d,u) or on(c,d,a,v) or on(c,d,b,w)
+
+
+def polygon_solid(points, thickness, offset=0):
+    """Ear clipping of an arbitrary oriented, simple planar polygon.
+
+    The input order determines its normal, with centered thickness by default.
+    Every source vertex is retained. Non-planarity and self-intersection are
+    reported instead of flattening, repairing or replacing the polygon.
+    """
+    pts = [tuple(p) for p in points]
+    n = len(pts)
+    if len(set(pts)) != n:
+        raise ValueError("Polygon has repeated vertices")
+    origin = pts[0]
+    rel = [subtract(p,origin) for p in pts]
+    span = max(math.hypot(*p) for p in rel)
+    if span <= 1e-10:
+        raise ValueError("Degenerate polygon extent")
+    # Normalize coordinates for robust scale-relative predicates.
+    rel = [tuple(x/span for x in p) for p in rel]
+    normal = normalize(tuple(sum(cross(a,b)[i] for a,b in zip(rel,rel[1:]+rel[:1]))
+                             for i in range(3)))
+    if any(abs(dot(p,normal)) > 1e-8 for p in rel):
+        raise ValueError("Nonplanar polygon requires native nonplanar solidification")
+    u = normalize(rel[1])
+    v = cross(normal,u)
+    plane = [(dot(p,u),dot(p,v)) for p in rel]
+    eps = 1e-12
+    for i in range(n):
+        if math.dist(plane[i],plane[(i+1)%n]) <= 1e-8:
+            raise ValueError("Degenerate polygon edge")
+        for j in range(i+1,n):
+            if j==i+1 or (i==0 and j==n-1):
+                continue
+            if intersects(plane[i],plane[(i+1)%n],plane[j],plane[(j+1)%n],eps):
+                raise ValueError("Self-intersecting polygon requires explicit fill rule")
+    remaining = list(range(n))
+    faces = []
+    while len(remaining)>3:
+        for k,b in enumerate(remaining):
+            a,c = remaining[k-1],remaining[(k+1)%len(remaining)]
+            if turn(plane[a],plane[b],plane[c])<=eps:
+                continue
+            if any(all(t>=-eps for t in (turn(plane[a],plane[b],plane[q]),
+                    turn(plane[b],plane[c],plane[q]),turn(plane[c],plane[a],plane[q])))
+                   for q in remaining if q not in (a,b,c)):
+                continue
+            faces.append((a,b,c))
+            remaining.pop(k)
+            break
+        else:
+            raise ValueError("Polygon could not be triangulated without dropping vertices")
+    a,b,c = remaining
+    if turn(plane[a],plane[b],plane[c])<=eps:
+        raise ValueError("Degenerate final polygon triangle")
+    faces.append((a,b,c))
+    low = thickness*(offset-1)/2
+    high = thickness*(offset+1)/2
+    vertices = [tuple(x+distance*d for x,d in zip(p,normal))
+                for distance in (low,high) for p in pts]
+    result = [(c,b,a) for a,b,c in faces]+[(a+n,b+n,c+n) for a,b,c in faces]
+    for i in range(n):
+        j = (i+1)%n
+        result.extend(((i,j,j+n),(i,j+n,i+n)))
+    return vertices,result
