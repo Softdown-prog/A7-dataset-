@@ -1,0 +1,30 @@
+{
+  "sourceRepository": "Softdown-prog/A7-forge-2D-",
+  "sourceRevision": "0aba165e8c8e8cbf4c3a8ebf44b26dd12cdb0b44",
+  "files": [
+    {
+      "source": "tools/visitor_forge_2d/projects/terrania/wizard/wizard_v03.rigged.recipe.json",
+      "destination": "examples/volume_engine/wizard/wizard_v03.rigged.recipe.json",
+      "gitBlobSha": "7fdd6977d6c4a99e9bed959b91cd4cca42881c04"
+    },
+    {
+      "source": "tools/visitor_forge_2d/projects/terrania/wizard/wizard_v03.walk.json",
+      "destination": "examples/volume_engine/wizard/wizard_v03.walk.json",
+      "gitBlobSha": "05de524288bfaaf18e8bf5ac7899f8ec0ec9cec0"
+    },
+    {
+      "source": "tools/visitor_forge_2d/examples/volumetric_abyssal_pirate_04.json",
+      "destination": "examples/volume_engine/abyssal_pirate/volumetric_abyssal_pirate_04.json",
+      "gitBlobSha": "3258bb12bf647007ed96e3bfe97805ea8c0638ac"
+    },
+    {
+      "source": "tools/visitor_forge_2d/examples/volumetric_abyssal_pirate_04.clips.json",
+      "destination": "examples/volume_engine/abyssal_pirate/volumetric_abyssal_pirate_04.clips.json",
+      "gitBlobSha": "6fb4790610c379881eb19ee388056ca7e080d7ba"
+    }
+  ],
+  "status": "review_required",
+  "trainingEligible": false,
+  "runtimePromotion": false,
+  "artApproved": false
+}

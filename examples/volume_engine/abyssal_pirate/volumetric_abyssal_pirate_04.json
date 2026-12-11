@@ -1,0 +1,3352 @@
+{
+  "contract": "A7_VOLUMETRIC_V1",
+  "assetId": "volumetric_abyssal_pirate_04",
+  "camera": {
+    "elevation": 28,
+    "span": 5,
+    "target": [
+      0,
+      0,
+      1.9
+    ]
+  },
+  "materials": {
+    "bone": [
+      83,
+      133,
+      126
+    ],
+    "dark": [
+      22,
+      28,
+      34
+    ],
+    "navy": [
+      48,
+      52,
+      65
+    ],
+    "red": [
+      100,
+      49,
+      54
+    ],
+    "gold": [
+      171,
+      139,
+      81
+    ],
+    "leather": [
+      86,
+      64,
+      47
+    ],
+    "steel": [
+      139,
+      161,
+      160
+    ],
+    "eye": [
+      88,
+      250,
+      242
+    ],
+    "bone_joint": [
+      59,
+      104,
+      104
+    ],
+    "seam": [
+      91,
+      105,
+      115
+    ],
+    "sole": [
+      37,
+      29,
+      26
+    ],
+    "hat_blue": [
+      53,
+      47,
+      43
+    ],
+    "coat_tail": [
+      42,
+      47,
+      57
+    ],
+    "cuff_blue": [
+      45,
+      95,
+      105
+    ],
+    "sash_red": [
+      116,
+      57,
+      54
+    ],
+    "ivory": [
+      130,
+      167,
+      143
+    ],
+    "abyss_skin": [
+      69,
+      117,
+      108
+    ],
+    "tentacle": [
+      104,
+      151,
+      131
+    ],
+    "tentacle_dark": [
+      58,
+      102,
+      91
+    ],
+    "vest": [
+      45,
+      54,
+      54
+    ],
+    "trousers": [
+      55,
+      47,
+      45
+    ],
+    "lapel": [
+      75,
+      74,
+      75
+    ],
+    "arm_abyss": [
+      43,
+      126,
+      133
+    ],
+    "hat_edge": [
+      133,
+      111,
+      74
+    ],
+    "scale_dark": [
+      39,
+      108,
+      115
+    ],
+    "scale_turquoise": [
+      74,
+      168,
+      166
+    ],
+    "scale_glow": [
+      87,
+      231,
+      222
+    ],
+    "coat_worn": [
+      100,
+      88,
+      77
+    ],
+    "patina": [
+      90,
+      121,
+      110
+    ]
+  },
+  "materialProfiles": {
+    "bone": {
+      "roughness": 0.85,
+      "texture": "grain",
+      "frequency": 26,
+      "contrast": 0.14,
+      "saturation": 1,
+      "shadowAmbient": 0.22,
+      "rimStrength": 0.3,
+      "rimPower": 2.5,
+      "toneSteps": 5
+    },
+    "navy": {
+      "roughness": 0.92,
+      "texture": "weave",
+      "frequency": 55,
+      "contrast": 0.12,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "red": {
+      "roughness": 0.85,
+      "texture": "weave",
+      "frequency": 42,
+      "contrast": 0.1,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "leather": {
+      "roughness": 0.8,
+      "texture": "grain",
+      "frequency": 36,
+      "contrast": 0.22,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "steel": {
+      "roughness": 0.68,
+      "metallic": 0.66,
+      "texture": "marble",
+      "frequency": 36,
+      "contrast": 0.32,
+      "saturation": 1,
+      "shadowAmbient": 0.22,
+      "rimStrength": 0.15,
+      "toneSteps": 6
+    },
+    "gold": {
+      "roughness": 0.38,
+      "metallic": 0.8,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "eye": {
+      "emission": 0.85,
+      "roughness": 0.2,
+      "saturation": 1,
+      "shadowAmbient": 0.22,
+      "rimStrength": 0.15
+    },
+    "dark": {
+      "roughness": 1,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "bone_joint": {
+      "roughness": 0.86,
+      "texture": "grain",
+      "frequency": 26,
+      "contrast": 0.13,
+      "saturation": 1,
+      "shadowAmbient": 0.22,
+      "rimStrength": 0.3,
+      "rimPower": 2.5,
+      "toneSteps": 5
+    },
+    "seam": {
+      "roughness": 0.95,
+      "texture": "weave",
+      "frequency": 48,
+      "contrast": 0.08,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "sole": {
+      "roughness": 0.96,
+      "texture": "grain",
+      "frequency": 34,
+      "contrast": 0.1,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "hat_blue": {
+      "roughness": 0.92,
+      "texture": "weave",
+      "frequency": 55,
+      "contrast": 0.12,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "coat_tail": {
+      "roughness": 0.92,
+      "texture": "weave",
+      "frequency": 55,
+      "contrast": 0.12,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "cuff_blue": {
+      "roughness": 0.92,
+      "texture": "weave",
+      "frequency": 55,
+      "contrast": 0.12,
+      "saturation": 1,
+      "shadowAmbient": 0.22,
+      "rimStrength": 0.3,
+      "rimPower": 2.5,
+      "toneSteps": 5
+    },
+    "sash_red": {
+      "roughness": 0.85,
+      "texture": "weave",
+      "frequency": 42,
+      "contrast": 0.1,
+      "saturation": 1,
+      "shadowAmbient": 0.22
+    },
+    "ivory": {
+      "roughness": 0.85,
+      "texture": "grain",
+      "frequency": 26,
+      "contrast": 0.14,
+      "saturation": 1,
+      "shadowAmbient": 0.22,
+      "rimStrength": 0.3,
+      "rimPower": 2.5,
+      "toneSteps": 5
+    },
+    "abyss_skin": {
+      "roughness": 0.78,
+      "texture": "grain",
+      "frequency": 29,
+      "contrast": 0.12,
+      "rimStrength": 0.22,
+      "rimPower": 2.7,
+      "shadowAmbient": 0.22,
+      "toneSteps": 6
+    },
+    "tentacle": {
+      "roughness": 0.67,
+      "texture": "grain",
+      "frequency": 26,
+      "contrast": 0.15,
+      "rimStrength": 0.23,
+      "rimPower": 3,
+      "shadowAmbient": 0.18,
+      "toneSteps": 6
+    },
+    "tentacle_dark": {
+      "roughness": 0.75,
+      "rimStrength": 0.2,
+      "shadowAmbient": 0.25,
+      "toneSteps": 6
+    },
+    "vest": {
+      "roughness": 0.93,
+      "texture": "weave",
+      "frequency": 47,
+      "contrast": 0.14,
+      "shadowAmbient": 0.2
+    },
+    "trousers": {
+      "roughness": 0.92,
+      "texture": "weave",
+      "frequency": 37,
+      "contrast": 0.13,
+      "shadowAmbient": 0.2
+    },
+    "lapel": {
+      "roughness": 0.87,
+      "texture": "weave",
+      "frequency": 43,
+      "contrast": 0.12,
+      "shadowAmbient": 0.2
+    },
+    "arm_abyss": {
+      "roughness": 0.62,
+      "texture": "marble",
+      "frequency": 24,
+      "contrast": 0.19,
+      "rimStrength": 0.37,
+      "rimPower": 2.5,
+      "shadowAmbient": 0.15,
+      "toneSteps": 6
+    },
+    "hat_edge": {
+      "roughness": 0.84,
+      "texture": "grain",
+      "frequency": 32,
+      "contrast": 0.13
+    },
+    "scale_dark": {
+      "roughness": 0.68,
+      "metallic": 0.12,
+      "rimStrength": 0.22,
+      "toneSteps": 5,
+      "shadowAmbient": 0.15
+    },
+    "scale_turquoise": {
+      "roughness": 0.48,
+      "metallic": 0.18,
+      "rimStrength": 0.25,
+      "toneSteps": 6,
+      "shadowAmbient": 0.12
+    },
+    "scale_glow": {
+      "roughness": 0.45,
+      "emission": 0.45,
+      "rimStrength": 0.19,
+      "toneSteps": 6
+    },
+    "coat_worn": {
+      "roughness": 0.95,
+      "texture": "grain",
+      "frequency": 40,
+      "contrast": 0.22,
+      "shadowAmbient": 0.24
+    },
+    "patina": {
+      "roughness": 0.81,
+      "metallic": 0.32,
+      "texture": "marble",
+      "frequency": 31,
+      "contrast": 0.3,
+      "shadowAmbient": 0.18
+    }
+  },
+  "lighting": {
+    "direction": [
+      -0.45,
+      -0.55,
+      0.7
+    ],
+    "ambient": 0.39,
+    "diffuse": 0.72,
+    "specular": 0.38,
+    "shadows": true
+  },
+  "parts": [
+    {
+      "id": "skull",
+      "kind": "ellipsoid",
+      "material": "abyss_skin",
+      "center": [
+        0,
+        0,
+        2.73
+      ],
+      "radii": [
+        0.365,
+        0.32,
+        0.4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "jaw",
+      "kind": "ellipsoid",
+      "material": "abyss_skin",
+      "center": [
+        0,
+        -0.13,
+        2.46
+      ],
+      "radii": [
+        0.265,
+        0.22,
+        0.16
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "nose",
+      "kind": "ellipsoid",
+      "material": "tentacle_dark",
+      "center": [
+        0,
+        -0.345,
+        2.64
+      ],
+      "radii": [
+        0.065,
+        0.07,
+        0.085
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "spine",
+      "kind": "ellipsoid",
+      "material": "vest",
+      "center": [
+        0,
+        0.08,
+        1.8
+      ],
+      "radii": [
+        0.33,
+        0.245,
+        0.53
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "sash",
+      "kind": "ellipsoid",
+      "material": "sash_red",
+      "center": [
+        0,
+        0,
+        1.26
+      ],
+      "radii": [
+        0.39,
+        0.3,
+        0.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "crown",
+      "kind": "ellipsoid",
+      "material": "hat_blue",
+      "center": [
+        0,
+        0.015,
+        3.15
+      ],
+      "radii": [
+        0.37,
+        0.33,
+        0.215
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "brim",
+      "kind": "ellipsoid",
+      "material": "hat_blue",
+      "center": [
+        0,
+        0,
+        3.125
+      ],
+      "radii": [
+        0.69,
+        0.44,
+        0.065
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hat_trim",
+      "kind": "ellipsoid",
+      "material": "hat_edge",
+      "center": [
+        0,
+        -0.365,
+        3.18
+      ],
+      "radii": [
+        0.32,
+        0.045,
+        0.027
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bandana",
+      "kind": "ellipsoid",
+      "material": "red",
+      "center": [
+        0,
+        0,
+        3
+      ],
+      "radii": [
+        0.35,
+        0.31,
+        0.08
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "belt",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        0,
+        0,
+        1.35
+      ],
+      "radii": [
+        0.4,
+        0.31,
+        0.065
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "buckle",
+      "kind": "box",
+      "material": "gold",
+      "center": [
+        0,
+        -0.32,
+        1.35
+      ],
+      "radii": [
+        0.11,
+        0.045,
+        0.07
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "socket_r",
+      "kind": "ellipsoid",
+      "material": "dark",
+      "center": [
+        -0.145,
+        -0.305,
+        2.78
+      ],
+      "radii": [
+        0.115,
+        0.075,
+        0.085
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "eye_r",
+      "kind": "ellipsoid",
+      "material": "eye",
+      "center": [
+        -0.145,
+        -0.365,
+        2.78
+      ],
+      "radii": [
+        0.057,
+        0.027,
+        0.037
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "coat_r",
+      "kind": "ellipsoid",
+      "material": "navy",
+      "center": [
+        -0.35,
+        0.025,
+        1.81
+      ],
+      "radii": [
+        0.19,
+        0.29,
+        0.53
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tail_r",
+      "kind": "ellipsoid",
+      "material": "coat_tail",
+      "center": [
+        -0.28,
+        0.25,
+        0.88
+      ],
+      "radii": [
+        0.235,
+        0.14,
+        0.53
+      ],
+      "rotation": [
+        -7,
+        12,
+        0
+      ]
+    },
+    {
+      "id": "sleeve_r",
+      "kind": "ellipsoid",
+      "material": "navy",
+      "center": [
+        -0.55,
+        0,
+        2.03
+      ],
+      "radii": [
+        0.225,
+        0.235,
+        0.31
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "arm_r",
+      "kind": "ellipsoid",
+      "material": "arm_abyss",
+      "center": [
+        -0.62,
+        0,
+        1.65
+      ],
+      "radii": [
+        0.135,
+        0.135,
+        0.32
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hand_r",
+      "kind": "ellipsoid",
+      "material": "arm_abyss",
+      "center": [
+        -0.65,
+        -0.03,
+        1.16
+      ],
+      "radii": [
+        0.11,
+        0.09,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "leg_r",
+      "kind": "ellipsoid",
+      "material": "trousers",
+      "center": [
+        -0.23,
+        0,
+        1.015
+      ],
+      "radii": [
+        0.145,
+        0.145,
+        0.265
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "boot_r",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        -0.23,
+        -0.07,
+        0.23
+      ],
+      "radii": [
+        0.18,
+        0.25,
+        0.25
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hat_wing_r",
+      "kind": "ellipsoid",
+      "material": "hat_blue",
+      "center": [
+        -0.43,
+        -0.015,
+        3.25
+      ],
+      "radii": [
+        0.28,
+        0.31,
+        0.09
+      ],
+      "rotation": [
+        0,
+        27,
+        0
+      ]
+    },
+    {
+      "id": "socket_l",
+      "kind": "ellipsoid",
+      "material": "dark",
+      "center": [
+        0.145,
+        -0.305,
+        2.78
+      ],
+      "radii": [
+        0.115,
+        0.075,
+        0.085
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "eye_l",
+      "kind": "ellipsoid",
+      "material": "eye",
+      "center": [
+        0.145,
+        -0.365,
+        2.78
+      ],
+      "radii": [
+        0.057,
+        0.027,
+        0.037
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "coat_l",
+      "kind": "ellipsoid",
+      "material": "navy",
+      "center": [
+        0.35,
+        0.025,
+        1.81
+      ],
+      "radii": [
+        0.19,
+        0.29,
+        0.53
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tail_l",
+      "kind": "ellipsoid",
+      "material": "coat_tail",
+      "center": [
+        0.28,
+        0.25,
+        0.88
+      ],
+      "radii": [
+        0.235,
+        0.14,
+        0.53
+      ],
+      "rotation": [
+        -7,
+        -12,
+        0
+      ]
+    },
+    {
+      "id": "sleeve_l",
+      "kind": "ellipsoid",
+      "material": "navy",
+      "center": [
+        0.55,
+        0,
+        2.03
+      ],
+      "radii": [
+        0.225,
+        0.235,
+        0.31
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "arm_l",
+      "kind": "ellipsoid",
+      "material": "abyss_skin",
+      "center": [
+        0.62,
+        0,
+        1.65
+      ],
+      "radii": [
+        0.135,
+        0.135,
+        0.32
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hand_l",
+      "kind": "ellipsoid",
+      "material": "abyss_skin",
+      "center": [
+        0.65,
+        -0.03,
+        1.16
+      ],
+      "radii": [
+        0.11,
+        0.09,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "leg_l",
+      "kind": "ellipsoid",
+      "material": "trousers",
+      "center": [
+        0.23,
+        0,
+        1.015
+      ],
+      "radii": [
+        0.145,
+        0.145,
+        0.265
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "boot_l",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        0.23,
+        -0.07,
+        0.23
+      ],
+      "radii": [
+        0.18,
+        0.25,
+        0.25
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hat_wing_l",
+      "kind": "ellipsoid",
+      "material": "hat_blue",
+      "center": [
+        0.43,
+        -0.015,
+        3.25
+      ],
+      "radii": [
+        0.28,
+        0.31,
+        0.09
+      ],
+      "rotation": [
+        0,
+        -27,
+        0
+      ]
+    },
+    {
+      "id": "blade",
+      "kind": "box",
+      "material": "steel",
+      "center": [
+        -0.9,
+        -0.06,
+        1.73
+      ],
+      "radii": [
+        0.065,
+        0.035,
+        0.57
+      ],
+      "rotation": [
+        0,
+        -24,
+        0
+      ]
+    },
+    {
+      "id": "guard",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        -0.67,
+        -0.06,
+        1.24
+      ],
+      "radii": [
+        0.17,
+        0.07,
+        0.055
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hilt",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        -0.65,
+        -0.05,
+        1.14
+      ],
+      "radii": [
+        0.045,
+        0.045,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "sabre_edge",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          -0.68,
+          -0.065,
+          1.29
+        ],
+        [
+          -0.84,
+          -0.065,
+          1.68
+        ],
+        [
+          -1.1,
+          -0.065,
+          2.23
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.018,
+        0.012
+      ]
+    },
+    {
+      "id": "neck_column",
+      "kind": "tube",
+      "material": "abyss_skin",
+      "points": [
+        [
+          0,
+          0.05,
+          2.24
+        ],
+        [
+          0,
+          0.04,
+          2.33
+        ],
+        [
+          0,
+          0.02,
+          2.46
+        ]
+      ],
+      "radii": [
+        0.13,
+        0.115,
+        0.13
+      ],
+      "sides": 8
+    },
+    {
+      "id": "pelvis",
+      "kind": "ellipsoid",
+      "material": "trousers",
+      "center": [
+        0,
+        0.02,
+        1.22
+      ],
+      "radii": [
+        0.34,
+        0.23,
+        0.17
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "knee_r",
+      "kind": "ellipsoid",
+      "material": "trousers",
+      "center": [
+        -0.23,
+        0,
+        0.79
+      ],
+      "radii": [
+        0.135,
+        0.135,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shin_r",
+      "kind": "tube",
+      "material": "trousers",
+      "points": [
+        [
+          -0.23,
+          0,
+          0.79
+        ],
+        [
+          -0.23,
+          0.015,
+          0.56
+        ],
+        [
+          -0.23,
+          0,
+          0.34
+        ]
+      ],
+      "radii": [
+        0.12,
+        0.105,
+        0.13
+      ],
+      "sides": 8
+    },
+    {
+      "id": "sole_r",
+      "kind": "box",
+      "material": "sole",
+      "center": [
+        -0.23,
+        -0.1,
+        0.045
+      ],
+      "radii": [
+        0.145,
+        0.205,
+        0.045
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "boot_cuff_r",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        -0.23,
+        0,
+        0.37
+      ],
+      "radii": [
+        0.155,
+        0.16,
+        0.065
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "boot_buckle_r",
+      "kind": "box",
+      "material": "gold",
+      "center": [
+        -0.23,
+        -0.158,
+        0.36
+      ],
+      "radii": [
+        0.042,
+        0.018,
+        0.035
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "elbow_r",
+      "kind": "ellipsoid",
+      "material": "arm_abyss",
+      "center": [
+        -0.6,
+        0,
+        1.8
+      ],
+      "radii": [
+        0.135,
+        0.13,
+        0.125
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "wrist_cuff_r",
+      "kind": "ellipsoid",
+      "material": "cuff_blue",
+      "center": [
+        -0.65,
+        -0.03,
+        1.3
+      ],
+      "radii": [
+        0.104,
+        0.1,
+        0.05
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "finger_r_0",
+      "kind": "tube",
+      "material": "arm_abyss",
+      "points": [
+        [
+          -0.6990000000000001,
+          -0.105,
+          1.16
+        ],
+        [
+          -0.6990000000000001,
+          -0.12,
+          1.09
+        ],
+        [
+          -0.6990000000000001,
+          -0.082,
+          1.055
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.022,
+        0.019
+      ],
+      "sides": 8
+    },
+    {
+      "id": "finger_r_1",
+      "kind": "tube",
+      "material": "arm_abyss",
+      "points": [
+        [
+          -0.65,
+          -0.105,
+          1.16
+        ],
+        [
+          -0.65,
+          -0.12,
+          1.09
+        ],
+        [
+          -0.65,
+          -0.082,
+          1.055
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.022,
+        0.019
+      ],
+      "sides": 8
+    },
+    {
+      "id": "finger_r_2",
+      "kind": "tube",
+      "material": "arm_abyss",
+      "points": [
+        [
+          -0.601,
+          -0.105,
+          1.16
+        ],
+        [
+          -0.601,
+          -0.12,
+          1.09
+        ],
+        [
+          -0.601,
+          -0.082,
+          1.055
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.022,
+        0.019
+      ],
+      "sides": 8
+    },
+    {
+      "id": "coat_seam_r",
+      "kind": "tube",
+      "material": "seam",
+      "points": [
+        [
+          -0.245,
+          -0.205,
+          2.16
+        ],
+        [
+          -0.29,
+          -0.235,
+          1.88
+        ],
+        [
+          -0.31,
+          -0.215,
+          1.58
+        ]
+      ],
+      "radii": [
+        0.018,
+        0.018,
+        0.016
+      ],
+      "sides": 8
+    },
+    {
+      "id": "hat_edge_r",
+      "kind": "tube",
+      "material": "hat_edge",
+      "points": [
+        [
+          -0.16,
+          -0.39,
+          3.18
+        ],
+        [
+          -0.37,
+          -0.33,
+          3.25
+        ],
+        [
+          -0.57,
+          -0.22,
+          3.37
+        ],
+        [
+          -0.64,
+          0.02,
+          3.39
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.023,
+        0.022,
+        0.017
+      ],
+      "sides": 8
+    },
+    {
+      "id": "knee_l",
+      "kind": "ellipsoid",
+      "material": "trousers",
+      "center": [
+        0.23,
+        0,
+        0.79
+      ],
+      "radii": [
+        0.135,
+        0.135,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shin_l",
+      "kind": "tube",
+      "material": "trousers",
+      "points": [
+        [
+          0.23,
+          0,
+          0.79
+        ],
+        [
+          0.23,
+          0.015,
+          0.56
+        ],
+        [
+          0.23,
+          0,
+          0.34
+        ]
+      ],
+      "radii": [
+        0.12,
+        0.105,
+        0.13
+      ],
+      "sides": 8
+    },
+    {
+      "id": "sole_l",
+      "kind": "box",
+      "material": "sole",
+      "center": [
+        0.23,
+        -0.1,
+        0.045
+      ],
+      "radii": [
+        0.145,
+        0.205,
+        0.045
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "boot_cuff_l",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        0.23,
+        0,
+        0.37
+      ],
+      "radii": [
+        0.155,
+        0.16,
+        0.065
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "boot_buckle_l",
+      "kind": "box",
+      "material": "gold",
+      "center": [
+        0.23,
+        -0.158,
+        0.36
+      ],
+      "radii": [
+        0.042,
+        0.018,
+        0.035
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "elbow_l",
+      "kind": "ellipsoid",
+      "material": "abyss_skin",
+      "center": [
+        0.6,
+        0,
+        1.8
+      ],
+      "radii": [
+        0.135,
+        0.13,
+        0.125
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "wrist_cuff_l",
+      "kind": "ellipsoid",
+      "material": "cuff_blue",
+      "center": [
+        0.65,
+        -0.03,
+        1.3
+      ],
+      "radii": [
+        0.104,
+        0.1,
+        0.05
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "finger_l_0",
+      "kind": "tube",
+      "material": "abyss_skin",
+      "points": [
+        [
+          0.601,
+          -0.105,
+          1.16
+        ],
+        [
+          0.601,
+          -0.12,
+          1.09
+        ],
+        [
+          0.601,
+          -0.082,
+          1.055
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.022,
+        0.019
+      ],
+      "sides": 8
+    },
+    {
+      "id": "finger_l_1",
+      "kind": "tube",
+      "material": "abyss_skin",
+      "points": [
+        [
+          0.65,
+          -0.105,
+          1.16
+        ],
+        [
+          0.65,
+          -0.12,
+          1.09
+        ],
+        [
+          0.65,
+          -0.082,
+          1.055
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.022,
+        0.019
+      ],
+      "sides": 8
+    },
+    {
+      "id": "finger_l_2",
+      "kind": "tube",
+      "material": "abyss_skin",
+      "points": [
+        [
+          0.6990000000000001,
+          -0.105,
+          1.16
+        ],
+        [
+          0.6990000000000001,
+          -0.12,
+          1.09
+        ],
+        [
+          0.6990000000000001,
+          -0.082,
+          1.055
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.022,
+        0.019
+      ],
+      "sides": 8
+    },
+    {
+      "id": "coat_seam_l",
+      "kind": "tube",
+      "material": "seam",
+      "points": [
+        [
+          0.245,
+          -0.205,
+          2.16
+        ],
+        [
+          0.29,
+          -0.235,
+          1.88
+        ],
+        [
+          0.31,
+          -0.215,
+          1.58
+        ]
+      ],
+      "radii": [
+        0.018,
+        0.018,
+        0.016
+      ],
+      "sides": 8
+    },
+    {
+      "id": "hat_edge_l",
+      "kind": "tube",
+      "material": "hat_edge",
+      "points": [
+        [
+          0.16,
+          -0.39,
+          3.18
+        ],
+        [
+          0.37,
+          -0.33,
+          3.25
+        ],
+        [
+          0.57,
+          -0.22,
+          3.37
+        ],
+        [
+          0.64,
+          0.02,
+          3.39
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.023,
+        0.022,
+        0.017
+      ],
+      "sides": 8
+    },
+    {
+      "id": "vest_front",
+      "kind": "ellipsoid",
+      "material": "vest",
+      "center": [
+        0,
+        -0.155,
+        1.85
+      ],
+      "radii": [
+        0.3,
+        0.2,
+        0.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "coat_back",
+      "kind": "ellipsoid",
+      "material": "navy",
+      "center": [
+        0,
+        0.22,
+        1.83
+      ],
+      "radii": [
+        0.41,
+        0.15,
+        0.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "brow_r",
+      "kind": "ellipsoid",
+      "material": "tentacle_dark",
+      "center": [
+        -0.145,
+        -0.34,
+        2.87
+      ],
+      "radii": [
+        0.14,
+        0.058,
+        0.045
+      ],
+      "rotation": [
+        0,
+        -12,
+        0
+      ]
+    },
+    {
+      "id": "cheek_r",
+      "kind": "ellipsoid",
+      "material": "abyss_skin",
+      "center": [
+        -0.255,
+        -0.23,
+        2.6
+      ],
+      "radii": [
+        0.11,
+        0.13,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lapel_r",
+      "kind": "tube",
+      "material": "lapel",
+      "points": [
+        [
+          -0.36,
+          -0.21,
+          2.28
+        ],
+        [
+          -0.17,
+          -0.35,
+          2.05
+        ],
+        [
+          -0.28,
+          -0.34,
+          1.79
+        ],
+        [
+          -0.22,
+          -0.31,
+          1.55
+        ]
+      ],
+      "radii": [
+        0.071,
+        0.065,
+        0.052,
+        0.034
+      ],
+      "sides": 10
+    },
+    {
+      "id": "front_tail_r",
+      "kind": "tube",
+      "material": "coat_tail",
+      "points": [
+        [
+          -0.34,
+          -0.09,
+          1.4
+        ],
+        [
+          -0.4,
+          -0.08,
+          1.05
+        ],
+        [
+          -0.43,
+          0.02,
+          0.68
+        ]
+      ],
+      "radii": [
+        0.135,
+        0.128,
+        0.075
+      ],
+      "sides": 10
+    },
+    {
+      "id": "brow_l",
+      "kind": "ellipsoid",
+      "material": "tentacle_dark",
+      "center": [
+        0.145,
+        -0.34,
+        2.87
+      ],
+      "radii": [
+        0.14,
+        0.058,
+        0.045
+      ],
+      "rotation": [
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "id": "cheek_l",
+      "kind": "ellipsoid",
+      "material": "abyss_skin",
+      "center": [
+        0.255,
+        -0.23,
+        2.6
+      ],
+      "radii": [
+        0.11,
+        0.13,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lapel_l",
+      "kind": "tube",
+      "material": "lapel",
+      "points": [
+        [
+          0.36,
+          -0.21,
+          2.28
+        ],
+        [
+          0.17,
+          -0.35,
+          2.05
+        ],
+        [
+          0.28,
+          -0.34,
+          1.79
+        ],
+        [
+          0.22,
+          -0.31,
+          1.55
+        ]
+      ],
+      "radii": [
+        0.071,
+        0.065,
+        0.052,
+        0.034
+      ],
+      "sides": 10
+    },
+    {
+      "id": "front_tail_l",
+      "kind": "tube",
+      "material": "coat_tail",
+      "points": [
+        [
+          0.34,
+          -0.09,
+          1.4
+        ],
+        [
+          0.4,
+          -0.08,
+          1.05
+        ],
+        [
+          0.43,
+          0.02,
+          0.68
+        ]
+      ],
+      "radii": [
+        0.135,
+        0.128,
+        0.075
+      ],
+      "sides": 10
+    },
+    {
+      "id": "tentacle_0",
+      "kind": "tube",
+      "material": "tentacle_dark",
+      "points": [
+        [
+          -0.2475,
+          -0.32,
+          2.55
+        ],
+        [
+          -0.2772,
+          -0.44,
+          2.43
+        ],
+        [
+          -0.3267,
+          -0.49,
+          2.27
+        ],
+        [
+          -0.39644999999999997,
+          -0.44,
+          2.24
+        ],
+        [
+          -0.44145,
+          -0.39,
+          2.16
+        ]
+      ],
+      "radii": [
+        0.062,
+        0.056,
+        0.043,
+        0.028,
+        0.014
+      ],
+      "sides": 12
+    },
+    {
+      "id": "tentacle_1",
+      "kind": "tube",
+      "material": "tentacle",
+      "points": [
+        [
+          -0.14850000000000002,
+          -0.32,
+          2.55
+        ],
+        [
+          -0.16632000000000005,
+          -0.44,
+          2.43
+        ],
+        [
+          -0.19602000000000003,
+          -0.49,
+          2.27
+        ],
+        [
+          -0.25587000000000004,
+          -0.44,
+          2.176
+        ],
+        [
+          -0.30087,
+          -0.39,
+          2.096
+        ]
+      ],
+      "radii": [
+        0.062,
+        0.056,
+        0.043,
+        0.028,
+        0.014
+      ],
+      "sides": 12
+    },
+    {
+      "id": "tentacle_2",
+      "kind": "tube",
+      "material": "tentacle_dark",
+      "points": [
+        [
+          -0.0495,
+          -0.32,
+          2.55
+        ],
+        [
+          -0.05544000000000001,
+          -0.44,
+          2.43
+        ],
+        [
+          -0.06534000000000001,
+          -0.49,
+          2.27
+        ],
+        [
+          -0.11529,
+          -0.44,
+          2.112
+        ],
+        [
+          -0.16029,
+          -0.39,
+          2.032
+        ]
+      ],
+      "radii": [
+        0.062,
+        0.056,
+        0.043,
+        0.028,
+        0.014
+      ],
+      "sides": 12
+    },
+    {
+      "id": "tentacle_3",
+      "kind": "tube",
+      "material": "tentacle",
+      "points": [
+        [
+          0.0495,
+          -0.32,
+          2.55
+        ],
+        [
+          0.05544000000000001,
+          -0.44,
+          2.43
+        ],
+        [
+          0.06534000000000001,
+          -0.49,
+          2.27
+        ],
+        [
+          0.11529,
+          -0.44,
+          2.112
+        ],
+        [
+          0.16029,
+          -0.39,
+          2.032
+        ]
+      ],
+      "radii": [
+        0.062,
+        0.056,
+        0.043,
+        0.028,
+        0.014
+      ],
+      "sides": 12
+    },
+    {
+      "id": "tentacle_4",
+      "kind": "tube",
+      "material": "tentacle_dark",
+      "points": [
+        [
+          0.14850000000000002,
+          -0.32,
+          2.55
+        ],
+        [
+          0.16632000000000005,
+          -0.44,
+          2.43
+        ],
+        [
+          0.19602000000000003,
+          -0.49,
+          2.27
+        ],
+        [
+          0.25587000000000004,
+          -0.44,
+          2.176
+        ],
+        [
+          0.30087,
+          -0.39,
+          2.096
+        ]
+      ],
+      "radii": [
+        0.062,
+        0.056,
+        0.043,
+        0.028,
+        0.014
+      ],
+      "sides": 12
+    },
+    {
+      "id": "tentacle_5",
+      "kind": "tube",
+      "material": "tentacle",
+      "points": [
+        [
+          0.2475,
+          -0.32,
+          2.55
+        ],
+        [
+          0.2772,
+          -0.44,
+          2.43
+        ],
+        [
+          0.3267,
+          -0.49,
+          2.27
+        ],
+        [
+          0.39644999999999997,
+          -0.44,
+          2.24
+        ],
+        [
+          0.44145,
+          -0.39,
+          2.16
+        ]
+      ],
+      "radii": [
+        0.062,
+        0.056,
+        0.043,
+        0.028,
+        0.014
+      ],
+      "sides": 12
+    },
+    {
+      "id": "hat_back_fold",
+      "kind": "ellipsoid",
+      "material": "hat_blue",
+      "center": [
+        0,
+        0.29,
+        3.29
+      ],
+      "radii": [
+        0.43,
+        0.105,
+        0.22
+      ],
+      "rotation": [
+        12,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hat_back_edge",
+      "kind": "tube",
+      "material": "hat_edge",
+      "points": [
+        [
+          -0.4,
+          0.29,
+          3.38
+        ],
+        [
+          0,
+          0.35,
+          3.5
+        ],
+        [
+          0.4,
+          0.29,
+          3.38
+        ]
+      ],
+      "radii": [
+        0.018,
+        0.021,
+        0.018
+      ],
+      "sides": 10
+    },
+    {
+      "id": "hat_badge",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        0,
+        -0.365,
+        3.27
+      ],
+      "radii": [
+        0.075,
+        0.035,
+        0.065
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vest_button_0",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        0,
+        -0.358,
+        1.53
+      ],
+      "radii": [
+        0.035,
+        0.024,
+        0.035
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vest_button_1",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        0,
+        -0.358,
+        1.69
+      ],
+      "radii": [
+        0.035,
+        0.024,
+        0.035
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vest_button_2",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        0,
+        -0.358,
+        1.85
+      ],
+      "radii": [
+        0.035,
+        0.024,
+        0.035
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "scale_r_0_0",
+      "kind": "ellipsoid",
+      "material": "scale_turquoise",
+      "center": [
+        -0.51,
+        0,
+        1.43
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        8,
+        0
+      ]
+    },
+    {
+      "id": "scale_r_0_1",
+      "kind": "ellipsoid",
+      "material": "scale_glow",
+      "center": [
+        -0.62,
+        0.11,
+        1.43
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        4.898587196589413e-16,
+        90
+      ]
+    },
+    {
+      "id": "scale_r_0_2",
+      "kind": "ellipsoid",
+      "material": "scale_turquoise",
+      "center": [
+        -0.73,
+        0,
+        1.43
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        -8,
+        180
+      ]
+    },
+    {
+      "id": "scale_r_0_3",
+      "kind": "ellipsoid",
+      "material": "scale_dark",
+      "center": [
+        -0.62,
+        -0.11,
+        1.43
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        -1.4695761589768238e-15,
+        270
+      ]
+    },
+    {
+      "id": "scale_r_1_0",
+      "kind": "ellipsoid",
+      "material": "scale_glow",
+      "center": [
+        -0.5224,
+        0.0976,
+        1.535
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        5.656854249492381,
+        45
+      ]
+    },
+    {
+      "id": "scale_r_1_1",
+      "kind": "ellipsoid",
+      "material": "scale_turquoise",
+      "center": [
+        -0.7176,
+        0.0976,
+        1.535
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        -5.65685424949238,
+        135
+      ]
+    },
+    {
+      "id": "scale_r_1_2",
+      "kind": "ellipsoid",
+      "material": "scale_dark",
+      "center": [
+        -0.7176,
+        -0.0976,
+        1.535
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        -5.6568542494923815,
+        225
+      ]
+    },
+    {
+      "id": "scale_r_1_3",
+      "kind": "ellipsoid",
+      "material": "scale_turquoise",
+      "center": [
+        -0.5224,
+        -0.0976,
+        1.535
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        5.656854249492379,
+        315
+      ]
+    },
+    {
+      "id": "scale_r_2_0",
+      "kind": "ellipsoid",
+      "material": "scale_turquoise",
+      "center": [
+        -0.4731,
+        0,
+        1.64
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        8,
+        0
+      ]
+    },
+    {
+      "id": "scale_r_2_1",
+      "kind": "ellipsoid",
+      "material": "scale_dark",
+      "center": [
+        -0.62,
+        0.1469,
+        1.64
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        4.898587196589413e-16,
+        90
+      ]
+    },
+    {
+      "id": "scale_r_2_2",
+      "kind": "ellipsoid",
+      "material": "scale_turquoise",
+      "center": [
+        -0.7669,
+        0,
+        1.64
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        -8,
+        180
+      ]
+    },
+    {
+      "id": "scale_r_2_3",
+      "kind": "ellipsoid",
+      "material": "scale_glow",
+      "center": [
+        -0.62,
+        -0.1469,
+        1.64
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        -1.4695761589768238e-15,
+        270
+      ]
+    },
+    {
+      "id": "scale_r_3_0",
+      "kind": "ellipsoid",
+      "material": "scale_dark",
+      "center": [
+        -0.5204,
+        0.0996,
+        1.745
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        5.656854249492381,
+        45
+      ]
+    },
+    {
+      "id": "scale_r_3_1",
+      "kind": "ellipsoid",
+      "material": "scale_turquoise",
+      "center": [
+        -0.7196,
+        0.0996,
+        1.745
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        -5.65685424949238,
+        135
+      ]
+    },
+    {
+      "id": "scale_r_3_2",
+      "kind": "ellipsoid",
+      "material": "scale_glow",
+      "center": [
+        -0.7196,
+        -0.0996,
+        1.745
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        -5.6568542494923815,
+        225
+      ]
+    },
+    {
+      "id": "scale_r_3_3",
+      "kind": "ellipsoid",
+      "material": "scale_turquoise",
+      "center": [
+        -0.5204,
+        -0.0996,
+        1.745
+      ],
+      "radii": [
+        0.024,
+        0.058,
+        0.064
+      ],
+      "rotation": [
+        0,
+        5.656854249492379,
+        315
+      ]
+    },
+    {
+      "id": "abyss_spot_0",
+      "kind": "ellipsoid",
+      "material": "scale_glow",
+      "center": [
+        -0.62,
+        -0.1346,
+        1.46
+      ],
+      "radii": [
+        0.026,
+        0.019,
+        0.031
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "abyss_spot_1",
+      "kind": "ellipsoid",
+      "material": "scale_glow",
+      "center": [
+        -0.62,
+        -0.1593,
+        1.6
+      ],
+      "radii": [
+        0.026,
+        0.019,
+        0.031
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "abyss_spot_2",
+      "kind": "ellipsoid",
+      "material": "scale_glow",
+      "center": [
+        -0.62,
+        -0.1556,
+        1.74
+      ],
+      "radii": [
+        0.026,
+        0.019,
+        0.031
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "coat_wear_r",
+      "kind": "tube",
+      "material": "coat_worn",
+      "points": [
+        [
+          -0.36,
+          -0.2,
+          1.34
+        ],
+        [
+          -0.42,
+          -0.2,
+          1.11
+        ],
+        [
+          -0.44,
+          -0.12,
+          0.82
+        ]
+      ],
+      "radii": [
+        0.019,
+        0.018,
+        0.011
+      ],
+      "sides": 8
+    },
+    {
+      "id": "hem_wear_r",
+      "kind": "tube",
+      "material": "coat_worn",
+      "points": [
+        [
+          -0.17,
+          0.24,
+          0.46
+        ],
+        [
+          -0.29,
+          0.25,
+          0.4
+        ],
+        [
+          -0.42,
+          0.26,
+          0.52
+        ]
+      ],
+      "radii": [
+        0.016,
+        0.019,
+        0.013
+      ],
+      "sides": 8
+    },
+    {
+      "id": "coat_wear_l",
+      "kind": "tube",
+      "material": "coat_worn",
+      "points": [
+        [
+          0.36,
+          -0.2,
+          1.34
+        ],
+        [
+          0.42,
+          -0.2,
+          1.11
+        ],
+        [
+          0.44,
+          -0.12,
+          0.82
+        ]
+      ],
+      "radii": [
+        0.019,
+        0.018,
+        0.011
+      ],
+      "sides": 8
+    },
+    {
+      "id": "hem_wear_l",
+      "kind": "tube",
+      "material": "coat_worn",
+      "points": [
+        [
+          0.17,
+          0.24,
+          0.46
+        ],
+        [
+          0.29,
+          0.25,
+          0.4
+        ],
+        [
+          0.42,
+          0.26,
+          0.52
+        ]
+      ],
+      "radii": [
+        0.016,
+        0.019,
+        0.013
+      ],
+      "sides": 8
+    },
+    {
+      "id": "blade_patina",
+      "kind": "tube",
+      "material": "patina",
+      "points": [
+        [
+          -0.78,
+          -0.101,
+          1.47
+        ],
+        [
+          -0.88,
+          -0.101,
+          1.7
+        ],
+        [
+          -0.98,
+          -0.101,
+          1.94
+        ],
+        [
+          -1.09,
+          -0.101,
+          2.12
+        ]
+      ],
+      "radii": [
+        0.024,
+        0.029,
+        0.021,
+        0.012
+      ],
+      "sides": 8
+    }
+  ],
+  "rig": {
+    "contract": "A7_VOLUME_RIG_V1",
+    "joints": [
+      {
+        "name": "root",
+        "pivot": [
+          0,
+          0,
+          1.26
+        ],
+        "parent": null
+      },
+      {
+        "name": "torso",
+        "pivot": [
+          0,
+          0,
+          1.26
+        ],
+        "parent": "root"
+      },
+      {
+        "name": "head",
+        "pivot": [
+          0,
+          0,
+          2.35
+        ],
+        "parent": "torso"
+      },
+      {
+        "name": "shoulder_r",
+        "pivot": [
+          -0.49,
+          0,
+          2.24
+        ],
+        "parent": "torso"
+      },
+      {
+        "name": "elbow_r",
+        "pivot": [
+          -0.6,
+          0,
+          1.8
+        ],
+        "parent": "shoulder_r"
+      },
+      {
+        "name": "wrist_r",
+        "pivot": [
+          -0.65,
+          -0.03,
+          1.3
+        ],
+        "parent": "elbow_r"
+      },
+      {
+        "name": "hip_r",
+        "pivot": [
+          -0.23,
+          0,
+          1.23
+        ],
+        "parent": "root"
+      },
+      {
+        "name": "ankle_r",
+        "pivot": [
+          -0.23,
+          0,
+          0.34
+        ],
+        "parent": "knee_r"
+      },
+      {
+        "name": "tail_r",
+        "pivot": [
+          -0.26,
+          0.27,
+          1.4
+        ],
+        "parent": "root"
+      },
+      {
+        "name": "knee_r",
+        "pivot": [
+          -0.23,
+          0,
+          0.79
+        ],
+        "parent": "hip_r"
+      },
+      {
+        "name": "shoulder_l",
+        "pivot": [
+          0.49,
+          0,
+          2.24
+        ],
+        "parent": "torso"
+      },
+      {
+        "name": "elbow_l",
+        "pivot": [
+          0.6,
+          0,
+          1.8
+        ],
+        "parent": "shoulder_l"
+      },
+      {
+        "name": "wrist_l",
+        "pivot": [
+          0.65,
+          -0.03,
+          1.3
+        ],
+        "parent": "elbow_l"
+      },
+      {
+        "name": "hip_l",
+        "pivot": [
+          0.23,
+          0,
+          1.23
+        ],
+        "parent": "root"
+      },
+      {
+        "name": "ankle_l",
+        "pivot": [
+          0.23,
+          0,
+          0.34
+        ],
+        "parent": "knee_l"
+      },
+      {
+        "name": "tail_l",
+        "pivot": [
+          0.26,
+          0.27,
+          1.4
+        ],
+        "parent": "root"
+      },
+      {
+        "name": "knee_l",
+        "pivot": [
+          0.23,
+          0,
+          0.79
+        ],
+        "parent": "hip_l"
+      },
+      {
+        "name": "tentacle_0",
+        "pivot": [
+          -0.2475,
+          -0.32,
+          2.55
+        ],
+        "parent": "head"
+      },
+      {
+        "name": "tentacle_1",
+        "pivot": [
+          -0.14850000000000002,
+          -0.32,
+          2.55
+        ],
+        "parent": "head"
+      },
+      {
+        "name": "tentacle_2",
+        "pivot": [
+          -0.0495,
+          -0.32,
+          2.55
+        ],
+        "parent": "head"
+      },
+      {
+        "name": "tentacle_3",
+        "pivot": [
+          0.0495,
+          -0.32,
+          2.55
+        ],
+        "parent": "head"
+      },
+      {
+        "name": "tentacle_4",
+        "pivot": [
+          0.14850000000000002,
+          -0.32,
+          2.55
+        ],
+        "parent": "head"
+      },
+      {
+        "name": "tentacle_5",
+        "pivot": [
+          0.2475,
+          -0.32,
+          2.55
+        ],
+        "parent": "head"
+      },
+      {
+        "name": "tentacle_0_mid",
+        "pivot": [
+          -0.3267,
+          -0.49,
+          2.27
+        ],
+        "parent": "tentacle_0"
+      },
+      {
+        "name": "tentacle_0_tip",
+        "pivot": [
+          -0.44145,
+          -0.39,
+          2.16
+        ],
+        "parent": "tentacle_0_mid"
+      },
+      {
+        "name": "tentacle_1_mid",
+        "pivot": [
+          -0.19602000000000003,
+          -0.49,
+          2.27
+        ],
+        "parent": "tentacle_1"
+      },
+      {
+        "name": "tentacle_1_tip",
+        "pivot": [
+          -0.30087,
+          -0.39,
+          2.096
+        ],
+        "parent": "tentacle_1_mid"
+      },
+      {
+        "name": "tentacle_2_mid",
+        "pivot": [
+          -0.06534000000000001,
+          -0.49,
+          2.27
+        ],
+        "parent": "tentacle_2"
+      },
+      {
+        "name": "tentacle_2_tip",
+        "pivot": [
+          -0.16029,
+          -0.39,
+          2.032
+        ],
+        "parent": "tentacle_2_mid"
+      },
+      {
+        "name": "tentacle_3_mid",
+        "pivot": [
+          0.06534000000000001,
+          -0.49,
+          2.27
+        ],
+        "parent": "tentacle_3"
+      },
+      {
+        "name": "tentacle_3_tip",
+        "pivot": [
+          0.16029,
+          -0.39,
+          2.032
+        ],
+        "parent": "tentacle_3_mid"
+      },
+      {
+        "name": "tentacle_4_mid",
+        "pivot": [
+          0.19602000000000003,
+          -0.49,
+          2.27
+        ],
+        "parent": "tentacle_4"
+      },
+      {
+        "name": "tentacle_4_tip",
+        "pivot": [
+          0.30087,
+          -0.39,
+          2.096
+        ],
+        "parent": "tentacle_4_mid"
+      },
+      {
+        "name": "tentacle_5_mid",
+        "pivot": [
+          0.3267,
+          -0.49,
+          2.27
+        ],
+        "parent": "tentacle_5"
+      },
+      {
+        "name": "tentacle_5_tip",
+        "pivot": [
+          0.44145,
+          -0.39,
+          2.16
+        ],
+        "parent": "tentacle_5_mid"
+      }
+    ],
+    "bindings": {
+      "skull": "head",
+      "jaw": "head",
+      "nose": "head",
+      "spine": "torso",
+      "sash": "root",
+      "crown": "head",
+      "brim": "head",
+      "hat_trim": "head",
+      "bandana": "head",
+      "belt": "root",
+      "buckle": "root",
+      "socket_r": "head",
+      "eye_r": "head",
+      "coat_r": "torso",
+      "tail_r": "tail_r",
+      "sleeve_r": "shoulder_r",
+      "arm_r": "elbow_r",
+      "hand_r": "wrist_r",
+      "leg_r": "hip_r",
+      "boot_r": "ankle_r",
+      "hat_wing_r": "head",
+      "socket_l": "head",
+      "eye_l": "head",
+      "coat_l": "torso",
+      "tail_l": "tail_l",
+      "sleeve_l": "shoulder_l",
+      "arm_l": "elbow_l",
+      "hand_l": "wrist_l",
+      "leg_l": "hip_l",
+      "boot_l": "ankle_l",
+      "hat_wing_l": "head",
+      "blade": "wrist_r",
+      "guard": "wrist_r",
+      "hilt": "wrist_r",
+      "sabre_edge": "wrist_r",
+      "neck_column": "torso",
+      "pelvis": "root",
+      "knee_r": "knee_r",
+      "shin_r": "knee_r",
+      "sole_r": "ankle_r",
+      "boot_cuff_r": "ankle_r",
+      "boot_buckle_r": "ankle_r",
+      "elbow_r": "elbow_r",
+      "wrist_cuff_r": "wrist_r",
+      "finger_r_0": "wrist_r",
+      "finger_r_1": "wrist_r",
+      "finger_r_2": "wrist_r",
+      "coat_seam_r": "torso",
+      "hat_edge_r": "head",
+      "knee_l": "knee_l",
+      "shin_l": "knee_l",
+      "sole_l": "ankle_l",
+      "boot_cuff_l": "ankle_l",
+      "boot_buckle_l": "ankle_l",
+      "elbow_l": "elbow_l",
+      "wrist_cuff_l": "wrist_l",
+      "finger_l_0": "wrist_l",
+      "finger_l_1": "wrist_l",
+      "finger_l_2": "wrist_l",
+      "coat_seam_l": "torso",
+      "hat_edge_l": "head",
+      "vest_front": "torso",
+      "coat_back": "torso",
+      "brow_r": "head",
+      "cheek_r": "head",
+      "lapel_r": "torso",
+      "front_tail_r": "tail_r",
+      "brow_l": "head",
+      "cheek_l": "head",
+      "lapel_l": "torso",
+      "front_tail_l": "tail_l",
+      "tentacle_0": "tentacle_0",
+      "tentacle_1": "tentacle_1",
+      "tentacle_2": "tentacle_2",
+      "tentacle_3": "tentacle_3",
+      "tentacle_4": "tentacle_4",
+      "tentacle_5": "tentacle_5",
+      "hat_back_fold": "head",
+      "hat_back_edge": "head",
+      "hat_badge": "head",
+      "vest_button_0": "torso",
+      "vest_button_1": "torso",
+      "vest_button_2": "torso",
+      "scale_r_0_0": "elbow_r",
+      "scale_r_0_1": "elbow_r",
+      "scale_r_0_2": "elbow_r",
+      "scale_r_0_3": "elbow_r",
+      "scale_r_1_0": "elbow_r",
+      "scale_r_1_1": "elbow_r",
+      "scale_r_1_2": "elbow_r",
+      "scale_r_1_3": "elbow_r",
+      "scale_r_2_0": "elbow_r",
+      "scale_r_2_1": "elbow_r",
+      "scale_r_2_2": "elbow_r",
+      "scale_r_2_3": "elbow_r",
+      "scale_r_3_0": "elbow_r",
+      "scale_r_3_1": "elbow_r",
+      "scale_r_3_2": "elbow_r",
+      "scale_r_3_3": "elbow_r",
+      "abyss_spot_0": "elbow_r",
+      "abyss_spot_1": "elbow_r",
+      "abyss_spot_2": "elbow_r",
+      "coat_wear_r": "tail_r",
+      "hem_wear_r": "tail_r",
+      "coat_wear_l": "tail_l",
+      "hem_wear_l": "tail_l",
+      "blade_patina": "wrist_r"
+    },
+    "skinChains": {
+      "tentacle_0": [
+        "tentacle_0",
+        "tentacle_0_mid",
+        "tentacle_0_tip"
+      ],
+      "tentacle_1": [
+        "tentacle_1",
+        "tentacle_1_mid",
+        "tentacle_1_tip"
+      ],
+      "tentacle_2": [
+        "tentacle_2",
+        "tentacle_2_mid",
+        "tentacle_2_tip"
+      ],
+      "tentacle_3": [
+        "tentacle_3",
+        "tentacle_3_mid",
+        "tentacle_3_tip"
+      ],
+      "tentacle_4": [
+        "tentacle_4",
+        "tentacle_4_mid",
+        "tentacle_4_tip"
+      ],
+      "tentacle_5": [
+        "tentacle_5",
+        "tentacle_5_mid",
+        "tentacle_5_tip"
+      ]
+    }
+  }
+}

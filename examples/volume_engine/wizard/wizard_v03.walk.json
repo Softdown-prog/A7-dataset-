@@ -1,0 +1,243 @@
+{
+  "contract": "A7_VOLUME_CLIP_V1",
+  "id": "walk",
+  "loop": true,
+  "frameCount": 8,
+  "frameDurationMs": 120,
+  "groundParts": [
+    "boot_l",
+    "boot_r"
+  ],
+  "keyframes": [
+    {
+      "time": 0,
+      "rotations": {
+        "hip_r": [
+          -8,
+          0,
+          0
+        ],
+        "hip_l": [
+          8,
+          0,
+          0
+        ],
+        "knee_l": [
+          10,
+          0,
+          0
+        ],
+        "chest": [
+          0,
+          0,
+          -3
+        ],
+        "head_joint": [
+          0,
+          0,
+          1
+        ],
+        "shoulder_l": [
+          -8,
+          0,
+          0
+        ],
+        "staff_joint": [
+          7,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "time": 0.25,
+      "rotations": {
+        "hip_r": [
+          0,
+          0,
+          0
+        ],
+        "hip_l": [
+          -3,
+          0,
+          0
+        ],
+        "knee_l": [
+          -20,
+          0,
+          0
+        ],
+        "chest": [
+          1,
+          1,
+          0
+        ],
+        "shoulder_l": [
+          -3,
+          0,
+          0
+        ],
+        "staff_joint": [
+          10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "time": 0.5,
+      "rotations": {
+        "hip_r": [
+          8,
+          0,
+          0
+        ],
+        "hip_l": [
+          -8,
+          0,
+          0
+        ],
+        "knee_r": [
+          10,
+          0,
+          0
+        ],
+        "chest": [
+          0,
+          0,
+          3
+        ],
+        "head_joint": [
+          0,
+          0,
+          -1
+        ],
+        "shoulder_l": [
+          8,
+          0,
+          0
+        ],
+        "staff_joint": [
+          7,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "time": 0.75,
+      "rotations": {
+        "hip_l": [
+          0,
+          0,
+          0
+        ],
+        "hip_r": [
+          -3,
+          0,
+          0
+        ],
+        "knee_r": [
+          -20,
+          0,
+          0
+        ],
+        "chest": [
+          1,
+          -1,
+          0
+        ],
+        "shoulder_l": [
+          3,
+          0,
+          0
+        ],
+        "staff_joint": [
+          4,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "time": 1,
+      "rotations": {
+        "hip_r": [
+          -8,
+          0,
+          0
+        ],
+        "hip_l": [
+          8,
+          0,
+          0
+        ],
+        "knee_l": [
+          10,
+          0,
+          0
+        ],
+        "chest": [
+          0,
+          0,
+          -3
+        ],
+        "head_joint": [
+          0,
+          0,
+          1
+        ],
+        "shoulder_l": [
+          -8,
+          0,
+          0
+        ],
+        "staff_joint": [
+          7,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "footIK": {
+    "contacts": [
+      {
+        "chain": "leg_r",
+        "part": "boot_r",
+        "start": 0.9375,
+        "end": 0.5625,
+        "anchor": 0.25,
+        "blend": 0.0625,
+        "orientation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "chain": "leg_l",
+        "part": "boot_l",
+        "start": 0.4375,
+        "end": 0.0625,
+        "anchor": 0.75,
+        "blend": 0.0625,
+        "orientation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "maxPelvisHeight": 0.12,
+    "maxPelvisShift": 0.025,
+    "cycleTravel": [
+      0,
+      -0.24,
+      0
+    ]
+  },
+  "equipmentContacts": {
+    "staff_grip": 1
+  }
+}

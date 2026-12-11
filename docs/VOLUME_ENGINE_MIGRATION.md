@@ -43,3 +43,7 @@ still need conversion to the repository's unittest convention; do not
 interpret unittest discovery as covering their parameterized functions.
 Next: port the original walking recipe/clip with provenance and then
 migrate the remaining integration tests. No runtime or artistic approval.
+
+## Phase 2b — original animation fixtures
+
+Imported the original wizard V03 rigged recipe and walk clip plus the abyssal pirate V04 recipe and complete eight-clip bundle under [examples/volume_engine](../examples/volume_engine/README.md). Preserved original source revision and blob identities in the provenance manifest. Static cross-reference and loop checks passed; no Python execution or CI. The fixtures are not datasets, and no game profile, weights, Docker or Forge source was modified. Next: port mathematical and rig/contact integration tests to unittest, then render these fixtures for visual review.

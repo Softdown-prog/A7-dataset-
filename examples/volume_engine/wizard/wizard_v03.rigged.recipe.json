@@ -1,0 +1,2524 @@
+{
+  "contract": "A7_VOLUMETRIC_V1",
+  "assetId": "terrania_wizard_v03",
+  "camera": {
+    "elevation": 28,
+    "span": 5,
+    "target": [
+      0,
+      0,
+      1.65
+    ]
+  },
+  "materials": {
+    "robe": [
+      89,
+      70,
+      129
+    ],
+    "hat": [
+      84,
+      66,
+      118
+    ],
+    "skin": [
+      193,
+      147,
+      113
+    ],
+    "hair": [
+      223,
+      221,
+      202
+    ],
+    "leather": [
+      79,
+      52,
+      37
+    ],
+    "gold": [
+      173,
+      137,
+      86
+    ],
+    "wood": [
+      103,
+      67,
+      43
+    ],
+    "crystal": [
+      80,
+      220,
+      239
+    ],
+    "eye": [
+      48,
+      44,
+      39
+    ],
+    "hair_shadow": [
+      171,
+      171,
+      157
+    ]
+  },
+  "parts": [
+    {
+      "id": "head",
+      "kind": "ellipsoid",
+      "material": "skin",
+      "center": [
+        0,
+        -0.015,
+        2.52
+      ],
+      "radii": [
+        0.235,
+        0.205,
+        0.27
+      ]
+    },
+    {
+      "id": "nose",
+      "kind": "ellipsoid",
+      "material": "skin",
+      "center": [
+        0,
+        -0.222,
+        2.53
+      ],
+      "radii": [
+        0.055,
+        0.075,
+        0.068
+      ]
+    },
+    {
+      "id": "beard",
+      "kind": "tube",
+      "material": "hair",
+      "points": [
+        [
+          0,
+          -0.19,
+          2.42
+        ],
+        [
+          0,
+          -0.247,
+          2.3
+        ],
+        [
+          0.005,
+          -0.265,
+          2.12
+        ],
+        [
+          0.035,
+          -0.255,
+          1.98
+        ]
+      ],
+      "radii": [
+        0.184,
+        0.173,
+        0.102,
+        0.018
+      ],
+      "sides": 16
+    },
+    {
+      "id": "hair_back",
+      "kind": "ellipsoid",
+      "material": "hair",
+      "center": [
+        0,
+        0.09,
+        2.49
+      ],
+      "radii": [
+        0.255,
+        0.19,
+        0.3
+      ]
+    },
+    {
+      "id": "robe_skirt",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          0,
+          0,
+          0.23
+        ],
+        [
+          0,
+          0,
+          0.43
+        ],
+        [
+          0,
+          0,
+          0.9
+        ],
+        [
+          0,
+          0,
+          1.38
+        ]
+      ],
+      "radii": [
+        0.61,
+        0.59,
+        0.46,
+        0.32
+      ],
+      "sides": 24
+    },
+    {
+      "id": "robe_torso",
+      "kind": "ellipsoid",
+      "material": "robe",
+      "center": [
+        0,
+        0,
+        1.66
+      ],
+      "radii": [
+        0.37,
+        0.265,
+        0.48
+      ]
+    },
+    {
+      "id": "cape",
+      "kind": "ellipsoid",
+      "material": "robe",
+      "center": [
+        0,
+        0.23,
+        1.26
+      ],
+      "radii": [
+        0.47,
+        0.17,
+        0.88
+      ]
+    },
+    {
+      "id": "sleeve_l",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          -0.28,
+          0,
+          1.91
+        ],
+        [
+          -0.48,
+          -0.05,
+          1.57
+        ],
+        [
+          -0.44,
+          -0.25,
+          1.53
+        ]
+      ],
+      "radii": [
+        0.21,
+        0.205,
+        0.16
+      ],
+      "sides": 16
+    },
+    {
+      "id": "sleeve_r",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          0.28,
+          0,
+          1.91
+        ],
+        [
+          0.48,
+          -0.03,
+          1.68
+        ],
+        [
+          0.55,
+          -0.21,
+          1.85
+        ]
+      ],
+      "radii": [
+        0.205,
+        0.18,
+        0.13
+      ],
+      "sides": 16
+    },
+    {
+      "id": "hat_brim",
+      "kind": "ellipsoid",
+      "material": "hat",
+      "center": [
+        0,
+        0,
+        2.78
+      ],
+      "radii": [
+        0.62,
+        0.49,
+        0.065
+      ],
+      "rotation": [
+        0,
+        -6,
+        0
+      ]
+    },
+    {
+      "id": "hat_crown",
+      "kind": "tube",
+      "material": "hat",
+      "points": [
+        [
+          0,
+          0,
+          2.8
+        ],
+        [
+          -0.015,
+          0.01,
+          2.99
+        ],
+        [
+          -0.075,
+          0.04,
+          3.18
+        ],
+        [
+          -0.2,
+          0.065,
+          3.28
+        ],
+        [
+          -0.36,
+          0.075,
+          3.12
+        ],
+        [
+          -0.44,
+          0.09,
+          3.16
+        ]
+      ],
+      "radii": [
+        0.315,
+        0.265,
+        0.19,
+        0.095,
+        0.05,
+        0.012
+      ],
+      "sides": 20
+    },
+    {
+      "id": "belt",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        0,
+        0,
+        1.42
+      ],
+      "radii": [
+        0.37,
+        0.29,
+        0.084
+      ]
+    },
+    {
+      "id": "buckle",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        0,
+        -0.293,
+        1.42
+      ],
+      "radii": [
+        0.108,
+        0.042,
+        0.075
+      ]
+    },
+    {
+      "id": "hat_band",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        0,
+        0,
+        2.88
+      ],
+      "radii": [
+        0.321,
+        0.305,
+        0.067
+      ],
+      "rotation": [
+        0,
+        -6,
+        0
+      ]
+    },
+    {
+      "id": "hand_l",
+      "kind": "ellipsoid",
+      "material": "skin",
+      "center": [
+        -0.44,
+        -0.27,
+        1.53
+      ],
+      "radii": [
+        0.1,
+        0.09,
+        0.12
+      ]
+    },
+    {
+      "id": "hand_r",
+      "kind": "ellipsoid",
+      "material": "skin",
+      "center": [
+        0.55,
+        -0.23,
+        1.85
+      ],
+      "radii": [
+        0.1,
+        0.09,
+        0.12
+      ]
+    },
+    {
+      "id": "boot_l",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        -0.2,
+        -0.05,
+        0.15
+      ],
+      "radii": [
+        0.15,
+        0.25,
+        0.15
+      ]
+    },
+    {
+      "id": "boot_r",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        0.2,
+        -0.05,
+        0.15
+      ],
+      "radii": [
+        0.15,
+        0.25,
+        0.15
+      ]
+    },
+    {
+      "id": "staff_wood",
+      "kind": "tube",
+      "material": "wood",
+      "points": [
+        [
+          0.66,
+          -0.21,
+          0.025
+        ],
+        [
+          0.62,
+          -0.21,
+          0.66
+        ],
+        [
+          0.57,
+          -0.21,
+          1.3
+        ],
+        [
+          0.55,
+          -0.21,
+          1.85
+        ],
+        [
+          0.61,
+          -0.18,
+          2.27
+        ],
+        [
+          0.64,
+          -0.16,
+          2.65
+        ],
+        [
+          0.7,
+          -0.17,
+          2.78
+        ]
+      ],
+      "radii": [
+        0.037,
+        0.047,
+        0.041,
+        0.056,
+        0.045,
+        0.057,
+        0.034
+      ],
+      "sides": 16
+    },
+    {
+      "id": "staff_crystal",
+      "kind": "ellipsoid",
+      "material": "crystal",
+      "center": [
+        0.7,
+        -0.18,
+        2.99
+      ],
+      "radii": [
+        0.115,
+        0.105,
+        0.225
+      ]
+    },
+    {
+      "id": "eye_l",
+      "kind": "ellipsoid",
+      "material": "eye",
+      "center": [
+        -0.089,
+        -0.214,
+        2.59
+      ],
+      "radii": [
+        0.037,
+        0.022,
+        0.025
+      ]
+    },
+    {
+      "id": "eye_r",
+      "kind": "ellipsoid",
+      "material": "eye",
+      "center": [
+        0.089,
+        -0.214,
+        2.59
+      ],
+      "radii": [
+        0.037,
+        0.022,
+        0.025
+      ]
+    },
+    {
+      "id": "brow_l",
+      "kind": "tube",
+      "material": "hair_shadow",
+      "points": [
+        [
+          -0.137,
+          -0.204,
+          2.634
+        ],
+        [
+          -0.09,
+          -0.218,
+          2.646
+        ],
+        [
+          -0.046,
+          -0.22,
+          2.632
+        ]
+      ],
+      "radii": [
+        0.017,
+        0.023,
+        0.012
+      ],
+      "sides": 8
+    },
+    {
+      "id": "brow_r",
+      "kind": "tube",
+      "material": "hair_shadow",
+      "points": [
+        [
+          0.137,
+          -0.204,
+          2.634
+        ],
+        [
+          0.09,
+          -0.218,
+          2.646
+        ],
+        [
+          0.046,
+          -0.22,
+          2.632
+        ]
+      ],
+      "radii": [
+        0.017,
+        0.023,
+        0.012
+      ],
+      "sides": 8
+    },
+    {
+      "id": "moustache_l",
+      "kind": "tube",
+      "material": "hair",
+      "points": [
+        [
+          0,
+          -0.285,
+          2.49
+        ],
+        [
+          -0.083,
+          -0.285,
+          2.475
+        ],
+        [
+          -0.15,
+          -0.242,
+          2.412
+        ]
+      ],
+      "radii": [
+        0.038,
+        0.045,
+        0.017
+      ],
+      "sides": 10
+    },
+    {
+      "id": "moustache_r",
+      "kind": "tube",
+      "material": "hair",
+      "points": [
+        [
+          0,
+          -0.285,
+          2.49
+        ],
+        [
+          0.083,
+          -0.285,
+          2.475
+        ],
+        [
+          0.15,
+          -0.242,
+          2.412
+        ]
+      ],
+      "radii": [
+        0.038,
+        0.045,
+        0.017
+      ],
+      "sides": 10
+    },
+    {
+      "id": "beard_lock_l",
+      "kind": "tube",
+      "material": "hair_shadow",
+      "points": [
+        [
+          -0.14,
+          -0.242,
+          2.39
+        ],
+        [
+          -0.125,
+          -0.337,
+          2.27
+        ],
+        [
+          -0.07,
+          -0.307,
+          2.12
+        ]
+      ],
+      "radii": [
+        0.033,
+        0.03,
+        0.009
+      ],
+      "sides": 8
+    },
+    {
+      "id": "beard_lock_r",
+      "kind": "tube",
+      "material": "hair",
+      "points": [
+        [
+          0.13,
+          -0.24,
+          2.39
+        ],
+        [
+          0.125,
+          -0.342,
+          2.27
+        ],
+        [
+          0.05,
+          -0.302,
+          2.07
+        ]
+      ],
+      "radii": [
+        0.036,
+        0.031,
+        0.01
+      ],
+      "sides": 8
+    },
+    {
+      "id": "temple_l",
+      "kind": "tube",
+      "material": "hair",
+      "points": [
+        [
+          -0.2,
+          -0.06,
+          2.65
+        ],
+        [
+          -0.225,
+          -0.1,
+          2.48
+        ],
+        [
+          -0.29,
+          -0.045,
+          2.34
+        ]
+      ],
+      "radii": [
+        0.052,
+        0.055,
+        0.014
+      ],
+      "sides": 10
+    },
+    {
+      "id": "temple_r",
+      "kind": "tube",
+      "material": "hair",
+      "points": [
+        [
+          0.2,
+          -0.06,
+          2.65
+        ],
+        [
+          0.225,
+          -0.1,
+          2.48
+        ],
+        [
+          0.29,
+          -0.045,
+          2.34
+        ]
+      ],
+      "radii": [
+        0.052,
+        0.055,
+        0.014
+      ],
+      "sides": 10
+    },
+    {
+      "id": "fold_l",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          -0.16,
+          -0.24,
+          1.32
+        ],
+        [
+          -0.27,
+          -0.38,
+          0.85
+        ],
+        [
+          -0.36,
+          -0.47,
+          0.36
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.09,
+        0.08
+      ],
+      "sides": 12
+    },
+    {
+      "id": "fold_r",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          0.16,
+          -0.24,
+          1.32
+        ],
+        [
+          0.27,
+          -0.38,
+          0.85
+        ],
+        [
+          0.36,
+          -0.47,
+          0.36
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.09,
+        0.08
+      ],
+      "sides": 12
+    },
+    {
+      "id": "fold_back_l",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          -0.2,
+          0.28,
+          1.32
+        ],
+        [
+          -0.33,
+          0.38,
+          0.86
+        ],
+        [
+          -0.36,
+          0.46,
+          0.37
+        ]
+      ],
+      "radii": [
+        0.065,
+        0.075,
+        0.075
+      ],
+      "sides": 10
+    },
+    {
+      "id": "fold_back_r",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          0.2,
+          0.28,
+          1.32
+        ],
+        [
+          0.33,
+          0.38,
+          0.86
+        ],
+        [
+          0.36,
+          0.46,
+          0.37
+        ]
+      ],
+      "radii": [
+        0.065,
+        0.075,
+        0.075
+      ],
+      "sides": 10
+    },
+    {
+      "id": "collar_l",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          -0.035,
+          -0.25,
+          1.87
+        ],
+        [
+          -0.27,
+          -0.22,
+          2.12
+        ],
+        [
+          -0.34,
+          0.01,
+          2.21
+        ],
+        [
+          -0.17,
+          0.25,
+          2.19
+        ]
+      ],
+      "radii": [
+        0.07,
+        0.084,
+        0.09,
+        0.075
+      ],
+      "sides": 12
+    },
+    {
+      "id": "collar_r",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          0.035,
+          -0.25,
+          1.87
+        ],
+        [
+          0.27,
+          -0.22,
+          2.12
+        ],
+        [
+          0.34,
+          0.01,
+          2.21
+        ],
+        [
+          0.17,
+          0.25,
+          2.19
+        ]
+      ],
+      "radii": [
+        0.07,
+        0.084,
+        0.09,
+        0.075
+      ],
+      "sides": 12
+    },
+    {
+      "id": "tabard",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          0,
+          -0.3,
+          1.35
+        ],
+        [
+          0,
+          -0.43,
+          1.05
+        ],
+        [
+          0,
+          -0.51,
+          0.77
+        ]
+      ],
+      "radii": [
+        0.115,
+        0.105,
+        0.014
+      ],
+      "sides": 12
+    },
+    {
+      "id": "robe_edge_l",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          -0.15,
+          -0.32,
+          1.37
+        ],
+        [
+          -0.18,
+          -0.44,
+          0.92
+        ],
+        [
+          -0.23,
+          -0.56,
+          0.34
+        ],
+        [
+          -0.42,
+          -0.43,
+          0.25
+        ],
+        [
+          -0.56,
+          -0.14,
+          0.25
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.023,
+        0.025,
+        0.023,
+        0.021
+      ],
+      "sides": 10
+    },
+    {
+      "id": "robe_edge_r",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          0.15,
+          -0.32,
+          1.37
+        ],
+        [
+          0.18,
+          -0.44,
+          0.92
+        ],
+        [
+          0.23,
+          -0.56,
+          0.34
+        ],
+        [
+          0.42,
+          -0.43,
+          0.25
+        ],
+        [
+          0.56,
+          -0.14,
+          0.25
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.023,
+        0.025,
+        0.023,
+        0.021
+      ],
+      "sides": 10
+    },
+    {
+      "id": "hem_back",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          -0.56,
+          0.02,
+          0.25
+        ],
+        [
+          -0.43,
+          0.43,
+          0.25
+        ],
+        [
+          0,
+          0.6,
+          0.25
+        ],
+        [
+          0.43,
+          0.43,
+          0.25
+        ],
+        [
+          0.56,
+          0.02,
+          0.25
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.023,
+        0.024,
+        0.023,
+        0.021
+      ],
+      "sides": 12
+    },
+    {
+      "id": "collar_trim_l",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          -0.035,
+          -0.317,
+          1.87
+        ],
+        [
+          -0.29,
+          -0.28,
+          2.13
+        ],
+        [
+          -0.38,
+          0.01,
+          2.22
+        ]
+      ],
+      "radii": [
+        0.019,
+        0.021,
+        0.018
+      ],
+      "sides": 8
+    },
+    {
+      "id": "collar_trim_r",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          0.035,
+          -0.317,
+          1.87
+        ],
+        [
+          0.29,
+          -0.28,
+          2.13
+        ],
+        [
+          0.38,
+          0.01,
+          2.22
+        ]
+      ],
+      "radii": [
+        0.019,
+        0.021,
+        0.018
+      ],
+      "sides": 8
+    },
+    {
+      "id": "hat_buckle",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        0.06,
+        -0.29,
+        2.89
+      ],
+      "radii": [
+        0.083,
+        0.033,
+        0.058
+      ]
+    },
+    {
+      "id": "hat_buckle_inset",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        0.06,
+        -0.319,
+        2.89
+      ],
+      "radii": [
+        0.044,
+        0.012,
+        0.028
+      ]
+    },
+    {
+      "id": "pouch",
+      "kind": "ellipsoid",
+      "material": "leather",
+      "center": [
+        0.3,
+        -0.24,
+        1.33
+      ],
+      "radii": [
+        0.095,
+        0.075,
+        0.13
+      ]
+    },
+    {
+      "id": "cuff_l",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          -0.44,
+          -0.18,
+          1.39
+        ],
+        [
+          -0.57,
+          -0.21,
+          1.45
+        ],
+        [
+          -0.54,
+          -0.27,
+          1.62
+        ],
+        [
+          -0.4,
+          -0.29,
+          1.67
+        ]
+      ],
+      "radii": [
+        0.022,
+        0.023,
+        0.024,
+        0.021
+      ],
+      "sides": 10
+    },
+    {
+      "id": "cuff_r",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          0.49,
+          -0.26,
+          1.71
+        ],
+        [
+          0.65,
+          -0.23,
+          1.77
+        ],
+        [
+          0.66,
+          -0.17,
+          1.91
+        ],
+        [
+          0.54,
+          -0.11,
+          1.96
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.022,
+        0.021,
+        0.018
+      ],
+      "sides": 10
+    },
+    {
+      "id": "staff_fork_l",
+      "kind": "tube",
+      "material": "wood",
+      "points": [
+        [
+          0.64,
+          -0.16,
+          2.65
+        ],
+        [
+          0.56,
+          -0.17,
+          2.82
+        ],
+        [
+          0.57,
+          -0.18,
+          3.01
+        ]
+      ],
+      "radii": [
+        0.055,
+        0.036,
+        0.018
+      ],
+      "sides": 12
+    },
+    {
+      "id": "staff_fork_r",
+      "kind": "tube",
+      "material": "wood",
+      "points": [
+        [
+          0.64,
+          -0.16,
+          2.65
+        ],
+        [
+          0.82,
+          -0.16,
+          2.83
+        ],
+        [
+          0.79,
+          -0.18,
+          3.03
+        ]
+      ],
+      "radii": [
+        0.054,
+        0.035,
+        0.016
+      ],
+      "sides": 12
+    },
+    {
+      "id": "hat_brim_piping",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          0.604669,
+          0,
+          2.843553
+        ],
+        [
+          0.584066,
+          0.12268,
+          2.841388
+        ],
+        [
+          0.523659,
+          0.237,
+          2.835039
+        ],
+        [
+          0.427566,
+          0.335169,
+          2.824939
+        ],
+        [
+          0.302335,
+          0.410496,
+          2.811777
+        ],
+        [
+          0.1565,
+          0.457849,
+          2.796449
+        ],
+        [
+          0,
+          0.474,
+          2.78
+        ],
+        [
+          -0.1565,
+          0.457849,
+          2.763551
+        ],
+        [
+          -0.302335,
+          0.410496,
+          2.748223
+        ],
+        [
+          -0.427566,
+          0.335169,
+          2.735061
+        ],
+        [
+          -0.523659,
+          0.237,
+          2.724961
+        ],
+        [
+          -0.584066,
+          0.12268,
+          2.718612
+        ],
+        [
+          -0.604669,
+          0,
+          2.716447
+        ],
+        [
+          -0.584066,
+          -0.12268,
+          2.718612
+        ],
+        [
+          -0.523659,
+          -0.237,
+          2.724961
+        ],
+        [
+          -0.427566,
+          -0.335169,
+          2.735061
+        ],
+        [
+          -0.302335,
+          -0.410496,
+          2.748223
+        ],
+        [
+          -0.1565,
+          -0.457849,
+          2.763551
+        ],
+        [
+          0,
+          -0.474,
+          2.78
+        ],
+        [
+          0.1565,
+          -0.457849,
+          2.796449
+        ],
+        [
+          0.302335,
+          -0.410496,
+          2.811777
+        ],
+        [
+          0.427566,
+          -0.335169,
+          2.824939
+        ],
+        [
+          0.523659,
+          -0.237,
+          2.835039
+        ],
+        [
+          0.584066,
+          -0.12268,
+          2.841388
+        ],
+        [
+          0.604669,
+          0,
+          2.843553
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021
+      ],
+      "sides": 8
+    },
+    {
+      "id": "hat_crown_stripe_low",
+      "kind": "torus",
+      "material": "gold",
+      "center": [
+        -0.035,
+        0.019,
+        3.015
+      ],
+      "majorRadius": 0.253,
+      "minorRadius": 0.021,
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "majorSegments": 24,
+      "minorSegments": 8
+    },
+    {
+      "id": "hat_crown_stripe_high",
+      "kind": "torus",
+      "material": "gold",
+      "center": [
+        -0.079,
+        0.038,
+        3.155
+      ],
+      "majorRadius": 0.197,
+      "minorRadius": 0.019,
+      "rotation": [
+        0,
+        -22,
+        0
+      ],
+      "majorSegments": 24,
+      "minorSegments": 8
+    },
+    {
+      "id": "hat_gem_bezel",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        -0.064,
+        -0.267,
+        3.03
+      ],
+      "radii": [
+        0.078,
+        0.042,
+        0.09
+      ]
+    },
+    {
+      "id": "hat_gem",
+      "kind": "ellipsoid",
+      "material": "crystal",
+      "center": [
+        -0.064,
+        -0.299,
+        3.03
+      ],
+      "radii": [
+        0.052,
+        0.027,
+        0.064
+      ]
+    },
+    {
+      "id": "wrist_flared_cuff_l",
+      "kind": "ellipsoid",
+      "material": "robe",
+      "center": [
+        -0.44,
+        -0.246,
+        1.53
+      ],
+      "radii": [
+        0.19,
+        0.19,
+        0.078
+      ],
+      "rotation": [
+        78,
+        15,
+        0
+      ]
+    },
+    {
+      "id": "wrist_cuff_rim_l",
+      "kind": "torus",
+      "material": "gold",
+      "center": [
+        -0.44,
+        -0.29,
+        1.53
+      ],
+      "majorRadius": 0.181,
+      "minorRadius": 0.023,
+      "rotation": [
+        78,
+        15,
+        0
+      ],
+      "majorSegments": 24,
+      "minorSegments": 8
+    },
+    {
+      "id": "wrist_flared_cuff_r",
+      "kind": "ellipsoid",
+      "material": "robe",
+      "center": [
+        0.55,
+        -0.209,
+        1.85
+      ],
+      "radii": [
+        0.166,
+        0.166,
+        0.078
+      ],
+      "rotation": [
+        42,
+        23,
+        0
+      ]
+    },
+    {
+      "id": "wrist_cuff_rim_r",
+      "kind": "torus",
+      "material": "gold",
+      "center": [
+        0.55,
+        -0.253,
+        1.85
+      ],
+      "majorRadius": 0.157,
+      "minorRadius": 0.023,
+      "rotation": [
+        42,
+        23,
+        0
+      ],
+      "majorSegments": 24,
+      "minorSegments": 8
+    },
+    {
+      "id": "shoulder_mantle_l",
+      "kind": "ellipsoid",
+      "material": "robe",
+      "center": [
+        -0.332,
+        0.015,
+        2.032
+      ],
+      "radii": [
+        0.235,
+        0.227,
+        0.159
+      ],
+      "rotation": [
+        0,
+        -18,
+        0
+      ]
+    },
+    {
+      "id": "shoulder_braid_l",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          -0.18,
+          -0.162,
+          2.09
+        ],
+        [
+          -0.34,
+          -0.219,
+          2.045
+        ],
+        [
+          -0.51,
+          -0.141,
+          1.993
+        ],
+        [
+          -0.55,
+          0.025,
+          1.974
+        ],
+        [
+          -0.43,
+          0.202,
+          2.02
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.025,
+        0.025,
+        0.022,
+        0.019
+      ],
+      "sides": 10
+    },
+    {
+      "id": "shoulder_mantle_r",
+      "kind": "ellipsoid",
+      "material": "robe",
+      "center": [
+        0.332,
+        0.015,
+        2.032
+      ],
+      "radii": [
+        0.235,
+        0.227,
+        0.159
+      ],
+      "rotation": [
+        0,
+        18,
+        0
+      ]
+    },
+    {
+      "id": "shoulder_braid_r",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          0.18,
+          -0.162,
+          2.09
+        ],
+        [
+          0.34,
+          -0.219,
+          2.045
+        ],
+        [
+          0.51,
+          -0.141,
+          1.993
+        ],
+        [
+          0.55,
+          0.025,
+          1.974
+        ],
+        [
+          0.43,
+          0.202,
+          2.02
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.025,
+        0.025,
+        0.022,
+        0.019
+      ],
+      "sides": 10
+    },
+    {
+      "id": "necklace_chain",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          -0.24,
+          -0.226,
+          2.016
+        ],
+        [
+          -0.19,
+          -0.289,
+          1.911
+        ],
+        [
+          -0.09,
+          -0.301,
+          1.816
+        ],
+        [
+          0,
+          -0.31,
+          1.778
+        ],
+        [
+          0.09,
+          -0.301,
+          1.816
+        ],
+        [
+          0.19,
+          -0.289,
+          1.911
+        ],
+        [
+          0.24,
+          -0.226,
+          2.016
+        ]
+      ],
+      "radii": [
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021,
+        0.021
+      ],
+      "sides": 10
+    },
+    {
+      "id": "necklace_pendant",
+      "kind": "ellipsoid",
+      "material": "crystal",
+      "center": [
+        0,
+        -0.322,
+        1.755
+      ],
+      "radii": [
+        0.067,
+        0.037,
+        0.09
+      ]
+    },
+    {
+      "id": "staff_ferrule",
+      "kind": "ellipsoid",
+      "material": "gold",
+      "center": [
+        0.657,
+        -0.21,
+        0.09
+      ],
+      "radii": [
+        0.057,
+        0.057,
+        0.064
+      ]
+    },
+    {
+      "id": "staff_upper_collar",
+      "kind": "torus",
+      "material": "gold",
+      "center": [
+        0.641,
+        -0.16,
+        2.629
+      ],
+      "majorRadius": 0.058,
+      "minorRadius": 0.021,
+      "rotation": [
+        0,
+        4,
+        0
+      ],
+      "majorSegments": 24,
+      "minorSegments": 8
+    },
+    {
+      "id": "staff_grip_wrap",
+      "kind": "tube",
+      "material": "leather",
+      "points": [
+        [
+          0.632,
+          -0.21,
+          1.38
+        ],
+        [
+          0.616145,
+          -0.17323,
+          1.393333
+        ],
+        [
+          0.57875,
+          -0.158,
+          1.406667
+        ],
+        [
+          0.541355,
+          -0.17323,
+          1.42
+        ],
+        [
+          0.5255,
+          -0.21,
+          1.433333
+        ],
+        [
+          0.540105,
+          -0.24677,
+          1.446667
+        ],
+        [
+          0.57625,
+          -0.262,
+          1.46
+        ],
+        [
+          0.612395,
+          -0.24677,
+          1.473333
+        ],
+        [
+          0.627,
+          -0.21,
+          1.486667
+        ],
+        [
+          0.611145,
+          -0.17323,
+          1.5
+        ],
+        [
+          0.57375,
+          -0.158,
+          1.513333
+        ],
+        [
+          0.536355,
+          -0.17323,
+          1.526667
+        ],
+        [
+          0.5205,
+          -0.21,
+          1.54
+        ],
+        [
+          0.535105,
+          -0.24677,
+          1.553333
+        ],
+        [
+          0.57125,
+          -0.262,
+          1.566667
+        ],
+        [
+          0.607395,
+          -0.24677,
+          1.58
+        ],
+        [
+          0.622,
+          -0.21,
+          1.593333
+        ],
+        [
+          0.606145,
+          -0.17323,
+          1.606667
+        ],
+        [
+          0.56875,
+          -0.158,
+          1.62
+        ],
+        [
+          0.531355,
+          -0.17323,
+          1.633333
+        ],
+        [
+          0.5155,
+          -0.21,
+          1.646667
+        ],
+        [
+          0.530105,
+          -0.24677,
+          1.66
+        ],
+        [
+          0.56625,
+          -0.262,
+          1.673333
+        ],
+        [
+          0.602395,
+          -0.24677,
+          1.686667
+        ],
+        [
+          0.617,
+          -0.21,
+          1.7
+        ]
+      ],
+      "radii": [
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023,
+        0.023
+      ],
+      "sides": 8
+    },
+    {
+      "id": "staff_crystal_cage_band",
+      "kind": "torus",
+      "material": "gold",
+      "center": [
+        0.7,
+        -0.18,
+        2.91
+      ],
+      "majorRadius": 0.108,
+      "minorRadius": 0.023,
+      "rotation": [
+        0,
+        -8,
+        0
+      ],
+      "majorSegments": 24,
+      "minorSegments": 8
+    },
+    {
+      "id": "skirt_side_pleat_l",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          -0.31,
+          0.03,
+          1.31
+        ],
+        [
+          -0.45,
+          0.04,
+          0.9
+        ],
+        [
+          -0.57,
+          0.06,
+          0.44
+        ],
+        [
+          -0.603,
+          0.07,
+          0.28
+        ]
+      ],
+      "radii": [
+        0.065,
+        0.075,
+        0.065,
+        0.041
+      ],
+      "sides": 12
+    },
+    {
+      "id": "skirt_side_embroidery_l",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          -0.34,
+          -0.045,
+          1.22
+        ],
+        [
+          -0.47,
+          -0.045,
+          0.88
+        ],
+        [
+          -0.586,
+          -0.045,
+          0.43
+        ],
+        [
+          -0.617,
+          -0.045,
+          0.3
+        ]
+      ],
+      "radii": [
+        0.018,
+        0.022,
+        0.023,
+        0.022
+      ],
+      "sides": 8
+    },
+    {
+      "id": "skirt_side_pleat_r",
+      "kind": "tube",
+      "material": "robe",
+      "points": [
+        [
+          0.31,
+          0.03,
+          1.31
+        ],
+        [
+          0.45,
+          0.04,
+          0.9
+        ],
+        [
+          0.57,
+          0.06,
+          0.44
+        ],
+        [
+          0.603,
+          0.07,
+          0.28
+        ]
+      ],
+      "radii": [
+        0.065,
+        0.075,
+        0.065,
+        0.041
+      ],
+      "sides": 12
+    },
+    {
+      "id": "skirt_side_embroidery_r",
+      "kind": "tube",
+      "material": "gold",
+      "points": [
+        [
+          0.34,
+          -0.045,
+          1.22
+        ],
+        [
+          0.47,
+          -0.045,
+          0.88
+        ],
+        [
+          0.586,
+          -0.045,
+          0.43
+        ],
+        [
+          0.617,
+          -0.045,
+          0.3
+        ]
+      ],
+      "radii": [
+        0.018,
+        0.022,
+        0.023,
+        0.022
+      ],
+      "sides": 8
+    }
+  ],
+  "materialProfiles": {
+    "robe": {
+      "roughness": 0.9,
+      "texture": "weave",
+      "contrast": 0.045,
+      "toneSteps": 9
+    },
+    "hat": {
+      "roughness": 0.88,
+      "texture": "weave",
+      "contrast": 0.035,
+      "toneSteps": 9
+    },
+    "hair": {
+      "roughness": 0.82,
+      "toneSteps": 8
+    },
+    "hair_shadow": {
+      "roughness": 0.82
+    },
+    "gold": {
+      "metallic": 0.45,
+      "roughness": 0.54
+    },
+    "wood": {
+      "roughness": 0.8,
+      "texture": "grain",
+      "contrast": 0.09
+    },
+    "crystal": {
+      "roughness": 0.28,
+      "emission": 0.15,
+      "rimStrength": 0.11,
+      "toneSteps": 8
+    }
+  },
+  "rig": {
+    "contract": "A7_VOLUME_RIG_V1",
+    "joints": [
+      {
+        "name": "pelvis",
+        "pivot": [
+          0,
+          0,
+          1.42
+        ],
+        "parent": null
+      },
+      {
+        "name": "chest",
+        "pivot": [
+          0,
+          0,
+          1.55
+        ],
+        "parent": "pelvis"
+      },
+      {
+        "name": "head_joint",
+        "pivot": [
+          0,
+          0,
+          2.25
+        ],
+        "parent": "chest"
+      },
+      {
+        "name": "staff_joint",
+        "pivot": [
+          0.55,
+          -0.21,
+          1.85
+        ],
+        "parent": "pelvis"
+      },
+      {
+        "name": "shoulder_l",
+        "pivot": [
+          -0.28,
+          0,
+          1.91
+        ],
+        "parent": "chest"
+      },
+      {
+        "name": "elbow_l",
+        "pivot": [
+          -0.48,
+          -0.05,
+          1.57
+        ],
+        "parent": "shoulder_l"
+      },
+      {
+        "name": "wrist_l",
+        "pivot": [
+          -0.44,
+          -0.25,
+          1.53
+        ],
+        "parent": "elbow_l"
+      },
+      {
+        "name": "hip_l",
+        "pivot": [
+          -0.18,
+          0,
+          1.35
+        ],
+        "parent": "pelvis"
+      },
+      {
+        "name": "knee_l",
+        "pivot": [
+          -0.2,
+          -0.14,
+          0.75
+        ],
+        "parent": "hip_l"
+      },
+      {
+        "name": "ankle_l",
+        "pivot": [
+          -0.2,
+          -0.05,
+          0.15
+        ],
+        "parent": "knee_l"
+      },
+      {
+        "name": "shoulder_r",
+        "pivot": [
+          0.28,
+          0,
+          1.91
+        ],
+        "parent": "chest"
+      },
+      {
+        "name": "elbow_r",
+        "pivot": [
+          0.48,
+          -0.03,
+          1.68
+        ],
+        "parent": "shoulder_r"
+      },
+      {
+        "name": "wrist_r",
+        "pivot": [
+          0.55,
+          -0.21,
+          1.85
+        ],
+        "parent": "elbow_r"
+      },
+      {
+        "name": "hip_r",
+        "pivot": [
+          0.18,
+          0,
+          1.35
+        ],
+        "parent": "pelvis"
+      },
+      {
+        "name": "knee_r",
+        "pivot": [
+          0.2,
+          -0.14,
+          0.75
+        ],
+        "parent": "hip_r"
+      },
+      {
+        "name": "ankle_r",
+        "pivot": [
+          0.2,
+          -0.05,
+          0.15
+        ],
+        "parent": "knee_r"
+      }
+    ],
+    "bindings": {
+      "head": "head_joint",
+      "nose": "head_joint",
+      "eye_l": "head_joint",
+      "eye_r": "head_joint",
+      "brow_l": "head_joint",
+      "brow_r": "head_joint",
+      "beard": "head_joint",
+      "hair_back": "head_joint",
+      "moustache_l": "head_joint",
+      "moustache_r": "head_joint",
+      "beard_lock_l": "head_joint",
+      "beard_lock_r": "head_joint",
+      "temple_l": "head_joint",
+      "temple_r": "head_joint",
+      "hat_brim": "head_joint",
+      "hat_crown": "head_joint",
+      "hat_band": "head_joint",
+      "hat_buckle": "head_joint",
+      "hat_buckle_inset": "head_joint",
+      "robe_torso": "chest",
+      "cape": "chest",
+      "collar_l": "chest",
+      "collar_r": "chest",
+      "collar_trim_l": "chest",
+      "collar_trim_r": "chest",
+      "robe_skirt": "pelvis",
+      "fold_l": "pelvis",
+      "fold_r": "pelvis",
+      "fold_back_l": "pelvis",
+      "fold_back_r": "pelvis",
+      "tabard": "pelvis",
+      "belt": "pelvis",
+      "buckle": "pelvis",
+      "pouch": "pelvis",
+      "robe_edge_l": "pelvis",
+      "robe_edge_r": "pelvis",
+      "hem_back": "pelvis",
+      "staff_wood": "staff_joint",
+      "staff_crystal": "staff_joint",
+      "staff_fork_l": "staff_joint",
+      "staff_fork_r": "staff_joint",
+      "sleeve_l": "shoulder_l",
+      "hand_l": "wrist_l",
+      "cuff_l": "wrist_l",
+      "boot_l": "ankle_l",
+      "sleeve_r": "shoulder_r",
+      "hand_r": "wrist_r",
+      "cuff_r": "wrist_r",
+      "boot_r": "ankle_r",
+      "hat_brim_piping": "head_joint",
+      "hat_crown_stripe_low": "head_joint",
+      "hat_crown_stripe_high": "head_joint",
+      "hat_gem_bezel": "head_joint",
+      "hat_gem": "head_joint",
+      "wrist_flared_cuff_l": "wrist_l",
+      "wrist_cuff_rim_l": "wrist_l",
+      "wrist_flared_cuff_r": "wrist_r",
+      "wrist_cuff_rim_r": "wrist_r",
+      "shoulder_mantle_l": "shoulder_l",
+      "shoulder_braid_l": "shoulder_l",
+      "shoulder_mantle_r": "shoulder_r",
+      "shoulder_braid_r": "shoulder_r",
+      "necklace_chain": "chest",
+      "necklace_pendant": "chest",
+      "staff_ferrule": "staff_joint",
+      "staff_upper_collar": "staff_joint",
+      "staff_grip_wrap": "staff_joint",
+      "staff_crystal_cage_band": "staff_joint",
+      "skirt_side_pleat_l": "pelvis",
+      "skirt_side_embroidery_l": "pelvis",
+      "skirt_side_pleat_r": "pelvis",
+      "skirt_side_embroidery_r": "pelvis"
+    },
+    "skinChains": {
+      "sleeve_l": [
+        "shoulder_l",
+        "elbow_l",
+        "wrist_l"
+      ],
+      "sleeve_r": [
+        "shoulder_r",
+        "elbow_r",
+        "wrist_r"
+      ]
+    },
+    "ikChains": {
+      "arm_l": {
+        "joints": [
+          "shoulder_l",
+          "elbow_l",
+          "wrist_l"
+        ],
+        "pole": [
+          -0.75,
+          -0.03,
+          1.57
+        ],
+        "limits": [
+          [
+            0,
+            150
+          ]
+        ]
+      },
+      "leg_l": {
+        "joints": [
+          "hip_l",
+          "knee_l",
+          "ankle_l"
+        ],
+        "pole": [
+          -0.2,
+          -0.14,
+          0.75
+        ],
+        "limits": [
+          [
+            0,
+            145
+          ]
+        ]
+      },
+      "arm_r": {
+        "joints": [
+          "shoulder_r",
+          "elbow_r",
+          "wrist_r"
+        ],
+        "pole": [
+          0.75,
+          -0.03,
+          1.68
+        ],
+        "limits": [
+          [
+            0,
+            150
+          ]
+        ]
+      },
+      "leg_r": {
+        "joints": [
+          "hip_r",
+          "knee_r",
+          "ankle_r"
+        ],
+        "pole": [
+          0.2,
+          -0.14,
+          0.75
+        ],
+        "limits": [
+          [
+            0,
+            145
+          ]
+        ]
+      }
+    },
+    "equipmentContacts": {
+      "staff_grip": {
+        "part": "staff_wood",
+        "socket": [
+          0.55,
+          -0.21,
+          1.85
+        ],
+        "effector": [
+          0.55,
+          -0.21,
+          1.85
+        ],
+        "chain": "arm_r",
+        "orientation": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}
