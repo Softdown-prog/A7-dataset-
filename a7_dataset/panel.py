@@ -20,7 +20,7 @@ from .directional_review import review as review_directions
 from . import organic
 from .composition import PANEL_STAFF_STUDY
 from .panel_attachments import resize_attached, staff_study
-from . import geometry_authoring
+from . import geometry_authoring, panel_volume
 
 MAX_REQUEST=1024*1024
 STATIC=Path(__file__).resolve().with_name("panel_ui")
@@ -52,7 +52,8 @@ def capabilities():
             "generation_profiles":{p:k for k,profiles in manager.PROFILES.items() for p in profiles},
             "appearance_styles":list(STYLES),
             "directional_preview_families":[f for f,s in anatomy.FAMILIES.items() if s=="train"],
-            "geometry_authoring":geometry_authoring.capabilities()}
+            "geometry_authoring":geometry_authoring.capabilities(),
+            "volume_animation":panel_volume.capabilities()}
 
 def preset(data):
     if not isinstance(data,dict) or set(data)!={"profile","family","seed","size"}:
@@ -139,6 +140,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/volume-animation-preview":
+            return panel_volume.animation_preview(data)
         if path=="/api/v1/geometry-operation":
             return geometry_authoring.execute(data)
         if path=="/api/v1/directional-preview":

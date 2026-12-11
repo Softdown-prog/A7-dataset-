@@ -118,3 +118,18 @@ Ported all five original integration cases from [the Forge test module](https://
 Migrated the original animation comparison exporter (source blob 9cbeb67f1e54288f0f520d8d5475233ff8ae9ea1) and unchanged color-depth helper (source blob e509bd542eebd64e122690f227198ed32493520f) from Forge revision 0aba165e8c8e8cbf4c3a8ebf44b26dd12cdb0b44. The diagnostic core already matches the upstream blob 5d0a3ae87357d569d33c23c65a58bf3b5bbbce41. Compare two explicit rig/clip revisions with matching IDs, loop flags, frame counts and durations. The CLI accepts single clip objects or lists. It writes before/after native RGBA atlases, GIFs, RGB565-simulated RGBA PNGs, an eight-row comparison PNG and metrics.json. Retains original tolerances and uses candidate full support schedule for both sides; rejects missing candidate ground parts in the baseline before output. Metrics are in exported in-place mesh space, not world-space gait measurements. Reports distinguish absent ankle target observations (null) from zero errors. CPU times are observational, not benchmarks. Budget flags separately report RGBA and simulated RGB565 PNG size against 1,000,000 bytes; no automatic compression or quality reduction. RGB565 simulation retains PNG RGBA and alpha, not a packed 16-bit file. All results remain unapproved, no runtime promotion. Six unittest methods cover original diagnostics and color depth cases plus real comparison export and invalid input rejection; upstream 1024 px regression is already in test_volume_animation_preview.py. No tests or CI executed, no actual review boards generated in this session. Next: Flask integration and functional/visual review. No Docker, model, or game changes.
 
 CLI example: `python -m a7_dataset.volume_engine.volume_animation_review --before-recipe BASE.json --before-clips BASE_CLIPS.json --after-recipe CANDIDATE.json --after-clips CANDIDATE_CLIPS.json --output out/review --size 96`.
+
+## Phase 2e.1 — panel Python adapter and authenticated API
+
+Added a separate panel_volume module and the existing authenticated API v1
+route /api/v1/volume-animation-preview, plus capabilities discovery. One
+explicit recipe/clip per request, optional mask_spec, original native
+resolution range, temporary output only, real atlas and GIF payloads with
+SHA256 and a ZIP containing all outputs and replay inputs. No client paths,
+dataset writes, queue changes, infrastructure or neural dependencies.
+Synchronous export and in-memory ZIP/base64 are a deliberate initial
+interface; large outputs may require a later streaming design. Added three
+unittest methods covering raster/ZIP/mask integrity, auth and isolation, and
+invalid input rejection. Tests and CI not executed; no deployment. Browser
+controls and before/after comparison endpoint remain separate next steps.
+See docs/PANEL.md for API details.

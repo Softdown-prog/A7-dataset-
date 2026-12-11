@@ -62,3 +62,26 @@ para um pixel válido a até dois pixels do ponto calculado. Se não houver
 contato nessa vizinhança, houver recorte ou uma peça ficar invisível, o
 pedido falha sem alterar a receita anterior ou escrever na biblioteca.
 Curvas livres, giro global e aprovação de arte não fazem parte desta etapa.
+
+## Prévia volumétrica de animação (API v1)
+
+`POST /api/v1/volume-animation-preview` usa a autenticação Bearer existente.
+Aceita `{"recipe": RECEITA, "clip": CLIP, "size": 96}` e, opcionalmente,
+`"mask_spec": ESPECIFICACAO`. Enviar objetos JSON explícitos, com os contratos
+A7_VOLUMETRIC_V1, A7_VOLUME_RIG_V1 e A7_VOLUME_CLIP_V1. A API não lê caminhos
+enviados pelo cliente. Um clip por pedido, tamanho nativo 32–1024 px, padrão
+96 (canvas, não altura da silhueta). Os limites do motor e do formato HTTP
+continuam válidos. GET capabilities anuncia esta operação separadamente
+dos perfis de treino.
+
+A resposta A7_PANEL_VOLUME_ANIMATION_PREVIEW_V1 contém manifest, input_sha256,
+spritesheet, overview e bundle. Cada artefato contém base64, sha256, bytes e
+media_type. O ZIP inclui inputs/recipe.json, inputs/clip.json,
+inputs/request.json, opcional inputs/mask_spec.json e todos os arquivos
+exportados em preview/ (os caminhos do manifesto são relativos a preview/).
+A renderização é síncrona, usa CPU e diretório temporário exclusivo, removido
+ao terminar ou falhar; não altera a biblioteca, SQLite, fila ou modelos.
+O ZIP e a resposta Base64 usam memória proporcional ao resultado; máscaras
+numerosas e tamanhos grandes podem ser caros. Não há redução automática.
+A interface de animação e a comparação antes/depois ainda não estão expostas
+no navegador. Sem aprovação artística, treino ou promoção automática.
