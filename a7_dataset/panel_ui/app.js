@@ -695,6 +695,7 @@ function foundationUpdate(){
   $("foundationRender").disabled=!foundationParts.length;
   foundationTransformUpdate();
   foundationRegionUpdate();
+  foundationBooleanUpdate();
 }
 function foundationConfigure(geometry,composition){
   foundationEpoch++;
@@ -721,6 +722,7 @@ function foundationConfigure(geometry,composition){
   }
   foundationTransformConfigure();
   foundationRegionConfigure();
+  foundationBooleanConfigure();
   foundationUpdate();
   foundationMessage(foundationCaps?"Adicione uma forma ou importe uma composição.":"O servidor não anuncia a composição geométrica.");
 }
@@ -742,8 +744,8 @@ function foundationParamInput(parent,label,path,value,limits={}){
   if(limits.max!==undefined)i.max=String(limits.max);
   l.append(i);parent.append(l);
 }
-function foundationBuildParameters(){
-  const family=$("foundationFamily").value,node=$("foundationParameters");
+function foundationBuildParameters(family=$("foundationFamily").value,container="foundationParameters"){
+  const node=$(container);
   node.replaceChildren();
   if(!Object.hasOwn(foundationDefaults,family))return;
   const defaults=foundationClone(foundationDefaults[family]);
@@ -807,6 +809,7 @@ function foundationLoadLayer(){
   $("foundationProgram").textContent=p?JSON.stringify(p.shape_boolean?{program:p.program,shape_boolean:p.shape_boolean}:p.region?{program:p.program,region:p.region}:p.program,null,2):"";
   foundationTransformInspect();
   foundationRegionLoad();
+  foundationBooleanLoad();
   if(!p){foundationUpdate();return;}
   $("foundationId").value=p.id;
   $("foundationX").value=String(p.offset[0]);$("foundationY").value=String(p.offset[1]);
@@ -857,7 +860,7 @@ async function foundationCreate(replaceSelected){
   return foundationCall(async check=>{
     const current=foundationSelectedPart(),family=$("foundationFamily").value;
     if(replaceSelected&&!current)throw Error("Selecione uma camada.");
-    if(replaceSelected&&current.shape_boolean)throw Error("Edite a composição JSON para remover shape_boolean antes de trocar a base.");
+    if(replaceSelected&&current.shape_boolean)throw Error("Remova a booleana antes de trocar a geometria base.");
     if(replaceSelected&&current.region)throw Error("Remova a região no editor antes de substituir a geometria base.");
     const parameters=foundationReadParameters();
     foundationMessage("Calculando geometria...");
@@ -1213,6 +1216,7 @@ async function foundationRegionApply(){
       throw Error("Resposta de região incompatível.");
     if(p!==foundationSelectedPart())throw Error("Seleção alterada.");
     p.region=foundationClone(region);
+    foundationBooleanLoad();
     foundationInvalidate("Região aplicada; renderize a composição.");
     foundationRegionRefresh(p);
     $("foundationRegionInfo").textContent=result.cells_grid.length+" células · "+
@@ -1228,5 +1232,129 @@ $("foundationRegionReset").addEventListener("click",()=>{
   delete p.region;
   foundationInvalidate("Região removida; programa original preservado.");
   foundationRegionLoad();
+  foundationBooleanLoad();
   foundationRegionRefresh(p);
+});
+
+
+// Closed shape booleans: author operand B, then validate both programs server-side.
+let foundationBooleanCaps=null;
+function foundationBooleanConfigure(){
+  const geo=foundationCaps?.geometry?.layer_shape_boolean,comp=foundationCaps?.composition;
+  foundationBooleanCaps=null;
+  const op=$("foundationBooleanOp"),fam=$("foundationBooleanFamily");
+  options(op,[]);options(fam,[]);
+  if(geo&&comp?.optionalLayerFields?.includes("shape_boolean")&&
+     geo.space==="before_transform_and_offset"&&geo.exactVector===false&&
+     geo.emptyAllowed===true&&geo.representation==="analytic_membership_on_supersampled_grid"&&
+     Array.isArray(geo.operations)&&Array.isArray(geo.families)&&
+     JSON.stringify(foundationStable(geo))===JSON.stringify(foundationStable(comp.shape_boolean))){
+    const ops=geo.operations.filter(x=>Object.hasOwn(foundationRegionLabels,x));
+    const families=geo.families.filter(x=>Object.hasOwn(foundationDefaults,x)&&
+      !foundationOpen.has(x)&&Object.hasOwn(foundationCaps.geometry.foundation.families,x));
+    if(ops.length&&families.length){
+      foundationBooleanCaps={operations:ops,families};
+      options(op,ops);options(fam,families);
+      for(const o of op.options)o.textContent=foundationRegionLabels[o.value];
+      for(const o of fam.options)o.textContent=foundationNames[o.value];
+    }
+  }
+  foundationBooleanLoad();
+}
+function foundationBooleanLoad(){
+  const p=foundationSelectedPart(),spec=p?.shape_boolean,cap=foundationBooleanCaps;
+  const source=$("foundationBooleanSource"),op=$("foundationBooleanOp"),family=$("foundationBooleanFamily");
+  options(source,spec?["saved","new"]:["new"]);
+  for(const o of source.options)o.textContent=o.value==="saved"?"Reutilizar B aplicado":"Construir novo B";
+  source.value=spec?"saved":"new";
+  if(cap){
+    op.value=cap.operations.includes(spec?.operation)?spec.operation:
+      cap.operations.includes("difference")?"difference":cap.operations[0];
+    family.value=cap.families.includes(spec?.operand?.family)?spec.operand.family:
+      cap.families.includes("circle")?"circle":cap.families[0];
+  }
+  foundationBuildParameters(family.value,"foundationBooleanParams");
+  $("foundationBooleanInfo").textContent=spec?
+    "Aplicada: "+foundationRegionLabels[spec.operation]+" · B: "+foundationNames[spec.operand.family]:"";
+  $("foundationBooleanHelp").textContent=!cap?"Servidor sem suporte a esta edição.":
+    p?.region?"Remova primeiro a região retangular exata.":
+    !cap.families.includes(p?.family)?"Selecione uma camada de forma fechada.":
+    "A: "+p.id+" · "+foundationNames[p.family]+". O programa original é preservado.";
+  foundationBooleanUpdate();
+}
+function foundationBooleanUpdate(){
+  const p=foundationSelectedPart(),cap=foundationBooleanCaps;
+  const active=!!cap&&!foundationBusy&&!!p&&!p.region&&cap.families.includes(p.family);
+  const useSaved=$("foundationBooleanSource").value==="saved";
+  $("foundationBooleanFields").disabled=!active;
+  $("foundationBooleanNew").hidden=useSaved;
+  $("foundationBooleanApply").disabled=!active||!$("foundationBooleanOp").value||
+    (useSaved?!p?.shape_boolean:!$("foundationBooleanFamily").value);
+  $("foundationBooleanReset").disabled=!active||!p?.shape_boolean;
+  if(p?.shape_boolean)$("foundationReplace").disabled=true;
+}
+function foundationBooleanRefresh(p){
+  $("foundationProgram").textContent=JSON.stringify(p.shape_boolean?
+    {program:p.program,shape_boolean:p.shape_boolean}:p.program,null,2);
+  const option=Array.from($("foundationLayers").options).find(o=>o.value===p.id);
+  if(option)option.textContent=p.id+" · "+foundationNames[p.family]+
+    (p.shape_boolean?" · booleana "+p.shape_boolean.operation:"")+(p.visible?"":" · oculto");
+  foundationRegionLoad();
+  foundationBooleanLoad();
+  foundationUpdate();
+}
+async function foundationBooleanApply(){
+  if(!foundationBooleanCaps)return;
+  return foundationCall(async check=>{
+    const p=foundationSelectedPart(),cap=foundationBooleanCaps;
+    const operation=$("foundationBooleanOp").value;
+    if(!p||p.region||!cap.families.includes(p.family)||!cap.operations.includes(operation))
+      throw Error("Selecione uma camada fechada sem região conflitante.");
+    let operand;
+    if($("foundationBooleanSource").value==="saved"){
+      if(!p.shape_boolean)throw Error("Não há operando B aplicado.");
+      operand=foundationClone(p.shape_boolean.operand);
+    }else{
+      const family=$("foundationBooleanFamily").value;
+      if(!cap.families.includes(family))throw Error("Família de B inválida.");
+      const parameters=foundationReadParameters("foundationBooleanParams");
+      foundationMessage("Calculando geometria de B...");
+      const response=await api("geometry-operation",{schema:foundationCaps.geometry.schema,
+        kernel:"foundation",source:{family,parameters}});
+      check();
+      if(response.schema!==foundationCaps.geometry.schema||response.kernel!=="foundation"||
+         response.art_approved!==false||response.training_approved!==false||
+         response.result?.family!==family||response.result.program?.schema!==foundationCaps.geometry.foundation.program)
+        throw Error("Resposta geométrica incompatível.");
+      operand={family,program:response.result.program};
+    }
+    const spec={operation,operand};
+    foundationMessage("Validando os operandos...");
+    const response=await api("geometry-operation",{schema:foundationCaps.geometry.schema,
+      kernel:"layer_shape_boolean",source:{family:p.family,program:p.program,shape_boolean:spec}});
+    check();
+    const result=response.result;
+    if(response.schema!==foundationCaps.geometry.schema||response.kernel!=="layer_shape_boolean"||
+       response.art_approved!==false||response.training_approved!==false||
+       !result||JSON.stringify(foundationStable(result.shape_boolean))!==JSON.stringify(foundationStable(spec))||
+       result.representation!=="analytic_membership_on_supersampled_grid"||
+       !/^[a-f0-9]{64}$/.test(result.program_sha256||"")||!/^[a-f0-9]{64}$/.test(result.operand_sha256||""))
+      throw Error("Resposta booleana incompatível.");
+    if(p!==foundationSelectedPart())throw Error("Seleção alterada.");
+    p.shape_boolean=foundationClone(spec);
+    foundationInvalidate("Booleana validada; renderize para avaliar a cobertura.");
+    foundationBooleanRefresh(p);
+  });
+}
+$("foundationBooleanFamily").addEventListener("change",()=>
+  foundationBuildParameters($("foundationBooleanFamily").value,"foundationBooleanParams"));
+$("foundationBooleanSource").addEventListener("change",foundationBooleanUpdate);
+$("foundationBooleanOp").addEventListener("change",foundationBooleanUpdate);
+$("foundationBooleanApply").addEventListener("click",foundationBooleanApply);
+$("foundationBooleanReset").addEventListener("click",()=>{
+  const p=foundationSelectedPart();
+  if(foundationBusy||!foundationBooleanCaps||!p?.shape_boolean||p.region)return;
+  delete p.shape_boolean;
+  foundationInvalidate("Booleana removida; programa original preservado.");
+  foundationBooleanRefresh(p);
 });

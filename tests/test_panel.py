@@ -109,7 +109,10 @@ class PanelTests(unittest.TestCase):
                         "foundationTransformInfo","foundationTransformHelp",
                         "foundationRegionFields","foundationRegionOp","foundationRegionBase",
                         "foundationRegionX","foundationRegionY","foundationRegionXX","foundationRegionYY",
-                        "foundationRegionApply","foundationRegionReset","foundationRegionInfo","foundationRegionHelp"):
+                        "foundationRegionApply","foundationRegionReset","foundationRegionInfo","foundationRegionHelp",
+                        "foundationBooleanFields","foundationBooleanOp","foundationBooleanSource",
+                        "foundationBooleanNew","foundationBooleanFamily","foundationBooleanParams",
+                        "foundationBooleanApply","foundationBooleanReset","foundationBooleanHelp","foundationBooleanInfo"):
                 self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
             self.assertNotIn(token.encode(),page.data)
@@ -123,6 +126,9 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'kernel:"layer_region"',script.data)
             self.assertIn(b'p.region=foundationClone(region)',script.data)
             self.assertIn(b'delete p.region;',script.data)
+            self.assertIn(b'kernel:"layer_shape_boolean"',script.data)
+            self.assertIn(b'p.shape_boolean=foundationClone(spec)',script.data)
+            self.assertIn(b'delete p.shape_boolean;',script.data)
             self.assertIn(b'id="foundationTransformFields" class="volume-inputs" disabled',page.data)
             self.assertFalse(root.exists())
 

@@ -113,3 +113,40 @@ class FoundationShapeBooleanTests(unittest.TestCase):
             cap=client.get("/api/v1/capabilities",headers=headers).json["foundation_composition"]
             self.assertEqual(cap["shape_boolean"],boolean.capabilities())
             self.assertFalse(root.exists())
+
+
+class FoundationShapeBooleanInspectionTests(unittest.TestCase):
+    def test_validate_both_operands_without_raster_or_mutation(self):
+        from unittest.mock import patch
+        from a7_dataset import geometry_authoring, foundation_geometry
+        p=pair()
+        body={"schema":geometry_authoring.SCHEMA,"kernel":"layer_shape_boolean",
+              "source":{key:p[key] for key in ("family","program","shape_boolean")}}
+        original=copy.deepcopy(body)
+        with patch.object(boolean,"_coverage",side_effect=AssertionError("unexpected raster")):
+            result=geometry_authoring.execute(body)
+        self.assertEqual(body,original)
+        self.assertEqual(result["result"]["shape_boolean"],p["shape_boolean"])
+        self.assertEqual(result["result"]["program_sha256"],
+                         foundation_geometry.digest(foundation_geometry.canonical(p["program"])))
+        self.assertFalse(result["art_approved"])
+        self.assertFalse(result["training_approved"])
+
+    def test_authenticated_inspection_and_invalid_base(self):
+        from a7_dataset import panel, geometry_authoring
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="foundation-boolean-inspection-token"
+            client=panel.create_app(root,token).test_client()
+            headers={"Authorization":"Bearer "+token}
+            p=pair()
+            body={"schema":geometry_authoring.SCHEMA,"kernel":"layer_shape_boolean",
+                  "source":{key:p[key] for key in ("family","program","shape_boolean")}}
+            url="/api/v1/geometry-operation"
+            self.assertEqual(client.post(url,json=body).status_code,401)
+            response=client.post(url,json=body,headers=headers)
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(response.json,geometry_authoring.execute(body))
+            body["source"]["program"]["commands"][0]["args"][2]=-1
+            self.assertEqual(client.post(url,json=body,headers=headers).status_code,400)
+            self.assertFalse(root.exists())

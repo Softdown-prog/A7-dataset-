@@ -153,3 +153,18 @@ def rasterize(layer,size,ss):
     finally:
         coverage.close()
     return image
+
+
+def inspect(source):
+    """Validate both declarative operands without rasterizing or estimating area."""
+    fields(source, ["family","program","shape_boolean"])
+    family=source["family"]
+    raster.require(isinstance(family,str) and family in FAMILIES,
+                   "closed base shape required")
+    raster.validate(family,source["program"],32,
+                    {"fill":[255,255,255,255],"stroke":None,"stroke_width":0},1)
+    spec=validate(source,32,1)
+    return {"shape_boolean":spec,
+            "program_sha256":foundation.digest(foundation.canonical(source["program"])),
+            "operand_sha256":foundation.digest(foundation.canonical(spec["operand"]["program"])),
+            "representation":capabilities()["representation"]}

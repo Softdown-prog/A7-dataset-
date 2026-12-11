@@ -276,3 +276,18 @@ importação JSON aceitam a operação; a interface identifica essas camadas
 e evita substituição de base ou aplicação de região retangular conflitante.
 Controles dedicados de B e remoção de shape_boolean ficam para 3C.2.
 Sete testes escritos; execução pendente na VPS. Sem CI, deploy ou treino.
+
+## Refinamento 3C.2 — editor de booleanas fechadas
+
+O kernel layer_shape_boolean recebe source.family, source.program e
+source.shape_boolean. Valida A e B com o contrato original e retorna a
+operação e os hashes dos programas; não rasteriza nem estima área.
+O editor permite construir B por parâmetros das cinco famílias fechadas
+ou reutilizar B já aplicado, inclusive de receitas importadas. Reutilizar
+mantém o programa exato sem tentar inferir seus parâmetros. A operação
+somente é alterada depois de validar no servidor. Remover restaura a base;
+matriz, offset, pintura e ID são preservados. Região retangular exata e
+shape_boolean continuam mutuamente exclusivas. Renderização explícita e
+exportação preservam a receita. Não é solver vetorial exato, nem editor
+de caminhos livres. Dois testes de inspeção e extensão do teste de HTML
+preparados; validação funcional na VPS. Sem CI ou deploy.

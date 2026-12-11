@@ -43,3 +43,8 @@
 #foundationRegionFields{margin-top:14px;min-width:0}
 #foundationRegionFields input,#foundationRegionOp{width:100%;min-width:0}
 #foundationRegionBase,#foundationRegionInfo{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+
+#foundationBooleanFields{margin-top:14px;min-width:0}
+#foundationBooleanParams input,#foundationBooleanFields select{width:100%;min-width:0}
+#foundationBooleanNew[hidden]{display:none}
+#foundationBooleanInfo{overflow-wrap:anywhere}

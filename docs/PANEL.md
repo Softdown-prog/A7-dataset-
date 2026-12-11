@@ -239,3 +239,11 @@ diferença e XOR usam cobertura geométrica na grade supersampled antes
 da pintura. Não é resultado vetorial exato. O método retangular region
 continua disponível separadamente. Controles visuais do operando B
 serão adicionados em 3C.2; por enquanto edite a receita JSON.
+
+#### Editor de booleanas fechadas (3C.2)
+
+Selecione uma camada fechada sem região retangular, escolha a operação
+e construa B com os parâmetros da família desejada. Em uma camada já
+editada, Reutilizar B aplicado permite trocar a operação sem modificar B.
+Valide e aplique; renderize para avaliar a cobertura e exportar PNG/JSON.
+Remover booleana recupera A. O resultado permanece aproximado pela grade.

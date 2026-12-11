@@ -77,6 +77,20 @@
           <button id="foundationRegionReset" type="button" disabled>Remover recorte / região</button>
           <output id="foundationRegionInfo" aria-live="polite"></output>
         </fieldset>
+        <fieldset id="foundationBooleanFields" class="volume-inputs" disabled>
+          <legend>Booleanas de formas fechadas</legend>
+          <p id="foundationBooleanHelp">Selecione uma camada fechada.</p>
+          <label>Operação A / B <select id="foundationBooleanOp"></select></label>
+          <label>Operando B <select id="foundationBooleanSource"></select></label>
+          <div id="foundationBooleanNew">
+            <label>Família de B <select id="foundationBooleanFamily"></select></label>
+            <div id="foundationBooleanParams"></div>
+          </div>
+          <p>A é a forma original. B usa o mesmo espaço local, antes da matriz e do deslocamento. Cobertura aproximada por supersampling, não vetores exatos.</p>
+          <button id="foundationBooleanApply" type="button" disabled>Validar e aplicar booleana</button>
+          <button id="foundationBooleanReset" type="button" disabled>Remover booleana</button>
+          <output id="foundationBooleanInfo" aria-live="polite"></output>
+        </fieldset>
         <details><summary>Programa geométrico original da camada</summary><pre id="foundationProgram"></pre></details>
       </div>
     </div>
