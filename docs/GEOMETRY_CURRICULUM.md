@@ -95,3 +95,5 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 018 — cajados e bordões decorativos
 
 [Contrato](GEOMETRY_CATALOG.md): 1500 exemplos planejados (1200/300), 15 perfis em cinco coroas, 75 blocos. 18600 planejados, 6000 confirmados; 007–018 pendentes. CLI manual.
+
+Revisão dirigida dos lotes 007 e 008: [primitiva de ramificação curva e candidatos V2](GEOMETRY_ORGANIC_REFINEMENT.md). Sem novo lote ou contagem adicional.
