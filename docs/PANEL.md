@@ -202,3 +202,13 @@ O compositor aceita transform opcional em cada camada, sem mudar sua
 receita de geometria. Consulte [GEOMETRY_AUTHORING.md](GEOMETRY_AUTHORING.md).
 A interface anterior permanece compatível; controles de transformação
 serão adicionados em 2B. Sem execução de CI.
+
+#### Controles de transformação no estúdio
+
+Selecione uma camada, escolha a operação e informe seus parâmetros no
+fieldset Transformações geométricas. Aplicar transforma matematicamente
+a camada após a matriz atual; Restaurar matriz original limpa apenas a
+matriz. O programa, pintura e deslocamento permanecem intactos. A matriz
+e determinante ficam visíveis. Renderize novamente para obter PNG/JSON
+atualizados. O painel usa exclusivamente o kernel autenticado existente,
+sem IA; controles desativados se as capacidades forem incompatíveis.

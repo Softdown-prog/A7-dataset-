@@ -103,7 +103,10 @@ class PanelTests(unittest.TestCase):
                         "foundationAdd","foundationReplace","foundationLayers",
                         "foundationBack","foundationFront","foundationDuplicate","foundationRemove",
                         "foundationApply","foundationRender","foundationImport","foundationImage",
-                        "foundationDownloadPNG","foundationDownloadJSON"):
+                        "foundationDownloadPNG","foundationDownloadJSON",
+                        "foundationTransformFields","foundationTransformOp","foundationTransformParams",
+                        "foundationTransformApply","foundationTransformReset","foundationTransformMatrix",
+                        "foundationTransformInfo","foundationTransformHelp"):
                 self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
             self.assertNotIn(token.encode(),page.data)
@@ -111,6 +114,10 @@ class PanelTests(unittest.TestCase):
             self.assertEqual(script.status_code,200)
             self.assertIn(b'foundationConfigure(caps.geometry_authoring,caps.foundation_composition)',script.data)
             self.assertIn(b'api("foundation-composition-preview",recipe)',script.data)
+            self.assertIn(b'kernel:"layer_transform"',script.data)
+            self.assertIn(b'part.transform=foundationClone(result.matrix)',script.data)
+            self.assertIn(b'delete part.transform;',script.data)
+            self.assertIn(b'id="foundationTransformFields" class="volume-inputs" disabled',page.data)
             self.assertFalse(root.exists())
 
     def test_volume_animation_controls_and_mount_prefix(self):

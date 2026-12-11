@@ -192,3 +192,23 @@ rasterização; rejeita, não reduz silenciosamente. Sem alterar corpus,
 modelo, renderizador volumétrico ou CI. Oito testes de regressão escritos,
 execução fica com a homologação VPS. Próximo: controles de operações,
 pivôs, restauração de identidade e inspeção de matriz no editor Flask.
+
+## Refinamento 2B — controles afins no editor Flask
+
+O editor de camadas agora consulta as capacidades de layer_transform e
+foundation_composition.transform e anuncia apenas operações compatíveis.
+As oito operações são selecionáveis com campos numéricos para deslocamento,
+ângulo, pivô, escalas, reflexão, cisalhamento, composição e inversão de
+matrizes. Ângulos em radianos e coordenadas normalizadas antes do offset.
+Aplicar envia a matriz atual e a operação ao kernel Python; o navegador
+valida contrato e domínio da resposta antes de alterar a camada. A matriz
+é não destrutiva, exibida integralmente com determinante e orientação.
+Restaurar remove transform, mantendo programa, estilo, offset, opacidade,
+ID e ordem. Duplicação, substituição de geometria, propriedades e importação
+mantêm a matriz da camada, conforme a receita. Operações aplicadas invalidam
+PNG/JSON antigos; renderização continua explícita. Não altera a espessura
+dos traços. Não há arraste, desfazer geral ou prévia automática nesta etapa.
+Rascunhos das propriedades não são aplicados por uma transformação.
+Compatibilidade do frontend com servidor anterior: seção desabilitada
+quando a capacidade não é anunciada; receitas antigas permanecem válidas.
+Sem CI, deploy, treinamento ou execução de testes em navegador nesta sessão.

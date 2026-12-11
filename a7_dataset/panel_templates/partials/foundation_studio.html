@@ -49,6 +49,18 @@
           <button id="foundationApply" type="button">Aplicar propriedades</button>
           <p>As propriedades só entram na composição ao aplicar.</p>
         </fieldset>
+        <fieldset id="foundationTransformFields" class="volume-inputs" disabled>
+          <legend>Transformações geométricas</legend>
+          <p id="foundationTransformHelp">Selecione uma camada e conecte a um servidor compatível.</p>
+          <label>Operação <select id="foundationTransformOp"></select></label>
+          <div id="foundationTransformParams" class="fields"></div>
+          <p>O pivô usa coordenadas do canvas antes do deslocamento da camada. Ângulos em radianos; a operação é aplicada após a matriz atual. O traço mantém a espessura em pixels.</p>
+          <button id="foundationTransformApply" type="button" disabled>Aplicar transformação</button>
+          <button id="foundationTransformReset" type="button" disabled>Restaurar matriz original</button>
+          <output id="foundationTransformInfo" aria-live="polite"></output>
+          <details><summary>Matriz atual (a, b, c, d, e, f)</summary><pre id="foundationTransformMatrix"></pre></details>
+          <p>Restaurar a matriz não altera deslocamento, pintura nem programa da camada.</p>
+        </fieldset>
         <details><summary>Programa geométrico original da camada</summary><pre id="foundationProgram"></pre></details>
       </div>
     </div>

@@ -34,3 +34,8 @@
 #foundationProgram,#foundationReceipt{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
 #foundationImage{max-width:480px}
 #foundationResult[hidden]{display:none}
+
+#foundationTransformFields{margin-top:14px;min-width:0}
+#foundationTransformParams input,#foundationTransformOp{width:100%;min-width:0}
+#foundationTransformMatrix{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+#foundationTransformInfo{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

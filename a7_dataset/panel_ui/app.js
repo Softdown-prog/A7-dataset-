@@ -693,6 +693,7 @@ function foundationUpdate(){
   $("foundationBack").disabled=index<=0;
   $("foundationFront").disabled=index<0||index>=foundationParts.length-1;
   $("foundationRender").disabled=!foundationParts.length;
+  foundationTransformUpdate();
 }
 function foundationConfigure(geometry,composition){
   foundationEpoch++;
@@ -717,6 +718,7 @@ function foundationConfigure(geometry,composition){
     ss.value=composition.supersamples.map(String).includes(old)?old:String(composition.defaultSupersample);
     foundationBuildParameters();
   }
+  foundationTransformConfigure();
   foundationUpdate();
   foundationMessage(foundationCaps?"Adicione uma forma ou importe uma composição.":"O servidor não anuncia a composição geométrica.");
 }
@@ -780,9 +782,9 @@ function foundationBuildParameters(){
   }
   node.append(fields);render(defaults);
 }
-function foundationReadParameters(){
+function foundationReadParameters(container="foundationParameters"){
   const values={};
-  for(const i of $("foundationParameters").querySelectorAll("input[data-path]")){
+  for(const i of $(container).querySelectorAll("input[data-path]")){
     const path=JSON.parse(i.dataset.path),key=path[0],n=foundationNumber(i);
     if(path.length===1)values[key]=n;
     else if(path.length===2){values[key]??=[];values[key][path[1]]=n;}
@@ -801,6 +803,7 @@ function foundationDefaultStyle(family){
 function foundationLoadLayer(){
   const p=foundationSelectedPart();
   $("foundationProgram").textContent=p?JSON.stringify(p.program,null,2):"";
+  foundationTransformInspect();
   if(!p){foundationUpdate();return;}
   $("foundationId").value=p.id;
   $("foundationX").value=String(p.offset[0]);$("foundationY").value=String(p.offset[1]);
@@ -992,4 +995,138 @@ $("foundationDownloadPNG").addEventListener("click",()=>{
 $("foundationDownloadJSON").addEventListener("click",()=>{
   const result=foundationResultData;
   if(result)downloadBlob(jsonBlob(result.recipe),"geometry-"+result.recipe_sha256.slice(0,12)+".json");
+});
+
+
+// Affine operations are calculated by the server's Lot 002 kernel.
+const foundationIdentity=[1,0,0,1,0,0];
+const foundationTransformSpecs={
+  translate:{label:"Translação",params:{offset:[.1,0]}},
+  rotate:{label:"Rotação",params:{angle:Math.PI/4,pivot:[.5,.5]}},
+  uniform_scale:{label:"Escala uniforme",params:{scale:1.25,pivot:[.5,.5]}},
+  anisotropic_scale:{label:"Escala por eixo",params:{scale:[1.25,.75],pivot:[.5,.5]}},
+  reflect:{label:"Reflexão por eixo",params:{axis_angle:Math.PI/2,pivot:[.5,.5]}},
+  shear:{label:"Cisalhamento horizontal",params:{shear_x:.3,pivot:[.5,.5]}},
+  compose:{label:"Compor duas matrizes",params:{first:[1,0,0,1,0,0],second:[1,0,0,1,0,0]}},
+  inverse:{label:"Aplicar inversa de uma matriz",params:{matrix:[1,0,0,1,0,0]}}
+};
+let foundationTransformCaps=null;
+function foundationTransformMatrixValid(value,config){
+  return Array.isArray(value)&&value.length===6&&value.every(v=>typeof v==="number"&&
+    Number.isFinite(v)&&v>=config.coefficientRange[0]&&v<=config.coefficientRange[1])&&
+    Math.abs(value[0]*value[3]-value[1]*value[2])>config.minAbsDeterminantExclusive;
+}
+function foundationTransformConfigure(){
+  const geo=foundationCaps?.geometry?.layer_transform,comp=foundationCaps?.composition;
+  foundationTransformCaps=null;
+  const select=$("foundationTransformOp"),previous=select.value;
+  if(geo&&comp?.optionalLayerFields?.includes("transform")&&
+     geo.matrixOrder==="a,b,c,d,e,f"&&geo.compositionOrder==="operation_after_current"&&
+     geo.offsetOrder==="after_matrix"&&geo.angleUnit==="radians"&&
+     Array.isArray(geo.coefficientRange)&&geo.coefficientRange.length===2&&
+     geo.coefficientRange.every(Number.isFinite)&&
+     Number.isFinite(geo.minAbsDeterminantExclusive)&&geo.minAbsDeterminantExclusive>=0&&
+     JSON.stringify(geo.identity)===JSON.stringify(foundationIdentity)&&
+     foundationTransformMatrixValid(geo.identity,geo)&&
+     JSON.stringify(foundationStable(geo))===JSON.stringify(foundationStable(comp.transform))){
+    const operations=Object.keys(foundationTransformSpecs).filter(op=>{
+      const declared=geo.operations?.[op];
+      return Array.isArray(declared)&&
+        JSON.stringify([...declared].sort())===JSON.stringify(Object.keys(foundationTransformSpecs[op].params).sort());
+    });
+    if(operations.length){
+      foundationTransformCaps=geo;
+      options(select,operations);
+      for(const option of select.options)option.textContent=foundationTransformSpecs[option.value].label;
+      if(operations.includes(previous))select.value=previous;
+    }
+  }
+  if(!foundationTransformCaps)options(select,[]);
+  foundationTransformBuild();
+  foundationTransformInspect();
+}
+function foundationTransformUpdate(){
+  const part=foundationSelectedPart(),active=!!foundationCaps&&!foundationBusy&&!!part&&!!foundationTransformCaps;
+  $("foundationTransformFields").disabled=!active;
+  $("foundationTransformApply").disabled=!active||!$("foundationTransformOp").value;
+  $("foundationTransformReset").disabled=!active||!Object.hasOwn(part,"transform");
+}
+function foundationTransformBuild(){
+  const node=$("foundationTransformParams"),op=$("foundationTransformOp").value;
+  node.replaceChildren();
+  if(!foundationTransformCaps||!Object.hasOwn(foundationTransformSpecs,op))return;
+  const specs=foundationTransformSpecs[op].params;
+  const labels={offset:"Translação",angle:"Ângulo (rad)",pivot:"Pivô",scale:"Escala",
+    axis_angle:"Ângulo do eixo (rad)",shear_x:"Fator horizontal",
+    first:"Primeira matriz",second:"Segunda matriz",matrix:"Matriz a inverter"};
+  for(const [key,value] of Object.entries(specs)){
+    const label=labels[key];
+    if(Array.isArray(value)){
+      const names=value.length===6?["a","b","c","d","e","f"]:["X","Y"];
+      value.forEach((v,i)=>foundationParamInput(node,label+" "+names[i],[key,i],v));
+    }else foundationParamInput(node,label,[key],value);
+  }
+  const explanations={
+    reflect:"Ângulo 0 reflete em torno do eixo horizontal; π/2, em torno do vertical.",
+    compose:"Calcula a segunda matriz após a primeira e aplica o resultado após a matriz atual.",
+    inverse:"Calcula a inversa da matriz informada e aplica após a matriz atual. Para zerar todas as transformações, use Restaurar.",
+    shear:"Desloca X proporcionalmente à distância vertical ao pivô."
+  };
+  $("foundationTransformHelp").textContent=explanations[op]||
+    "A operação usa a matriz já aplicada à camada. Os valores são um rascunho até aplicar.";
+}
+function foundationTransformInspect(){
+  const part=foundationSelectedPart();
+  $("foundationTransformMatrix").textContent=part?JSON.stringify(part.transform??foundationIdentity,null,2):"";
+  if(!part){
+    $("foundationTransformInfo").textContent="Nenhuma camada selecionada.";
+    return;
+  }
+  const matrix=part.transform??foundationIdentity;
+  const det=matrix[0]*matrix[3]-matrix[1]*matrix[2];
+  $("foundationTransformInfo").textContent="Camada "+part.id+" · determinante "+String(det)+
+    (det<0?" · orientação invertida":" · orientação preservada")+
+    (foundationTransformCaps?"":" · servidor sem controles de transformação compatíveis");
+}
+async function foundationTransformApply(){
+  if(!foundationTransformCaps)return;
+  return foundationCall(async check=>{
+    const part=foundationSelectedPart(),operation=$("foundationTransformOp").value;
+    if(!part||!Object.hasOwn(foundationTransformCaps.operations,operation))
+      throw Error("Selecione uma camada e uma operação.");
+    const config=foundationTransformCaps;
+    const current=foundationClone(part.transform??foundationIdentity);
+    if(!foundationTransformMatrixValid(current,config))throw Error("Matriz atual inválida.");
+    const parameters=foundationReadParameters("foundationTransformParams");
+    foundationMessage("Calculando transformação...");
+    const response=await api("geometry-operation",{schema:foundationCaps.geometry.schema,
+      kernel:"layer_transform",source:{operation,parameters,current}});
+    check();
+    const result=response.result;
+    if(response.schema!==foundationCaps.geometry.schema||response.kernel!=="layer_transform"||
+       response.art_approved!==false||response.training_approved!==false||
+       !result||!foundationTransformMatrixValid(result.matrix,config)||
+       !foundationTransformMatrixValid(result.operation_matrix,config)||
+       !Number.isFinite(result.determinant))
+      throw Error("Resposta de transformação incompatível.");
+    // Validate before changing the selected layer; retain unsubmitted style drafts.
+    const [a,b,c,d]=result.matrix,det=a*d-b*c;
+    if(Math.abs(det-result.determinant)>1e-9*Math.max(1,Math.abs(det),Math.abs(result.determinant)))
+      throw Error("Determinante incompatível.");
+    if(part!==foundationSelectedPart())throw Error("Seleção alterada.");
+    part.transform=foundationClone(result.matrix);
+    foundationInvalidate("Transformação aplicada à camada; renderize novamente.");
+    foundationTransformInspect();
+  });
+}
+$("foundationTransformOp").addEventListener("change",()=>{
+  foundationTransformBuild();foundationTransformUpdate();
+});
+$("foundationTransformApply").addEventListener("click",foundationTransformApply);
+$("foundationTransformReset").addEventListener("click",()=>{
+  const part=foundationSelectedPart();
+  if(foundationBusy||!foundationCaps||!foundationTransformCaps||!part)return;
+  delete part.transform;
+  foundationInvalidate("Matriz restaurada; deslocamento e programa preservados.");
+  foundationTransformInspect();foundationTransformUpdate();
 });
