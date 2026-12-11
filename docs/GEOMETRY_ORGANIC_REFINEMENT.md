@@ -23,3 +23,18 @@ python -m unittest discover -s tests -p test_geometry_organic_details.py -v
 ```
 
 Pré-verificação aritmética independente em JavaScript do limite de contenção do olho (2880 combinações de orientação e parâmetros extremos); não substitui integração Python. Testes escritos de identidade, replay, fechamento, hierarquia, detalhes, preservação de V2 e rejeições. Próxima rodada: prévias reais e composição de copas/cabeças mais características; sem promover automaticamente.
+
+
+## Terceira rodada — silhuetas V4 e prévia vetorial
+
+A7_ORGANIC_SILHOUETTE_REFINEMENT_V4 / A7_ORGANIC_SILHOUETTE_SAMPLE_V4 / A7_ORGANIC_SILHOUETTE_COMPARISON_V1. Preserva V3 e V1. Hidra: três apêndices por cabeça (crista e dois chifres); serpente: crista e ressalto. Formas cúbicas afiladas, eixo local orientado pelo esqueleto, raiz dentro do losango inscrito da cabeça. A largura positiva dos lados é garantida até a ponta comum; a tampa de raiz ocupa o semiespaço axial anterior. Não afirmar ausência de interseção com olhos, cabeças vizinhas ou outras partes. Árvores: três lóbulos elípticos por âncora de folha original, com testemunha comum de sobreposição no ponto de encaixe. Salgueiro com lóbulos alongados verticalmente; copa larga com lóbulos mais arredondados. Escala comum reduzida somente quando controles excedem o canvas, registrada na entrada. Sem união booleana, volume 3D, luz real ou raster.
+
+Exportador geometry_organic_preview converte os comandos Canvas reais em SVG lado a lado (V1, V3, V4), com a mesma escala em todos os painéis e ordem de camadas/paleta esquemática explícita. Não é render final do jogo, não altera receitas, não grava corpus e não sobrescreve arquivos. Somente identidades de treino já autorizadas.
+
+```sh
+python -m a7_dataset.geometry_organic_preview --domain monster --family hydra --seed 7001 --index 0 --output hydra-review.svg
+python -m a7_dataset.geometry_organic_preview --domain vegetation --family willow --seed 8001 --index 0 --output willow-review.svg
+python -m unittest discover -s tests -p test_geometry_organic_silhouettes.py -v
+```
+
+Testes escritos para replay, geometria, contagem de componentes, SVG e preservação de V3. Sem CI, treinamento, promoção ou novos exemplos contabilizados. Prévia depende da execução local do código; não declarar imagem renderizada sem essa execução.
