@@ -35,3 +35,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 003 — composição de regiões e interseções
 
 [Contrato](GEOMETRY_RELATIONS.md): 1000 relações solicitadas, 800/200; quatro booleanas de retângulos e seis cenários de interseção de segmentos/círculos. Lote 002 confirmado em 48683633438; total confirmado 2000. Sem render ou treinamento.
+
+## Lote 004 — volume e projeções
+
+[Contrato](GEOMETRY_VOLUME.md): 1000 exemplos solicitados (800/200), dez sólidos convexos, câmera ortográfica, faces visíveis e profundidade, sem imagens. Lote 003 confirmado, run 48686377570, total 3000. Lote 004 não contar antes de confirmação.

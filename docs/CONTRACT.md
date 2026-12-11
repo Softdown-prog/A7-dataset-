@@ -112,3 +112,5 @@ A7_DEV_WORKER_PLAN_V1 / A7_DEV_WORKER_RECEIPT_V1 / A7_DEV_WORKER_RUN_V1: execuç
 A7_TRANSFORM_CORPUS_V1 / A7_TRANSFORM_SAMPLE_V1: relações afins e subdivisão de Bézier, [contrato](GEOMETRY_TRANSFORMS.md).
 
 A7_RELATION_CORPUS_V1 / A7_RELATION_SAMPLE_V1: interseções e regiões de retângulos, [contrato](GEOMETRY_RELATIONS.md).
+
+A7_VOLUME_CORPUS_V1 / A7_VOLUME_SAMPLE_V1 / A7_CONVEX_SOLID_PROJECTION_V1: sólidos convexos e projeção ortográfica, [contrato](GEOMETRY_VOLUME.md).

@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "volume",
+      "task": "volume",
+      "params": {
+        "schema": "A7_VOLUME_REQUEST_V1",
+        "train_seeds": [
+          4001,
+          4002,
+          4003,
+          4004
+        ],
+        "validation_seeds": [
+          9401
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}

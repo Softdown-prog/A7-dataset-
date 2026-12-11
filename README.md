@@ -276,3 +276,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Relações geométricas V0.9.1](docs/GEOMETRY_TRANSFORMS.md): lote 002 de mil exemplos com transformações afins e subdivisão Bézier, via pool.
 
 - [Relações e regiões V0.9.2](docs/GEOMETRY_RELATIONS.md): lote 003, interseções e booleanas exatas de retângulos, via pool.
+
+- [Volumes e projeções V0.9.3](docs/GEOMETRY_VOLUME.md): lote 004 de 1000 lições 2.5D, via workers.
