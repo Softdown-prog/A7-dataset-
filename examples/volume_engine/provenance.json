@@ -21,6 +21,16 @@
       "source": "tools/visitor_forge_2d/examples/volumetric_abyssal_pirate_04.clips.json",
       "destination": "examples/volume_engine/abyssal_pirate/volumetric_abyssal_pirate_04.clips.json",
       "gitBlobSha": "6fb4790610c379881eb19ee388056ca7e080d7ba"
+    },
+    {
+      "source": "tools/visitor_forge_2d/projects/terrania/wizard/wizard_v03.masks.json",
+      "destination": "examples/volume_engine/wizard/wizard_v03.masks.json",
+      "gitBlobSha": "e3014cf11b547608047efb6e54f1020f2c86a74d"
+    },
+    {
+      "source": "tools/visitor_forge_2d/examples/volumetric_abyssal_pirate_04.masks.json",
+      "destination": "examples/volume_engine/abyssal_pirate/volumetric_abyssal_pirate_04.masks.json",
+      "gitBlobSha": "b66a33fd90df261e8f313142a297fb9bb5554d05"
     }
   ],
   "status": "review_required",
