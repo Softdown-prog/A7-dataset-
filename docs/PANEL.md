@@ -43,3 +43,22 @@ com a receita, o sprite e os mapas em Base64 e seus hashes SHA-256.
 Todos os downloads revalidam o JSON atual. Nenhum deles adiciona amostras ao
 dataset, enfileira treinamento ou aprova a arte. Esta etapa não cria um preset
 de cajado nem adiciona curvas livres ou soquetes novos ao renderer.
+
+### Redimensionar uma peça com encaixes
+
+Em **estudo-de-encaixes → staff-study**, gere a prévia e selecione a haste.
+Em **Redimensionar sem soltar os encaixes**, mude o raio Y de 0,47 para 0,57
+e aplique. A coroa e o orbe acompanham o ponto de contato da haste,
+preservando as dimensões e orientações das peças descendentes.
+O estudo tem geometria simples e não faz parte de perfis de geração ou treino.
+
+O mesmo controle aceita objetos V2 com contatos válidos. A API autenticada
+`POST /api/v1/resize-attached` recebe
+`{"recipe": <objeto V2>, "part":"haste", "radii":{"ry":0.57}}` e devolve
+a receita ajustada e a prévia no formato usual. Os raios são normalizados
+e aceitam apenas `rx` e/ou `ry`. O contato de entrada da peça é mantido;
+os contatos de saída seguem a escala no espaço local e são arredondados
+para um pixel válido a até dois pixels do ponto calculado. Se não houver
+contato nessa vizinhança, houver recorte ou uma peça ficar invisível, o
+pedido falha sem alterar a receita anterior ou escrever na biblioteca.
+Curvas livres, giro global e aprovação de arte não fazem parte desta etapa.

@@ -18,6 +18,8 @@ from .appearance_inference import AppearanceModel
 from .anatomy_rig import extract_rig
 from .directional_review import review as review_directions
 from . import organic
+from .composition import PANEL_STAFF_STUDY
+from .panel_attachments import resize_attached, staff_study
 
 MAX_REQUEST=1024*1024
 STATIC=Path(__file__).resolve().with_name("panel_ui")
@@ -40,7 +42,8 @@ def strict_json(raw):
 def capabilities():
     families={p:[{"family":f,"index":i} for i,(f,s) in enumerate(
         (anatomy.FAMILIES if p=="anatomy-v1" else GEOMETRY_PROFILES[p]).items()) if s=="train"] for p in PROFILES}
-    return {"version":__version__,"profiles":PROFILES,"presets":families,
+    families["estudo-de-encaixes"]=[{"family":PANEL_STAFF_STUDY,"index":0}]
+    return {"version":__version__,"profiles":{**PROFILES,"estudo-de-encaixes":"object-preview"},"presets":families,
             "coordinate_system":{"x":"right","y":"down","normalized_canvas":[-1,1],
                                  "angle":"radians"},
             "operations":["generate","train"],"preview_is_training":False,
@@ -53,13 +56,15 @@ def preset(data):
     if not isinstance(data,dict) or set(data)!={"profile","family","seed","size"}:
         raise ValueError("expected profile, family, seed and size")
     profile,family,seed,size=(data[k] for k in ("profile","family","seed","size"))
-    if (profile not in PROFILES or type(seed) is not int or type(size) is not int
+    if (profile not in capabilities()["profiles"] or type(seed) is not int or type(size) is not int
             or not (32 if profile=="extended" else 64)<=size<=256):
         raise ValueError("invalid preset configuration")
     options=capabilities()["presets"][profile]
     index=next((p["index"] for p in options if p["family"]==family),None)
     if index is None:
         raise ValueError("preset not in training families")
+    if profile=="estudo-de-encaixes":
+        return staff_study(seed,size)
     if profile=="anatomy-v1":
         recipe=anatomy.generate_recipe(family,seed,size)
     else:
@@ -142,6 +147,11 @@ def route(root,method,path,data=None):
             return appearance_preview(root,data)
         if path=="/api/v1/preset":
             return preview({"recipe":preset(data)},visible_part_masks=True)
+        if path=="/api/v1/resize-attached":
+            if not isinstance(data,dict) or set(data)!={"recipe","part","radii"}:
+                raise ValueError("expected recipe, part and radii")
+            recipe=resize_attached(data["recipe"],data["part"],data["radii"])
+            return preview({"recipe":recipe},visible_part_masks=True)
         if path=="/api/v1/preview":
             return preview(data,visible_part_masks=True)
         if path=="/api/v1/jobs":

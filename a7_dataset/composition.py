@@ -8,6 +8,8 @@ from .geometry import EXTENDED_SPLITS, OBJECT_SPLITS, surface
 from .materials import apply_material, validate_material
 
 # name, parent, primitive, material, x, y, rx, ry, relief, optional tint
+PANEL_STAFF_STUDY = "staff-study"  # Preview only; not in OBJECT_SPLITS.
+
 TEMPLATES = {
     "sword": (
         ("blade", None, "blade", "metal", 0, -.27, .14, .51, .075, None),
@@ -79,7 +81,8 @@ def validate_object(recipe):
     if version == 2:
         keys |= {"variant", "sockets"}
     if (set(recipe) != keys
-            or recipe["formula"] not in OBJECT_SPLITS
+            or (recipe["formula"] not in OBJECT_SPLITS
+                and not (recipe["formula"] == PANEL_STAFF_STUDY and version == 2))
             or type(recipe["version"]) is not int or recipe["version"] not in (1, 2)
             or type(recipe["size"]) is not int or not 64 <= recipe["size"] <= 256
             or recipe["depth"] != 1 or not vector(recipe["light"], 3, -1, 1)

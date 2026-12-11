@@ -18,6 +18,8 @@ function recipe(){return JSON.parse($("recipe").value);}
 function currentPart(r){return r.parts?r.parts[Number($("part").value)].primitive:r;}
 function controls(){
   const r=recipe(),p=currentPart(r),node=$("controls");node.replaceChildren();
+  $("attachmentResize").hidden=!(r.version===2&&Array.isArray(r.sockets)&&Array.isArray(r.parts));
+  $("attachmentRx").value=p.rx??"";$("attachmentRy").value=p.ry??"";
   const fields=[["rx","Largura (raio X)"],["ry","Altura (raio Y)"],["depth","Relevo"],["angle","Rotação (rad)"]];
   if(p.center)fields.push(["center.0","Centro X"],["center.1","Centro Y"]);
   for(const [key,label] of fields){
@@ -40,9 +42,11 @@ function showPreview(){
   $("preview").src="data:image/png;base64,"+p.png_base64;
   $("review").textContent="Prévia válida · revisão artística necessária.";
 }
-function setPreview(v){
+function setPreview(v,selectedPart){
   last=v;$("recipe").value=JSON.stringify(v.recipe,null,2);
   $("part").replaceChildren(...(v.recipe.parts||[{id:"Superfície"}]).map((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=p.id;return o;}));
+  const at=v.recipe.parts?.findIndex(p=>p.id===selectedPart);
+  if(at>=0)$("part").value=String(at);
   const labels={image:"Sprite",mask:"Máscara",depth:"Profundidade",normal:"Normais",parts:"Partes visíveis"};
   options($("map"),["image",...Object.keys(v.maps)]);
   for(const o of $("map").options){
@@ -81,6 +85,16 @@ $("map").addEventListener("change",showPreview);
 $("recipe").addEventListener("input",()=>{$("review").textContent="Alteração pendente de validação.";});
 bind("preset",async()=>setPreview(await api("preset",{profile:$("profile").value,family:$("family").value,seed:num("seed"),size:num("size")})));
 bind("validate",async()=>setPreview(await api("preview",{recipe:recipe()})));
+bind("applyAttachmentResize",async()=>{
+  const r=recipe(),part=r.parts?.[Number($("part").value)]?.id;
+  const fields=[$("attachmentRx"),$("attachmentRy")];
+  if(!part||!fields.every(f=>f.reportValidity()))throw Error("Selecione uma peça e informe raios válidos.");
+  const b=$("applyAttachmentResize");b.disabled=true;
+  try{
+    const v=await api("resize-attached",{recipe:r,part,radii:{rx:fields[0].valueAsNumber,ry:fields[1].valueAsNumber}});
+    setPreview(v,part);msg("Peça redimensionada com os encaixes preservados.");
+  }finally{b.disabled=false;}
+});
 function downloadBlob(blob,name){
   const a=document.createElement("a"),url=URL.createObjectURL(blob);
   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
