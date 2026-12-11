@@ -40,3 +40,7 @@ Este documento é planejamento: não implementa sharding, agendamento, render so
 ## Extensão exploratória (50–100 milhões)
 
 O proprietário levantou a possibilidade de 50–100 milhões, sem fixar nova quota. Priorizar inventário de cobertura Terrania, famílias e topologias originais, não multiplicar seeds para alcançar um número. 10/50/100 milhões são hipóteses após os marcos menores, condicionadas a ganho, custo e capacidade; não autorizam geração maciça. A 10 KB por exemplo, 100 milhões representam 1 TB decimal bruto. Avaliar geração determinística sob demanda, shards, deduplicação persistente e orçamento antes de escalar. Lote 011 amplia as operações de contorno, não implementa o sistema de escala.
+
+## Cobertura antes de escala
+
+[Inventário Terrania V1](TERRANIA_COVERAGE.md) é a primeira matriz parcial de identidade → família candidata → lacuna. Não multiplica topologias automaticamente, nem autoriza famílias reservadas. Completar fontes pendentes e priorizar receitas específicas antes de quantificar a capacidade de 100 milhões.

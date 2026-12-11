@@ -94,3 +94,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.13: lote 014 implementado via curved_cutouts, cavidades e recortes curvos de área exata em domínio delimitado. 14000 planejados, 6000 confirmados. Próximo: suavização orgânica, depois cobertura Terrania e shards. Sem treino/CI solicitado.
 
 - V0.9.14: lote 015 implementado via smoothing, suavização seletiva de contornos com checagens racionais. 15000 planejados, 6000 confirmados. Fecha a implementação dos lotes 011–015; próximo: auditoria dos lotes pendentes, cobertura Terrania e shards, sem treino ou CI solicitado.
+
+- Auditoria Terrania V1: 218 registros de fontes selecionadas, 137 bases genéricas e 81 lacunas especializadas; zero identidades homologadas. [Inventário](TERRANIA_COVERAGE.md). Próximo: especializar equipamento (arco, flecha, bordão e roupas) e planejar shards; validar 007–015 antes de geração ampliada. Sem CI/treino.

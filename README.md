@@ -301,3 +301,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Recortes curvos V0.9.13](docs/GEOMETRY_CURVED_CUTOUTS.md): lote 014, 1000 exemplos planejados de cavidades e entalhes Bézier com áreas exatas.
 
 - [Suavização seletiva V0.9.14](docs/GEOMETRY_SMOOTHING.md): lote 015, 1000 exemplos planejados de cantos Bézier quadráticos, pontas preservadas e área exata.
+
+- [Inventário de cobertura Terrania V1](docs/TERRANIA_COVERAGE.md): lacunas por identidade e prioridades de novas receitas, snapshot fixado; não é homologação artística.

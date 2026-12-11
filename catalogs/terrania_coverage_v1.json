@@ -1,0 +1,3319 @@
+{
+  "schema": "A7_TERRANIA_COVERAGE_V1",
+  "source_repository": "Softdown-prog/Terrania",
+  "source_revision": "e203f2700075f1686ee5f3e3a37659b94cccb364",
+  "dataset_revision_reviewed": "fdccc32c431d0db52fd42cfe180fcdbeec75daf9",
+  "scope": "partial source inventory: declared weapon and gear files, regional creature definition files, mounts, visual NPC roster plus Eron, foods, selected materials/consumables, rare southern loot, coins, capital prop kinds and terrain kinds; not full runtime catalog",
+  "status_meaning": {
+    "partial": "generic relevant geometric family exists; no identity-level validation",
+    "gap": "dedicated geometric recipe not established in reviewed curriculum; generic primitives may exist"
+  },
+  "counts": {
+    "capital_prop": 9,
+    "coin": 3,
+    "consumable_or_material": 4,
+    "creature": 61,
+    "food": 3,
+    "gear": 37,
+    "mount": 10,
+    "npc": 34,
+    "rare_loot": 10,
+    "terrain_kind": 8,
+    "weapon_arrows": 2,
+    "weapon_bows": 11,
+    "weapon_crooks": 4,
+    "weapon_staves": 11,
+    "weapon_swords": 11
+  },
+  "states": {
+    "gap": 81,
+    "partial": 137
+  },
+  "candidate_family_count": 58,
+  "entries": [
+    {
+      "key": "capital_prop:bench",
+      "category": "capital_prop",
+      "id": "bench",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "bench",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_composition"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "capital_prop:building",
+      "category": "capital_prop",
+      "id": "building",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "building",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:house",
+        "geometry_composition"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "capital_prop:gate",
+      "category": "capital_prop",
+      "id": "gate",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "gate",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_composition:gate",
+        "geometry_assemblies:arch"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "capital_prop:lamp",
+      "category": "capital_prop",
+      "id": "lamp",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "lamp",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:lantern"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "capital_prop:monument",
+      "category": "capital_prop",
+      "id": "monument",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "monument",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_volume"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "capital_prop:tower",
+      "category": "capital_prop",
+      "id": "tower",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "tower",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:tower"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "capital_prop:tree",
+      "category": "capital_prop",
+      "id": "tree",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "tree",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_vegetation",
+        "geometry_relief"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "capital_prop:wall",
+      "category": "capital_prop",
+      "id": "wall",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "wall",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_composition:gate"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "capital_prop:wall-side",
+      "category": "capital_prop",
+      "id": "wall-side",
+      "source": "src/world/center/capital/props.ts",
+      "source_kind": "type_union",
+      "candidate_family": "wall",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_composition:gate"
+      ],
+      "missing": "specific structure, multi-angle footprint, connections, visual variants and materials",
+      "priority": 3
+    },
+    {
+      "key": "coin:cripta-coin",
+      "category": "coin",
+      "id": "cripta-coin",
+      "source": "src/engine/character/coins/cripta-coin.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "coin",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:circle",
+        "geometry_volume"
+      ],
+      "missing": "rim, face relief, emblem and thickness",
+      "priority": 1
+    },
+    {
+      "key": "coin:eclipse-crown",
+      "category": "coin",
+      "id": "eclipse-crown",
+      "source": "src/engine/character/coins/eclipse-crown.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "coin",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:circle",
+        "geometry_volume"
+      ],
+      "missing": "rim, face relief, emblem and thickness",
+      "priority": 1
+    },
+    {
+      "key": "coin:terrania-gold",
+      "category": "coin",
+      "id": "terrania-gold",
+      "source": "src/engine/character/coins/terrania-gold.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "coin",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:circle",
+        "geometry_volume"
+      ],
+      "missing": "rim, face relief, emblem and thickness",
+      "priority": 1
+    },
+    {
+      "key": "consumable_or_material:antidote",
+      "category": "consumable_or_material",
+      "id": "antidote",
+      "source": "src/engine/character/south/alchemy/recipes/antidote.ts",
+      "source_kind": "recipe_definition",
+      "candidate_family": "potion_bottle",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_volume",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "liquid/gel silhouette, bottle neck, stopper, fill region and labels as applicable",
+      "priority": 1
+    },
+    {
+      "key": "consumable_or_material:gel",
+      "category": "consumable_or_material",
+      "id": "gel",
+      "source": "src/engine/character/loot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "gel",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_volume",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "liquid/gel silhouette, bottle neck, stopper, fill region and labels as applicable",
+      "priority": 1
+    },
+    {
+      "key": "consumable_or_material:greater-potion",
+      "category": "consumable_or_material",
+      "id": "greater-potion",
+      "source": "src/engine/character/south/alchemy/recipes/greater-potion.ts",
+      "source_kind": "recipe_definition",
+      "candidate_family": "potion_bottle",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_volume",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "liquid/gel silhouette, bottle neck, stopper, fill region and labels as applicable",
+      "priority": 1
+    },
+    {
+      "key": "consumable_or_material:potion",
+      "category": "consumable_or_material",
+      "id": "potion",
+      "source": "src/engine/character/Inventory.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "potion_bottle",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_volume",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "liquid/gel silhouette, bottle neck, stopper, fill region and labels as applicable",
+      "priority": 1
+    },
+    {
+      "key": "creature:abyssal-octopus",
+      "category": "creature",
+      "id": "abyssal-octopus",
+      "source": "src/monsters/east/octopuses/abyssal-octopus.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "cephalopod",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:arctic-fox",
+      "category": "creature",
+      "id": "arctic-fox",
+      "source": "src/monsters/north/foxes/arctic-fox.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:basalt-golem",
+      "category": "creature",
+      "id": "basalt-golem",
+      "source": "src/monsters/west/golems/basalt-golem.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:blizzard-crow",
+      "category": "creature",
+      "id": "blizzard-crow",
+      "source": "src/monsters/north/crows/blizzard-crow.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "winged_biped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:winged_biped",
+        "geometry_contours:winged_biped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:boreal-yeti",
+      "category": "creature",
+      "id": "boreal-yeti",
+      "source": "src/monsters/north/yetis/boreal-yeti.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:brutal-walrus",
+      "category": "creature",
+      "id": "brutal-walrus",
+      "source": "src/monsters/north/walruses/brutal-walrus.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "pinniped",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:cactus-sprout",
+      "category": "creature",
+      "id": "cactus-sprout",
+      "source": "src/monsters/south/plants/cactus-sprout.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "plant_creature",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:carrion-sandworm",
+      "category": "creature",
+      "id": "carrion-sandworm",
+      "source": "src/monsters/south/worms/carrion-sandworm.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "serpent",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:serpent",
+        "geometry_contours:serpent"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:carrion-vulture",
+      "category": "creature",
+      "id": "carrion-vulture",
+      "source": "src/monsters/south/vultures/carrion-vulture.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "winged_biped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:winged_biped",
+        "geometry_contours:winged_biped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:cave-bat",
+      "category": "creature",
+      "id": "cave-bat",
+      "source": "src/monsters/center/bats/cave-bat.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "winged_quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:winged_quadruped",
+        "geometry_contours:winged_quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:clay-troll",
+      "category": "creature",
+      "id": "clay-troll",
+      "source": "src/monsters/south/trolls/clay-troll.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:cliff-draconid",
+      "category": "creature",
+      "id": "cliff-draconid",
+      "source": "src/monsters/west/draconids/cliff-draconid.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "winged_biped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:winged_biped",
+        "geometry_contours:winged_biped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:coral-crab",
+      "category": "creature",
+      "id": "coral-crab",
+      "source": "src/monsters/east/crabs/coral-crab.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "crustacean",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:desert-orc",
+      "category": "creature",
+      "id": "desert-orc",
+      "source": "src/monsters/south/orcs/desert-orc.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:dune-rat",
+      "category": "creature",
+      "id": "dune-rat",
+      "source": "src/monsters/south/rats/dune-rat.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:dune-scorpion",
+      "category": "creature",
+      "id": "dune-scorpion",
+      "source": "src/monsters/south/scorpions/dune-scorpion.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "arachnid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:arachnid",
+        "geometry_contours:arachnid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:dune-scout",
+      "category": "creature",
+      "id": "dune-scout",
+      "source": "src/monsters/south/smallfolk/dune-scout.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:elder-cave-ent",
+      "category": "creature",
+      "id": "elder-cave-ent",
+      "source": "src/monsters/center/ents/elder-cave-ent.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:eskimo-hunter",
+      "category": "creature",
+      "id": "eskimo-hunter",
+      "source": "src/monsters/north/eskimos/eskimo-hunter.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:eskimo-shaman",
+      "category": "creature",
+      "id": "eskimo-shaman",
+      "source": "src/monsters/north/eskimos/eskimo-shaman.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:frost-banshee",
+      "category": "creature",
+      "id": "frost-banshee",
+      "source": "src/monsters/north/banshees/frost-banshee.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "spectral",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:frost-spirit",
+      "category": "creature",
+      "id": "frost-spirit",
+      "source": "src/monsters/north/spirits/frost-spirit.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "spectral",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:frozen-knight",
+      "category": "creature",
+      "id": "frozen-knight",
+      "source": "src/monsters/north/knights/frozen-knight.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:giant-rat",
+      "category": "creature",
+      "id": "giant-rat",
+      "source": "src/monsters/center/rats/giant-rat.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:glacial-wolf",
+      "category": "creature",
+      "id": "glacial-wolf",
+      "source": "src/monsters/north/wolves/glacial-wolf.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:gray-wolf",
+      "category": "creature",
+      "id": "gray-wolf",
+      "source": "src/monsters/center/wolves/gray-wolf.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:horned-viper",
+      "category": "creature",
+      "id": "horned-viper",
+      "source": "src/monsters/south/snakes/horned-viper.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "serpent",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:serpent",
+        "geometry_contours:serpent"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:ice-dragon",
+      "category": "creature",
+      "id": "ice-dragon",
+      "source": "src/monsters/north/dragons/ice-dragon.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "winged_quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:winged_quadruped",
+        "geometry_contours:winged_quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:ice-elemental",
+      "category": "creature",
+      "id": "ice-elemental",
+      "source": "src/monsters/north/elementals/ice-elemental.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "elemental",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:ice-giant",
+      "category": "creature",
+      "id": "ice-giant",
+      "source": "src/monsters/north/giants/ice-giant.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:ice-troll",
+      "category": "creature",
+      "id": "ice-troll",
+      "source": "src/monsters/north/trolls/ice-troll.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:leopard-seal",
+      "category": "creature",
+      "id": "leopard-seal",
+      "source": "src/monsters/north/seals/leopard-seal.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "pinniped",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:living-root",
+      "category": "creature",
+      "id": "living-root",
+      "source": "src/monsters/center/roots/living-root.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "plant_creature",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:magma-salamander",
+      "category": "creature",
+      "id": "magma-salamander",
+      "source": "src/monsters/west/salamanders/magma-salamander.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:mirage-imp",
+      "category": "creature",
+      "id": "mirage-imp",
+      "source": "src/monsters/south/demons/mirage-imp.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:mire-hydra",
+      "category": "creature",
+      "id": "mire-hydra",
+      "source": "src/monsters/south/hydras/mire-hydra.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "hydra",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:hydra",
+        "geometry_contours:hydra"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:mist-specter",
+      "category": "creature",
+      "id": "mist-specter",
+      "source": "src/monsters/north/specters/mist-specter.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "spectral",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:moss-slime",
+      "category": "creature",
+      "id": "moss-slime",
+      "source": "src/monsters/center/slimes/moss-slime.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "slime",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:mountain-ghost",
+      "category": "creature",
+      "id": "mountain-ghost",
+      "source": "src/monsters/north/ghosts/mountain-ghost.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "spectral",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:oasis-elf",
+      "category": "creature",
+      "id": "oasis-elf",
+      "source": "src/monsters/south/elves/oasis-elf.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:poison-scout-toad",
+      "category": "creature",
+      "id": "poison-scout-toad",
+      "source": "src/monsters/south/toads/poison-scout-toad.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:root-beetle",
+      "category": "creature",
+      "id": "root-beetle",
+      "source": "src/monsters/center/beetles/root-beetle.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "insect",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:insect",
+        "geometry_contours:insect"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:root-spider",
+      "category": "creature",
+      "id": "root-spider",
+      "source": "src/monsters/center/spiders/root-spider.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "arachnid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:arachnid",
+        "geometry_contours:arachnid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:rotten-marsh-ent",
+      "category": "creature",
+      "id": "rotten-marsh-ent",
+      "source": "src/monsters/south/ents/rotten-marsh-ent.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:runic-polar-bear",
+      "category": "creature",
+      "id": "runic-polar-bear",
+      "source": "src/monsters/north/bears/runic-polar-bear.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:sand-beetle",
+      "category": "creature",
+      "id": "sand-beetle",
+      "source": "src/monsters/south/beetles/sand-beetle.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "insect",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:insect",
+        "geometry_contours:insect"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:sand-goblin",
+      "category": "creature",
+      "id": "sand-goblin",
+      "source": "src/monsters/south/goblins/sand-goblin.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:slime",
+      "category": "creature",
+      "id": "slime",
+      "source": "src/monsters/center/slimes/slime.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "slime",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:snow-archer",
+      "category": "creature",
+      "id": "snow-archer",
+      "source": "src/monsters/north/barbarians/snow-archer.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:snow-barbarian",
+      "category": "creature",
+      "id": "snow-barbarian",
+      "source": "src/monsters/north/barbarians/snow-barbarian.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:snow-berserker",
+      "category": "creature",
+      "id": "snow-berserker",
+      "source": "src/monsters/north/barbarians/snow-berserker.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:snow-golem",
+      "category": "creature",
+      "id": "snow-golem",
+      "source": "src/monsters/north/golems/snow-golem.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "heavy_humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:heavy_humanoid",
+        "geometry_contours:heavy_humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:snow-hare",
+      "category": "creature",
+      "id": "snow-hare",
+      "source": "src/monsters/north/hares/snow-hare.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:solar-scarab",
+      "category": "creature",
+      "id": "solar-scarab",
+      "source": "src/monsters/south/beetles/solar-scarab.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "insect",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:insect",
+        "geometry_contours:insect"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:storm-serpent",
+      "category": "creature",
+      "id": "storm-serpent",
+      "source": "src/monsters/east/serpents/storm-serpent.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "serpent",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:serpent",
+        "geometry_contours:serpent"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:summit-griffin",
+      "category": "creature",
+      "id": "summit-griffin",
+      "source": "src/monsters/west/griffins/summit-griffin.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "winged_quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:winged_quadruped",
+        "geometry_contours:winged_quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:tide-hunter-triton",
+      "category": "creature",
+      "id": "tide-hunter-triton",
+      "source": "src/monsters/east/tritons/tide-hunter-triton.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:tundra-mammoth",
+      "category": "creature",
+      "id": "tundra-mammoth",
+      "source": "src/monsters/north/mammoths/tundra-mammoth.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:vine-snake",
+      "category": "creature",
+      "id": "vine-snake",
+      "source": "src/monsters/center/snakes/vine-snake.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "serpent",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:serpent",
+        "geometry_contours:serpent"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "creature:walking-mushroom",
+      "category": "creature",
+      "id": "walking-mushroom",
+      "source": "src/monsters/center/mushrooms/walking-mushroom.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "mushroom",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "dedicated morphology, appendages and closed silhouettes",
+      "priority": 2
+    },
+    {
+      "key": "creature:wild-boar",
+      "category": "creature",
+      "id": "wild-boar",
+      "source": "src/monsters/center/boars/wild-boar.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, proportions, appendages, four views, animation and silhouette validation",
+      "priority": 2
+    },
+    {
+      "key": "food:apple",
+      "category": "food",
+      "id": "apple",
+      "source": "src/engine/character/foods/apple.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "apple",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "food-specific volume, cuts, surface shape and ingredient details",
+      "priority": 1
+    },
+    {
+      "key": "food:bread",
+      "category": "food",
+      "id": "bread",
+      "source": "src/engine/character/foods/bread.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bread",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "food-specific volume, cuts, surface shape and ingredient details",
+      "priority": 1
+    },
+    {
+      "key": "food:meat",
+      "category": "food",
+      "id": "meat",
+      "source": "src/engine/character/foods/meat.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "meat",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry",
+        "geometry_smoothing"
+      ],
+      "missing": "food-specific volume, cuts, surface shape and ingredient details",
+      "priority": 1
+    },
+    {
+      "key": "gear:apprentice-boots",
+      "category": "gear",
+      "id": "apprentice-boots",
+      "source": "src/engine/character/mage/gear/apprentice/apprentice-boots.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "boot",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_smoothing:boot"
+      ],
+      "missing": "sole, toe, shaft, side/front/back shapes and pair",
+      "priority": 1
+    },
+    {
+      "key": "gear:apprentice-hat",
+      "category": "gear",
+      "id": "apprentice-hat",
+      "source": "src/engine/character/mage/gear/apprentice/apprentice-hat.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "headwear",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "brim, crown, hood opening and head fit",
+      "priority": 1
+    },
+    {
+      "key": "gear:apprentice-notebook",
+      "category": "gear",
+      "id": "apprentice-notebook",
+      "source": "src/engine/character/mage/gear/apprentice/apprentice-notebook.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "book",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_volume"
+      ],
+      "missing": "covers, spine, pages, open/closed states",
+      "priority": 1
+    },
+    {
+      "key": "gear:apprentice-robe",
+      "category": "gear",
+      "id": "apprentice-robe",
+      "source": "src/engine/character/mage/gear/apprentice/apprentice-robe.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "garment",
+      "status": "gap",
+      "existing_geometry": [
+        "character_appearance:wardrobe",
+        "geometry_smoothing:cloth"
+      ],
+      "missing": "separate garment silhouette, neck and arm openings, hems, layering",
+      "priority": 1
+    },
+    {
+      "key": "gear:apprentice-trousers",
+      "category": "gear",
+      "id": "apprentice-trousers",
+      "source": "src/engine/character/mage/gear/apprentice/apprentice-trousers.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "trousers",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_contours:humanoid"
+      ],
+      "missing": "waist, two legs, seams and cuffs as garment",
+      "priority": 1
+    },
+    {
+      "key": "gear:bone-ring",
+      "category": "gear",
+      "id": "bone-ring",
+      "source": "src/engine/character/druid/gear/rabbit/bone-ring.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "ring",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry:ring"
+      ],
+      "missing": "independent band/gem geometry; preserve reserved legacy test split",
+      "priority": 1
+    },
+    {
+      "key": "gear:brass-ring",
+      "category": "gear",
+      "id": "brass-ring",
+      "source": "src/engine/character/mage/gear/apprentice/brass-ring.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "ring",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry:ring"
+      ],
+      "missing": "independent band/gem geometry; preserve reserved legacy test split",
+      "priority": 1
+    },
+    {
+      "key": "gear:breeze-boots",
+      "category": "gear",
+      "id": "breeze-boots",
+      "source": "src/engine/character/mage/gear/breeze/breeze-boots.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "boot",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_smoothing:boot"
+      ],
+      "missing": "sole, toe, shaft, side/front/back shapes and pair",
+      "priority": 1
+    },
+    {
+      "key": "gear:breeze-hat",
+      "category": "gear",
+      "id": "breeze-hat",
+      "source": "src/engine/character/mage/gear/breeze/breeze-hat.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "headwear",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "brim, crown, hood opening and head fit",
+      "priority": 1
+    },
+    {
+      "key": "gear:breeze-necklace",
+      "category": "gear",
+      "id": "breeze-necklace",
+      "source": "src/engine/character/mage/gear/breeze/breeze-necklace.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "necklace",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:ellipse"
+      ],
+      "missing": "chain, beads, pendant attachment and aperture",
+      "priority": 1
+    },
+    {
+      "key": "gear:breeze-ring",
+      "category": "gear",
+      "id": "breeze-ring",
+      "source": "src/engine/character/mage/gear/breeze/breeze-ring.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "ring",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry:ring"
+      ],
+      "missing": "independent band/gem geometry; preserve reserved legacy test split",
+      "priority": 1
+    },
+    {
+      "key": "gear:breeze-robe",
+      "category": "gear",
+      "id": "breeze-robe",
+      "source": "src/engine/character/mage/gear/breeze/breeze-robe.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "garment",
+      "status": "gap",
+      "existing_geometry": [
+        "character_appearance:wardrobe",
+        "geometry_smoothing:cloth"
+      ],
+      "missing": "separate garment silhouette, neck and arm openings, hems, layering",
+      "priority": 1
+    },
+    {
+      "key": "gear:breeze-tome",
+      "category": "gear",
+      "id": "breeze-tome",
+      "source": "src/engine/character/mage/gear/breeze/breeze-tome.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "book",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_volume"
+      ],
+      "missing": "covers, spine, pages, open/closed states",
+      "priority": 1
+    },
+    {
+      "key": "gear:breeze-trousers",
+      "category": "gear",
+      "id": "breeze-trousers",
+      "source": "src/engine/character/mage/gear/breeze/breeze-trousers.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "trousers",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_contours:humanoid"
+      ],
+      "missing": "waist, two legs, seams and cuffs as garment",
+      "priority": 1
+    },
+    {
+      "key": "gear:canvas-pack",
+      "category": "gear",
+      "id": "canvas-pack",
+      "source": "src/engine/character/knight/gear/canvas-pack.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "backpack",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_assemblies:chest"
+      ],
+      "missing": "bag volume, straps, flap and buckles",
+      "priority": 1
+    },
+    {
+      "key": "gear:copper-ring",
+      "category": "gear",
+      "id": "copper-ring",
+      "source": "src/engine/character/knight/gear/copper-ring.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "ring",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry:ring"
+      ],
+      "missing": "independent band/gem geometry; preserve reserved legacy test split",
+      "priority": 1
+    },
+    {
+      "key": "gear:dull-crystal-pendant",
+      "category": "gear",
+      "id": "dull-crystal-pendant",
+      "source": "src/engine/character/mage/gear/apprentice/dull-crystal-pendant.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "necklace",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:ellipse"
+      ],
+      "missing": "chain, beads, pendant attachment and aperture",
+      "priority": 1
+    },
+    {
+      "key": "gear:horn-ring",
+      "category": "gear",
+      "id": "horn-ring",
+      "source": "src/engine/character/archer/gear/leather/horn-ring.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "ring",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry:ring"
+      ],
+      "missing": "independent band/gem geometry; preserve reserved legacy test split",
+      "priority": 1
+    },
+    {
+      "key": "gear:leather-boots",
+      "category": "gear",
+      "id": "leather-boots",
+      "source": "src/engine/character/archer/gear/leather/leather-boots.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "boot",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_smoothing:boot"
+      ],
+      "missing": "sole, toe, shaft, side/front/back shapes and pair",
+      "priority": 1
+    },
+    {
+      "key": "gear:leather-gloves",
+      "category": "gear",
+      "id": "leather-gloves",
+      "source": "src/engine/character/archer/gear/leather/leather-gloves.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "glove",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_contours:humanoid"
+      ],
+      "missing": "palm, fingers, cuff and left/right attachment",
+      "priority": 1
+    },
+    {
+      "key": "gear:leather-hood",
+      "category": "gear",
+      "id": "leather-hood",
+      "source": "src/engine/character/archer/gear/leather/leather-hood.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "headwear",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "brim, crown, hood opening and head fit",
+      "priority": 1
+    },
+    {
+      "key": "gear:leather-jerkin",
+      "category": "gear",
+      "id": "leather-jerkin",
+      "source": "src/engine/character/archer/gear/leather/leather-jerkin.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "garment",
+      "status": "gap",
+      "existing_geometry": [
+        "character_appearance:wardrobe",
+        "geometry_smoothing:cloth"
+      ],
+      "missing": "separate garment silhouette, neck and arm openings, hems, layering",
+      "priority": 1
+    },
+    {
+      "key": "gear:leather-trousers",
+      "category": "gear",
+      "id": "leather-trousers",
+      "source": "src/engine/character/archer/gear/leather/leather-trousers.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "trousers",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_contours:humanoid"
+      ],
+      "missing": "waist, two legs, seams and cuffs as garment",
+      "priority": 1
+    },
+    {
+      "key": "gear:quilted-vest",
+      "category": "gear",
+      "id": "quilted-vest",
+      "source": "src/engine/character/knight/gear/quilted-vest.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "garment",
+      "status": "gap",
+      "existing_geometry": [
+        "character_appearance:wardrobe",
+        "geometry_smoothing:cloth"
+      ],
+      "missing": "separate garment silhouette, neck and arm openings, hems, layering",
+      "priority": 1
+    },
+    {
+      "key": "gear:rabbit-boots",
+      "category": "gear",
+      "id": "rabbit-boots",
+      "source": "src/engine/character/druid/gear/rabbit/rabbit-boots.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "boot",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_smoothing:boot"
+      ],
+      "missing": "sole, toe, shaft, side/front/back shapes and pair",
+      "priority": 1
+    },
+    {
+      "key": "gear:rabbit-fang-necklace",
+      "category": "gear",
+      "id": "rabbit-fang-necklace",
+      "source": "src/engine/character/druid/gear/rabbit/rabbit-fang-necklace.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "necklace",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:ellipse"
+      ],
+      "missing": "chain, beads, pendant attachment and aperture",
+      "priority": 1
+    },
+    {
+      "key": "gear:rabbit-headdress",
+      "category": "gear",
+      "id": "rabbit-headdress",
+      "source": "src/engine/character/druid/gear/rabbit/rabbit-headdress.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "headwear",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "brim, crown, hood opening and head fit",
+      "priority": 1
+    },
+    {
+      "key": "gear:rabbit-paw-totem",
+      "category": "gear",
+      "id": "rabbit-paw-totem",
+      "source": "src/engine/character/druid/gear/rabbit/rabbit-paw-totem.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "totem",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_assemblies:staff",
+        "geometry_smoothing:claw"
+      ],
+      "missing": "small carved ornament with loop and attachments",
+      "priority": 1
+    },
+    {
+      "key": "gear:rabbit-trousers",
+      "category": "gear",
+      "id": "rabbit-trousers",
+      "source": "src/engine/character/druid/gear/rabbit/rabbit-trousers.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "trousers",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_contours:humanoid"
+      ],
+      "missing": "waist, two legs, seams and cuffs as garment",
+      "priority": 1
+    },
+    {
+      "key": "gear:rabbit-vest",
+      "category": "gear",
+      "id": "rabbit-vest",
+      "source": "src/engine/character/druid/gear/rabbit/rabbit-vest.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "garment",
+      "status": "gap",
+      "existing_geometry": [
+        "character_appearance:wardrobe",
+        "geometry_smoothing:cloth"
+      ],
+      "missing": "separate garment silhouette, neck and arm openings, hems, layering",
+      "priority": 1
+    },
+    {
+      "key": "gear:reed-arrows",
+      "category": "gear",
+      "id": "reed-arrows",
+      "source": "src/engine/character/knight/gear/reed-arrows.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "arrow_bundle",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:segment"
+      ],
+      "missing": "grouped arrows and binding; distinguish reed-arrow item",
+      "priority": 1
+    },
+    {
+      "key": "gear:river-pendant",
+      "category": "gear",
+      "id": "river-pendant",
+      "source": "src/engine/character/knight/gear/river-pendant.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "necklace",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:ellipse"
+      ],
+      "missing": "chain, beads, pendant attachment and aperture",
+      "priority": 1
+    },
+    {
+      "key": "gear:tooth-necklace",
+      "category": "gear",
+      "id": "tooth-necklace",
+      "source": "src/engine/character/archer/gear/leather/tooth-necklace.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "necklace",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:ellipse"
+      ],
+      "missing": "chain, beads, pendant attachment and aperture",
+      "priority": 1
+    },
+    {
+      "key": "gear:trail-boots",
+      "category": "gear",
+      "id": "trail-boots",
+      "source": "src/engine/character/knight/gear/trail-boots.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "boot",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_smoothing:boot"
+      ],
+      "missing": "sole, toe, shaft, side/front/back shapes and pair",
+      "priority": 1
+    },
+    {
+      "key": "gear:trail-helm",
+      "category": "gear",
+      "id": "trail-helm",
+      "source": "src/engine/character/knight/gear/trail-helm.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "helmet",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:helmet",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "curved shell, actual visor opening and fit",
+      "priority": 1
+    },
+    {
+      "key": "gear:travel-trousers",
+      "category": "gear",
+      "id": "travel-trousers",
+      "source": "src/engine/character/knight/gear/travel-trousers.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "trousers",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_contours:humanoid"
+      ],
+      "missing": "waist, two legs, seams and cuffs as garment",
+      "priority": 1
+    },
+    {
+      "key": "gear:willow-shield",
+      "category": "gear",
+      "id": "willow-shield",
+      "source": "src/engine/character/knight/gear/willow-shield.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "shield",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:shield",
+        "geometry_smoothing:shield"
+      ],
+      "missing": "rim thickness, handle, curvature and distinct motifs",
+      "priority": 1
+    },
+    {
+      "key": "mount:cargo-beetle",
+      "category": "mount",
+      "id": "cargo-beetle",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "insect",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:insect",
+        "geometry_contours:insect"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:cavern-bear",
+      "category": "mount",
+      "id": "cavern-bear",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:dark-griffin",
+      "category": "mount",
+      "id": "dark-griffin",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "winged_quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:winged_quadruped",
+        "geometry_contours:winged_quadruped"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:fire-lion",
+      "category": "mount",
+      "id": "fire-lion",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:imperial-elk",
+      "category": "mount",
+      "id": "imperial-elk",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:mountain-goat",
+      "category": "mount",
+      "id": "mountain-goat",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:sand-basilisk",
+      "category": "mount",
+      "id": "sand-basilisk",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:silver-unicorn",
+      "category": "mount",
+      "id": "silver-unicorn",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:tidal-hippocampus",
+      "category": "mount",
+      "id": "tidal-hippocampus",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "aquatic_mount",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_articulation:fish"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "mount:warhorse",
+      "category": "mount",
+      "id": "warhorse",
+      "source": "src/world/mountIds.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "quadruped",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:quadruped",
+        "geometry_contours:quadruped"
+      ],
+      "missing": "species-specific anatomy, saddle/socket geometry, four directions, gait and equipment layers",
+      "priority": 2
+    },
+    {
+      "key": "npc:aela",
+      "category": "npc",
+      "id": "aela",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-banqueiro",
+      "category": "npc",
+      "id": "capital-banqueiro",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-comandante-ordem",
+      "category": "npc",
+      "id": "capital-comandante-ordem",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-hospedeira",
+      "category": "npc",
+      "id": "capital-hospedeira",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-mestra-arcana",
+      "category": "npc",
+      "id": "capital-mestra-arcana",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-mestre-arqueiro",
+      "category": "npc",
+      "id": "capital-mestre-arqueiro",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-morador-bento",
+      "category": "npc",
+      "id": "capital-morador-bento",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-morador-cecilia",
+      "category": "npc",
+      "id": "capital-morador-cecilia",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-morador-clara",
+      "category": "npc",
+      "id": "capital-morador-clara",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-morador-ines",
+      "category": "npc",
+      "id": "capital-morador-ines",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-morador-marta",
+      "category": "npc",
+      "id": "capital-morador-marta",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-morador-olavo",
+      "category": "npc",
+      "id": "capital-morador-olavo",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-morador-rui",
+      "category": "npc",
+      "id": "capital-morador-rui",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-morador-tome",
+      "category": "npc",
+      "id": "capital-morador-tome",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:capital-sacerdotisa",
+      "category": "npc",
+      "id": "capital-sacerdotisa",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:lina",
+      "category": "npc",
+      "id": "lina",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:mira",
+      "category": "npc",
+      "id": "mira",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-brutha",
+      "category": "npc",
+      "id": "south-brutha",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-gorrak",
+      "category": "npc",
+      "id": "south-gorrak",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-hesh",
+      "category": "npc",
+      "id": "south-hesh",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-ixtal",
+      "category": "npc",
+      "id": "south-ixtal",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-khemet",
+      "category": "npc",
+      "id": "south-khemet",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-madame",
+      "category": "npc",
+      "id": "south-madame",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-marn",
+      "category": "npc",
+      "id": "south-marn",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-mirage",
+      "category": "npc",
+      "id": "south-mirage",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-pip",
+      "category": "npc",
+      "id": "south-pip",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-rukh",
+      "category": "npc",
+      "id": "south-rukh",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-sylrael",
+      "category": "npc",
+      "id": "south-sylrael",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:south-zinha",
+      "category": "npc",
+      "id": "south-zinha",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:stablemaster",
+      "category": "npc",
+      "id": "stablemaster",
+      "source": "src/npcs/center/eron.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid"
+      ],
+      "missing": "fallback appearance, identity-specific outfit and four views",
+      "priority": 2
+    },
+    {
+      "key": "npc:toren",
+      "category": "npc",
+      "id": "toren",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:travel-capital",
+      "category": "npc",
+      "id": "travel-capital",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:travel-south",
+      "category": "npc",
+      "id": "travel-south",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "npc:travel-village",
+      "category": "npc",
+      "id": "travel-village",
+      "source": "scripts/sprites3d/npcs/roster.json",
+      "source_kind": "visual_roster_id",
+      "candidate_family": "humanoid",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_articulation:humanoid",
+        "geometry_contours:humanoid",
+        "character_appearance:wardrobe"
+      ],
+      "missing": "identity-specific head, hair, garments, props, four views and activities",
+      "priority": 2
+    },
+    {
+      "key": "rare_loot:rare-cracked-clan-club",
+      "category": "rare_loot",
+      "id": "rare-cracked-clan-club",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-cracked-clay-heart",
+      "category": "rare_loot",
+      "id": "rare-cracked-clay-heart",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-gilded-fang",
+      "category": "rare_loot",
+      "id": "rare-gilded-fang",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-mirage-tear",
+      "category": "rare_loot",
+      "id": "rare-mirage-tear",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-polished-viper-horn",
+      "category": "rare_loot",
+      "id": "rare-polished-viper-horn",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-prismatic-elytron",
+      "category": "rare_loot",
+      "id": "rare-prismatic-elytron",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-ruby-stinger",
+      "category": "rare_loot",
+      "id": "rare-ruby-stinger",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-sandworm-pearl",
+      "category": "rare_loot",
+      "id": "rare-sandworm-pearl",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-silver-oasis-arrow",
+      "category": "rare_loot",
+      "id": "rare-silver-oasis-arrow",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "rare_loot:rare-torn-treasure-map",
+      "category": "rare_loot",
+      "id": "rare-torn-treasure-map",
+      "source": "src/monsters/rareLoot.ts",
+      "source_kind": "catalog_id",
+      "candidate_family": "rare_collectible",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_smoothing",
+        "geometry_assemblies",
+        "geometry_volume"
+      ],
+      "missing": "unique outline, semantic components and material geometry per collectible",
+      "priority": 1
+    },
+    {
+      "key": "terrain_kind:forest",
+      "category": "terrain_kind",
+      "id": "forest",
+      "source": "src/world/terrain.ts",
+      "source_kind": "ground_or_tile_feature",
+      "candidate_family": "forest",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_relief",
+        "geometry_vegetation"
+      ],
+      "missing": "tile transitions, biome-specific terrain, seamless edges, scenery variants",
+      "priority": 3
+    },
+    {
+      "key": "terrain_kind:glacier",
+      "category": "terrain_kind",
+      "id": "glacier",
+      "source": "src/world/terrain.ts",
+      "source_kind": "ground_or_tile_feature",
+      "candidate_family": "glacier",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_relief",
+        "geometry_vegetation"
+      ],
+      "missing": "tile transitions, biome-specific terrain, seamless edges, scenery variants",
+      "priority": 3
+    },
+    {
+      "key": "terrain_kind:grass",
+      "category": "terrain_kind",
+      "id": "grass",
+      "source": "src/world/terrain.ts",
+      "source_kind": "ground_or_tile_feature",
+      "candidate_family": "grass",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_relief",
+        "geometry_vegetation"
+      ],
+      "missing": "tile transitions, biome-specific terrain, seamless edges, scenery variants",
+      "priority": 3
+    },
+    {
+      "key": "terrain_kind:path",
+      "category": "terrain_kind",
+      "id": "path",
+      "source": "src/world/terrain.ts",
+      "source_kind": "ground_or_tile_feature",
+      "candidate_family": "path",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_relief",
+        "geometry_vegetation"
+      ],
+      "missing": "tile transitions, biome-specific terrain, seamless edges, scenery variants",
+      "priority": 3
+    },
+    {
+      "key": "terrain_kind:rock",
+      "category": "terrain_kind",
+      "id": "rock",
+      "source": "src/world/terrain.ts",
+      "source_kind": "ground_or_tile_feature",
+      "candidate_family": "rock",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_relief",
+        "geometry_vegetation"
+      ],
+      "missing": "tile transitions, biome-specific terrain, seamless edges, scenery variants",
+      "priority": 3
+    },
+    {
+      "key": "terrain_kind:sand",
+      "category": "terrain_kind",
+      "id": "sand",
+      "source": "src/world/terrain.ts",
+      "source_kind": "ground_or_tile_feature",
+      "candidate_family": "sand",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_relief",
+        "geometry_vegetation"
+      ],
+      "missing": "tile transitions, biome-specific terrain, seamless edges, scenery variants",
+      "priority": 3
+    },
+    {
+      "key": "terrain_kind:tree",
+      "category": "terrain_kind",
+      "id": "tree",
+      "source": "src/world/terrain.ts",
+      "source_kind": "ground_or_tile_feature",
+      "candidate_family": "tree",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_relief",
+        "geometry_vegetation"
+      ],
+      "missing": "tile transitions, biome-specific terrain, seamless edges, scenery variants",
+      "priority": 3
+    },
+    {
+      "key": "terrain_kind:water",
+      "category": "terrain_kind",
+      "id": "water",
+      "source": "src/world/terrain.ts",
+      "source_kind": "ground_or_tile_feature",
+      "candidate_family": "water",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_relief",
+        "geometry_vegetation"
+      ],
+      "missing": "tile transitions, biome-specific terrain, seamless edges, scenery variants",
+      "priority": 3
+    },
+    {
+      "key": "weapon_arrows:iron",
+      "category": "weapon_arrows",
+      "id": "iron",
+      "source": "src/engine/character/weapons/arrows/iron.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "arrow",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:triangle",
+        "geometry_assemblies"
+      ],
+      "missing": "shaft, fletching, point and their attachment rules",
+      "priority": 1
+    },
+    {
+      "key": "weapon_arrows:reed",
+      "category": "weapon_arrows",
+      "id": "reed",
+      "source": "src/engine/character/weapons/arrows/reed.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "arrow",
+      "status": "gap",
+      "existing_geometry": [
+        "foundation_geometry:triangle",
+        "geometry_assemblies"
+      ],
+      "missing": "shaft, fletching, point and their attachment rules",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:astral",
+      "category": "weapon_bows",
+      "id": "astral",
+      "source": "src/engine/character/weapons/bows/astral.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:bone",
+      "category": "weapon_bows",
+      "id": "bone",
+      "source": "src/engine/character/weapons/bows/bone.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:boreal",
+      "category": "weapon_bows",
+      "id": "boreal",
+      "source": "src/engine/character/weapons/bows/boreal.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:ember",
+      "category": "weapon_bows",
+      "id": "ember",
+      "source": "src/engine/character/weapons/bows/ember.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:horn",
+      "category": "weapon_bows",
+      "id": "horn",
+      "source": "src/engine/character/weapons/bows/horn.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:hunting",
+      "category": "weapon_bows",
+      "id": "hunting",
+      "source": "src/engine/character/weapons/bows/hunting.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:moon",
+      "category": "weapon_bows",
+      "id": "moon",
+      "source": "src/engine/character/weapons/bows/moon.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:storm",
+      "category": "weapon_bows",
+      "id": "storm",
+      "source": "src/engine/character/weapons/bows/storm.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:sun",
+      "category": "weapon_bows",
+      "id": "sun",
+      "source": "src/engine/character/weapons/bows/sun.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:thorn",
+      "category": "weapon_bows",
+      "id": "thorn",
+      "source": "src/engine/character/weapons/bows/thorn.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_bows:yew",
+      "category": "weapon_bows",
+      "id": "yew",
+      "source": "src/engine/character/weapons/bows/yew.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "bow",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_bezier_contacts",
+        "geometry_curved_cutouts"
+      ],
+      "missing": "paired curved limbs, string endpoints, grip and recurved tips",
+      "priority": 1
+    },
+    {
+      "key": "weapon_crooks:branch",
+      "category": "weapon_crooks",
+      "id": "branch",
+      "source": "src/engine/character/weapons/crooks/branch.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "crook",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_assemblies:staff",
+        "geometry_vegetation"
+      ],
+      "missing": "forked shaft, vines, gem mount, organic silhouette",
+      "priority": 1
+    },
+    {
+      "key": "weapon_crooks:ivy",
+      "category": "weapon_crooks",
+      "id": "ivy",
+      "source": "src/engine/character/weapons/crooks/ivy.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "crook",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_assemblies:staff",
+        "geometry_vegetation"
+      ],
+      "missing": "forked shaft, vines, gem mount, organic silhouette",
+      "priority": 1
+    },
+    {
+      "key": "weapon_crooks:moss",
+      "category": "weapon_crooks",
+      "id": "moss",
+      "source": "src/engine/character/weapons/crooks/moss.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "crook",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_assemblies:staff",
+        "geometry_vegetation"
+      ],
+      "missing": "forked shaft, vines, gem mount, organic silhouette",
+      "priority": 1
+    },
+    {
+      "key": "weapon_crooks:willow",
+      "category": "weapon_crooks",
+      "id": "willow",
+      "source": "src/engine/character/weapons/crooks/willow.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "crook",
+      "status": "gap",
+      "existing_geometry": [
+        "geometry_assemblies:staff",
+        "geometry_vegetation"
+      ],
+      "missing": "forked shaft, vines, gem mount, organic silhouette",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:apprentice",
+      "category": "weapon_staves",
+      "id": "apprentice",
+      "source": "src/engine/character/weapons/staves/apprentice.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:astral",
+      "category": "weapon_staves",
+      "id": "astral",
+      "source": "src/engine/character/weapons/staves/astral.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:breeze",
+      "category": "weapon_staves",
+      "id": "breeze",
+      "source": "src/engine/character/weapons/staves/breeze.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:ember",
+      "category": "weapon_staves",
+      "id": "ember",
+      "source": "src/engine/character/weapons/staves/ember.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:frost",
+      "category": "weapon_staves",
+      "id": "frost",
+      "source": "src/engine/character/weapons/staves/frost.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:moon",
+      "category": "weapon_staves",
+      "id": "moon",
+      "source": "src/engine/character/weapons/staves/moon.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:stone",
+      "category": "weapon_staves",
+      "id": "stone",
+      "source": "src/engine/character/weapons/staves/stone.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:storm",
+      "category": "weapon_staves",
+      "id": "storm",
+      "source": "src/engine/character/weapons/staves/storm.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:sun",
+      "category": "weapon_staves",
+      "id": "sun",
+      "source": "src/engine/character/weapons/staves/sun.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:thorn",
+      "category": "weapon_staves",
+      "id": "thorn",
+      "source": "src/engine/character/weapons/staves/thorn.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_staves:tide",
+      "category": "weapon_staves",
+      "id": "tide",
+      "source": "src/engine/character/weapons/staves/tide.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "staff",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:staff"
+      ],
+      "missing": "branching crowns, gem sockets, multiple head motifs",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:astral",
+      "category": "weapon_swords",
+      "id": "astral",
+      "source": "src/engine/character/weapons/swords/astral.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:boreal",
+      "category": "weapon_swords",
+      "id": "boreal",
+      "source": "src/engine/character/weapons/swords/boreal.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:bronze",
+      "category": "weapon_swords",
+      "id": "bronze",
+      "source": "src/engine/character/weapons/swords/bronze.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:common",
+      "category": "weapon_swords",
+      "id": "common",
+      "source": "src/engine/character/weapons/swords/common.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:copper",
+      "category": "weapon_swords",
+      "id": "copper",
+      "source": "src/engine/character/weapons/swords/copper.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:dunes",
+      "category": "weapon_swords",
+      "id": "dunes",
+      "source": "src/engine/character/weapons/swords/dunes.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:forge",
+      "category": "weapon_swords",
+      "id": "forge",
+      "source": "src/engine/character/weapons/swords/forge.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:marsh",
+      "category": "weapon_swords",
+      "id": "marsh",
+      "source": "src/engine/character/weapons/swords/marsh.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:obsidian",
+      "category": "weapon_swords",
+      "id": "obsidian",
+      "source": "src/engine/character/weapons/swords/obsidian.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:starter",
+      "category": "weapon_swords",
+      "id": "starter",
+      "source": "src/engine/character/weapons/swords/starter.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    },
+    {
+      "key": "weapon_swords:tempest",
+      "category": "weapon_swords",
+      "id": "tempest",
+      "source": "src/engine/character/weapons/swords/tempest.ts",
+      "source_kind": "definition_file",
+      "candidate_family": "sword",
+      "status": "partial",
+      "existing_geometry": [
+        "geometry_assemblies:sword",
+        "geometry_smoothing:blade"
+      ],
+      "missing": "curved, broad and serrated blade variants; differentiated guards and grip sockets",
+      "priority": 1
+    }
+  ],
+  "flags": {
+    "art_approved": false,
+    "training_approved": false,
+    "identity_coverage_verified": false
+  },
+  "remaining_inventory": [
+    "all monster and mount drop materials and bait IDs",
+    "NPCs outside visual roster and Eron, including other quests",
+    "regional buildings, interiors, ships, docks, furniture, decor and vegetation instances",
+    "biome profiles, terrain transitions and effect geometry",
+    "hero variants and equipment visual motifs",
+    "verify regional creature definitions against runtime exports and aliases",
+    "review individual recipe details and existing Asset Forge coverage separately"
+  ]
+}
