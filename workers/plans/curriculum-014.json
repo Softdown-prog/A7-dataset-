@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "curved_cutouts",
+      "task": "curved_cutouts",
+      "params": {
+        "schema": "A7_CURVED_CUTOUT_REQUEST_V1",
+        "train_seeds": [
+          14001,
+          14002,
+          14003,
+          14004
+        ],
+        "validation_seeds": [
+          14901
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}

@@ -90,3 +90,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.11: lote 012 implementado via offsets, expansão e contração ortogonal exatas. Total 12000 planejados, 6000 confirmados; 007–012 sem recibo. Próximo: interseções de curvas, cavidades curvas e suavização. Sem treino/CI solicitado.
 
 - V0.9.12: lote 013 implementado, contatos Bézier racionais em domínio restrito. 13000 planejados, 6000 confirmados. Próximo: cavidades e recortes curvos, suavização. Sem treino/CI solicitado.
+
+- V0.9.13: lote 014 implementado via curved_cutouts, cavidades e recortes curvos de área exata em domínio delimitado. 14000 planejados, 6000 confirmados. Próximo: suavização orgânica, depois cobertura Terrania e shards. Sem treino/CI solicitado.

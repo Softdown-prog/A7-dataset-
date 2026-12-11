@@ -297,3 +297,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Offsets ortogonais V0.9.11](docs/GEOMETRY_OFFSETS.md): lote 012, 1000 exemplos planejados de expansão e contração exatas com kernel quadrado.
 
 - [Contatos Bézier V0.9.12](docs/GEOMETRY_BEZIER_CONTACTS.md): lote 013, 1000 exemplos planejados de interseções racionais em gráficos Bézier.
+
+- [Recortes curvos V0.9.13](docs/GEOMETRY_CURVED_CUTOUTS.md): lote 014, 1000 exemplos planejados de cavidades e entalhes Bézier com áreas exatas.

@@ -75,3 +75,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 013 — interseções Bézier
 
 [Contrato](GEOMETRY_BEZIER_CONTACTS.md): 1000 exemplos planejados (800/200), dez casos de contato, eixo X afim compartilhado e raízes racionais em t=k/16. 13000 planejados, 6000 confirmados; 007–013 sem recibo. Workflow manual.
+
+## Lote 014 — cavidades e recortes curvos
+
+[Contrato](GEOMETRY_CURVED_CUTOUTS.md): 1000 exemplos planejados (800/200), dez arranjos de lentes Bézier disjuntas no eixo X, cavidades e entalhes. 14000 planejados, 6000 confirmados; 007–014 sem recibo. Workflow manual.
