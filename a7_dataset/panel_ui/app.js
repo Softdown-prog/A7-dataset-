@@ -1368,7 +1368,7 @@ $("foundationBooleanReset").addEventListener("click",()=>{
 const foundationExtrusionOrder=["south","east","north","west"];
 const foundationExtrusionControlIds=["foundationExtrusionDepth","foundationExtrusionSegments","foundationExtrusionColor",
   "foundationExtrusionElevation","foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY",
-  "foundationExtrusionTZ","foundationExtrusionSize","foundationExtrusionSS"];
+  "foundationExtrusionTZ","foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionMeshResolution"];
 let foundationExtrusionCaps=null,foundationExtrusionData=null;
 function foundationExtrusionClear(){
   foundationExtrusionData=null;
@@ -1394,6 +1394,12 @@ function foundationExtrusionConfigure(preview){
     for(const o of ss.options)o.textContent=o.value+"x";
     ss.value=preview.supersamples.map(String).includes(previous)?previous:String(preview.supersamples[0]);
   }
+  const mesh=$("foundationExtrusionMeshResolution"),previous=mesh.value;
+  const resolutions=foundationExtrusionMeshResolutions(foundationExtrusionCaps);
+  options(mesh,resolutions.map(String));
+  for(const o of mesh.options)o.textContent=o.value+" × "+o.value;
+  if(resolutions.length)mesh.value=resolutions.map(String).includes(previous)?previous:
+    String(resolutions.includes(32)?32:resolutions[0]);
   foundationExtrusionLoad();
 }
 function foundationExtrusionLoad(){
@@ -1406,25 +1412,42 @@ function foundationExtrusionSupportsRegion(cap){
   return cap?.geo?.supportsExactRectangularRegions===true&&
     Array.isArray(cap.geo.optionalSourceFields)&&cap.geo.optionalSourceFields.includes("region");
 }
+function foundationExtrusionMeshResolutions(cap){
+  const geo=cap?.geo;
+  if(geo?.supportsSampledShapeBooleans!==true||
+     !Array.isArray(geo.optionalSourceFields)||
+     !["shape_boolean","mesh_resolution"].every(k=>geo.optionalSourceFields.includes(k))||
+     !Array.isArray(geo.booleanMeshResolutions))return [];
+  return [...new Set(geo.booleanMeshResolutions.filter(n=>[16,32,64,128].includes(n)))].sort((a,b)=>a-b);
+}
 function foundationExtrusionEligible(p,cap){
-  return !!cap&&!!p&&!p.shape_boolean&&cap.geo.families.includes(p.family)&&
-    (!p.region||(p.family==="rectangle"&&foundationExtrusionSupportsRegion(cap)));
+  if(!cap||!p||!cap.geo.families.includes(p.family)||p.region&&p.shape_boolean)return false;
+  if(p.shape_boolean)return foundationExtrusionMeshResolutions(cap).length>0&&
+    cap.geo.families.includes(p.shape_boolean.operand?.family)&&
+    Object.hasOwn(foundationRegionLabels,p.shape_boolean.operation);
+  return !p.region||(p.family==="rectangle"&&foundationExtrusionSupportsRegion(cap));
 }
 function foundationExtrusionUpdate(){
   const p=foundationSelectedPart(),cap=foundationExtrusionCaps;
   const active=foundationExtrusionEligible(p,cap)&&!foundationBusy;
   $("foundationExtrusionFields").disabled=!active;
   $("foundationExtrusionRender").disabled=!active;
-  $("foundationExtrusionSegments").disabled=!active||!["circle","ellipse"].includes(p?.family);
+  $("foundationExtrusionSegments").disabled=!active||!!p?.shape_boolean||!["circle","ellipse"].includes(p?.family);
+  $("foundationExtrusionMeshResolution").disabled=!active||!p?.shape_boolean;
+  $("foundationExtrusionMeshField").hidden=!p?.shape_boolean;
   $("foundationExtrusionHelp").textContent=!cap?"Servidor sem prévia volumétrica compatível.":
-    p?.shape_boolean?"Booleanas de formas curvas ainda não podem ser extrudadas.":
+    p?.shape_boolean&&!foundationExtrusionEligible(p,cap)?"Servidor sem suporte à extrusão desta booleana.":
     p?.region&&!foundationExtrusionEligible(p,cap)?"Servidor sem suporte à extrusão desta região.":
     !foundationExtrusionEligible(p,cap)?"Selecione uma forma fechada.":
     "Forma selecionada: "+p.id+" · "+foundationNames[p.family]+
     (p.region?" · região exata "+foundationRegionLabels[p.region.operation]+
-      ". O vazio atravessa toda a profundidade; regiões vazias e contatos por vértice são rejeitados.":".");
+      ". O vazio atravessa toda a profundidade; regiões vazias e contatos por vértice são rejeitados.":
+      p.shape_boolean?" · booleana amostrada "+foundationRegionLabels[p.shape_boolean.operation]+
+      ". A malha aproxima a seção; detalhes subcélula podem desaparecer.":".");
   $("foundationExtrusionRegion").textContent=p?.region?
-    "B na grade: ["+p.region.b_rect_grid.join(", ")+"] · utilize os controles de região acima para editar.":"";
+    "B na grade: ["+p.region.b_rect_grid.join(", ")+"] · utilize os controles de região acima para editar.":
+    p?.shape_boolean?"B: "+(foundationNames[p.shape_boolean.operand.family]||p.shape_boolean.operand.family)+
+      " · use os controles booleanos acima para editar.":"";
 }
 function foundationExtrusionRequest(p){
   if(!foundationExtrusionEligible(p,foundationExtrusionCaps))throw Error("Forma incompatível com a extrusão.");
@@ -1436,11 +1459,18 @@ function foundationExtrusionRequest(p){
      size*ss>foundationExtrusionCaps.preview.maxRasterEdge)throw Error("Resolução excede o domínio do motor volumétrico.");
   const color=$("foundationExtrusionColor").value;
   const source={family:p.family,program:foundationClone(p.program),transform:foundationClone(p.transform??foundationIdentity),
-    offset:foundationClone(p.offset),thickness,curve_segments:["circle","ellipse"].includes(p.family)?
+    offset:foundationClone(p.offset),thickness,curve_segments:!p.shape_boolean&&["circle","ellipse"].includes(p.family)?
       read("foundationExtrusionSegments"):null,
     color:[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)),
     camera:{elevation,span,target:["foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ"].map(read)}};
   if(p.region)source.region=foundationClone(p.region);
+  if(p.shape_boolean){
+    const resolution=Number($("foundationExtrusionMeshResolution").value);
+    if(!foundationExtrusionMeshResolutions(foundationExtrusionCaps).includes(resolution))
+      throw Error("Resolução de malha não suportada.");
+    source.shape_boolean=foundationClone(p.shape_boolean);
+    source.mesh_resolution=resolution;
+  }
   return {source,size,supersample:ss};
 }
 async function foundationExtrusionRender(){
@@ -1459,7 +1489,13 @@ async function foundationExtrusionRender(){
        result.runtime_promotion!==false||e?.contract!==cap.geo.contract||e.recipe?.contract!==cap.geo.recipeContract||
        !/^[a-f0-9]{64}$/.test(e.recipe_sha256||"")||e.metrics?.closed_edge_incidence!==true||
        !Array.isArray(e.recipe.parts)||e.recipe.parts.length!==1||
-       e.recipe.parts[0].kind!==(request.source.region?"regionPrism":"polygonSolid")||
+       e.recipe.parts[0].kind!==(request.source.shape_boolean?"booleanPrism":request.source.region?"regionPrism":"polygonSolid")||
+       (request.source.shape_boolean&&(e.metrics.section_approximation!==true||
+         e.metrics.mesh_resolution!==request.source.mesh_resolution||
+         e.recipe.parts[0].meshResolution!==request.source.mesh_resolution||
+         e.recipe.parts[0].family!==request.source.family||
+         JSON.stringify(foundationStable(e.recipe.parts[0].program))!==JSON.stringify(foundationStable(request.source.program))||
+         JSON.stringify(foundationStable(e.recipe.parts[0].shapeBoolean))!==JSON.stringify(foundationStable(request.source.shape_boolean))))||
        !Number.isSafeInteger(e.metrics.vertices)||e.metrics.vertices<=0||
        !Number.isSafeInteger(e.metrics.triangles)||e.metrics.triangles<=0||
        !Number.isFinite(e.metrics.section_area)||e.metrics.section_area<=0||
@@ -1474,7 +1510,9 @@ async function foundationExtrusionRender(){
     foundationExtrusionData=result;
     $("foundationExtrusionImage").src="data:image/png;base64,"+a.base64;
     const warnings=result.views.filter(v=>!v.alpha_bbox||v.touches_frame).map(v=>v.direction);
-    $("foundationExtrusionSummary").textContent=(request.source.region?"Região exata · ":"Forma simples · ")+
+    $("foundationExtrusionSummary").textContent=(request.source.shape_boolean?
+      "Seção aproximada · grade "+request.source.mesh_resolution+" × "+request.source.mesh_resolution+" · ":
+      request.source.region?"Região exata · ":"Forma simples · ")+
       e.metrics.vertices+" vértices · "+e.metrics.triangles+
       " triângulos · área "+e.metrics.section_area.toPrecision(5)+" · volume "+e.metrics.volume.toPrecision(5)+
       (warnings.length?" · revise enquadramento: "+warnings.join(", "):" · revisão visual necessária");

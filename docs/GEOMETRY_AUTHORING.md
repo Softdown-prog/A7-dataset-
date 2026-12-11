@@ -403,3 +403,21 @@ suporte; supportsBooleanRegions continua false para não anunciar
 booleanas vetoriais gerais e manter o cliente antigo compatível.
 Controles Flask específicos ficam para 4B.4. Seis testes escritos,
 execução pendente na VPS; sem CI, deploy, treinamento ou promoção.
+
+## Refinamento 4B.4 — booleanas volumétricas no editor
+
+A extrusão de shape_boolean fica disponível somente quando o servidor
+anuncia supportsSampledShapeBooleans, os dois campos opcionais e
+resoluções compatíveis. A grade local 16/32/64/128 é escolhida
+explicitamente (preferência inicial 32), independente da resolução do
+atlas. O pedido preserva A, B, operação, matriz e deslocamento,
+com curve_segments null. O controle de segmentos simples fica
+desabilitado. A resposta deve conter booleanPrism, mesma resolução,
+programas e operação, com seção aproximada declarada. O resumo
+identifica a aproximação e a grade. Alterações invalidam a prévia;
+downloads PNG, receita nativa e pedido reproduzível permanecem
+disponíveis. Servidores antigos continuam aceitando as formas simples
+e regiões exatas previamente suportadas. Sem reparo de topologia,
+redução automática, composição volumétrica de múltiplas peças, rig
+ou homologação externa. Teste autenticado preparado; execução
+funcional pendente na VPS. Sem CI, deploy ou treinamento.

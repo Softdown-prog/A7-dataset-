@@ -93,11 +93,12 @@
         </fieldset>
         <fieldset id="foundationExtrusionFields" class="volume-inputs" disabled>
           <legend>Extrusão e projeção volumétrica</legend>
-          <p id="foundationExtrusionHelp">Selecione uma forma fechada ou uma região retangular exata.</p>
+          <p id="foundationExtrusionHelp">Selecione uma forma fechada, uma região exata ou uma booleana amostrada.</p>
           <output id="foundationExtrusionRegion" aria-live="polite"></output>
           <div class="fields">
             <label>Profundidade <input id="foundationExtrusionDepth" type="number" min="0" max="10" step="any" value=".2"></label>
             <label>Segmentos da curva <input id="foundationExtrusionSegments" type="number" min="8" max="128" step="1" value="32"></label>
+            <label id="foundationExtrusionMeshField" hidden>Grade da malha <select id="foundationExtrusionMeshResolution" disabled></select></label>
             <label>Cor sólida <input id="foundationExtrusionColor" type="color" value="#418cd2"></label>
             <label>Elevação (graus) <input id="foundationExtrusionElevation" type="number" min="0" max="90" step="any" value="35"></label>
             <label>Campo da câmera <input id="foundationExtrusionSpan" type="number" min="0" max="40" step="any" value="2"></label>
@@ -107,7 +108,7 @@
             <label>Quadro (px) <input id="foundationExtrusionSize" type="number" min="32" max="1024" step="1" value="96"></label>
             <label>Suavização <select id="foundationExtrusionSS"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></label>
           </div>
-          <p>Extruda apenas a forma selecionada, com matriz e deslocamento aplicados. Cor opaca explícita; não incorpora contorno, transparência ou outras camadas. Recortes retangulares exatos atravessam a profundidade inteira quando o servidor oferece suporte. Booleanas curvas e composição de múltiplas peças ainda não suportadas.</p>
+          <p>Extruda apenas a forma selecionada, com matriz e deslocamento aplicados. Cor opaca explícita; não incorpora contorno, transparência ou outras camadas. Recortes retangulares exatos atravessam a profundidade inteira quando o servidor oferece suporte. Booleanas fechadas usam grade de malha independente da resolução do PNG; cavidades atravessam toda a profundidade. Regiões vazias e contatos somente por vértice são rejeitados. Múltiplas peças ainda não suportadas.</p>
           <button id="foundationExtrusionRender" type="button" disabled>Renderizar quatro direções</button>
         </fieldset>
         <details><summary>Programa geométrico original da camada</summary><pre id="foundationProgram"></pre></details>

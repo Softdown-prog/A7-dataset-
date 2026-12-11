@@ -88,3 +88,31 @@ class BooleanExtrusionTests(unittest.TestCase):
         recipe["parts"].append(second)
         with self.assertRaisesRegex(ValueError,"budget"):
             validate_recipe(recipe)
+
+
+    def test_authenticated_preview_capability_and_replay(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from a7_dataset import panel
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="boolean-extrusion-preview-token"
+            client=panel.create_app(root,token).test_client()
+            headers={"Authorization":"Bearer "+token}
+            cap=client.get("/api/v1/capabilities",headers=headers).json["geometry_authoring"]["foundation_extrusion"]
+            self.assertTrue(cap["supportsSampledShapeBooleans"])
+            self.assertEqual(cap["booleanMeshResolutions"],[16,32,64,128])
+            data={"source":request(resolution=16),"size":32,"supersample":1}
+            url="/api/v1/foundation-extrusion-preview"
+            self.assertEqual(client.post(url,json=data).status_code,401)
+            res=client.post(url,json=data,headers=headers)
+            self.assertEqual(res.status_code,200)
+            receipt=res.json
+            self.assertEqual(receipt["request"],data)
+            self.assertEqual(receipt["extrusion"]["recipe"]["parts"][0]["kind"],"booleanPrism")
+            self.assertEqual(receipt["extrusion"]["metrics"]["mesh_resolution"],16)
+            self.assertTrue(receipt["extrusion"]["metrics"]["section_approximation"])
+            self.assertEqual(client.post(url,json=receipt["request"],headers=headers).json,receipt)
+            data["source"]["mesh_resolution"]=17
+            self.assertEqual(client.post(url,json=data,headers=headers).status_code,400)
+            self.assertFalse(root.exists())

@@ -290,3 +290,11 @@ atravessantes e seção aproximada por células, não curvas vetoriais exatas.
 A prévia em quatro direções usa a malha nativa. Resultados vazios e
 contatos por vértice são rejeitados; ajuste a geometria ou resolução.
 O editor ainda não oferece esses controles até 4B.4.
+
+#### Extrusão de cavidades curvas no editor (4B.4)
+
+Aplique uma booleana de formas fechadas, selecione a grade da malha
+e renderize quatro direções. A grade controla a aproximação da seção,
+não a resolução do PNG. O pedido e a receita preservam os operandos;
+o resultado pode apresentar degraus. Se vazio ou não-manifold,
+o servidor rejeita a extrusão. Sem ajuste automático ou promoção.
