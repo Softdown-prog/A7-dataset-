@@ -282,3 +282,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Composição semântica V0.9.4](docs/GEOMETRY_ASSEMBLIES.md): lote 005, 1000 objetos compostos com contatos e extrusões por parte.
 
 - [Articulação planar V0.9.5](docs/GEOMETRY_ARTICULATION.md): lote 006 de 1000 lições de esqueletos e poses, sem imagens.
+
+- [Contornos articulados V0.9.6](docs/GEOMETRY_CONTOURS.md): lote 007 de 1000 exemplos planejados de curvas fechadas ligadas a esqueletos.

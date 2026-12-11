@@ -76,3 +76,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.4: lote 004 confirmado, 4000 exemplos acumulados, três workflows verdes. Lote 005 solicitado via worker assemblies, dez famílias de objetos compostos. Próximo: confirmar recibos e anatomia articulada/criaturas, depois vegetação e terrenos. Sem treino ou promoção.
 
 - V0.9.5: lote 005 confirmado (5000 acumulados, três workflows verdes); lote 006 solicitado via worker articulation, 1000 lições de esqueletos e cinemática direta. Próximo: verificar recibo, contornos segmentados e restrições de pose, depois vegetação e terrenos. Sem treino ou promoção.
+
+- V0.9.6: lote 006 confirmado (6000 acumulados, três workflows verdes). Lote 007 implementado via worker contours, 1000 exemplos planejados; CI não executado por solicitação do proprietário. Próximo: verificar lote e desenvolver vegetação hierárquica e terrenos. Sem treino/promoção.

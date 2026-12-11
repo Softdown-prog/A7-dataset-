@@ -31,3 +31,5 @@ Plano curriculum-004: index + volume (1000 sólidos e projeções ortográficas)
 Plano curriculum-005: index + assemblies (1000 composições semânticas). Workflow Geometry curriculum batch 005, artefato por 30 dias; sem treino.
 
 Plano curriculum-006: index + articulation (1000 lições de pose planar). Workflow Geometry curriculum batch 006, artefato por 30 dias; sem treino.
+
+Plano curriculum-007: index + contours (1000 lições de contornos articulados). Workflow Geometry curriculum batch 007 somente manual, artefato por 30 dias; sem treino.
