@@ -35,3 +35,5 @@ Plano curriculum-006: index + articulation (1000 lições de pose planar). Workf
 Plano curriculum-007: index + contours (1000 lições de contornos articulados). Workflow Geometry curriculum batch 007 somente manual, artefato por 30 dias; sem treino.
 
 Plano curriculum-008: index + vegetation (1000 lições de hierarquias de plantas). Workflow Geometry curriculum batch 008 somente manual; sem treino.
+
+Plano curriculum-009: index + relief (1000 lições de rochas e terrenos). Workflow Geometry curriculum batch 009 somente manual; sem treino.

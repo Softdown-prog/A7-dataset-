@@ -80,3 +80,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.6: lote 006 confirmado (6000 acumulados, três workflows verdes). Lote 007 implementado via worker contours, 1000 exemplos planejados; CI não executado por solicitação do proprietário. Próximo: verificar lote e desenvolver vegetação hierárquica e terrenos. Sem treino/promoção.
 
 - V0.9.7: lote 008 implementado via worker vegetation, 1000 exemplos planejados. Lotes 007/008 aguardam validação e geração; total confirmado 6000. Próximo: rochas e terreno, depois equipamento e construções/composições. Sem CI solicitado, treino ou promoção.
+
+- V0.9.8: lote 009 implementado via worker relief, 1000 exemplos planejados. Lotes 007/008/009 aguardam validação e geração; total confirmado 6000. Próximo: composição avançada e relações de equipamento/construções/ambiente. Sem CI solicitado, treino ou promoção.

@@ -55,3 +55,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 008 — vegetação
 
 [Contrato](GEOMETRY_VEGETATION.md): 1000 exemplos planejados (800/200), dez hábitos vegetais esquemáticos, raízes, caule, ramificações e folhas fechadas. Lotes 007 e 008 ainda sem recibo; total confirmado 6000. Workflow manual, sem treino.
+
+## Lote 009 — rochas e terrenos
+
+[Contrato](GEOMETRY_RELIEF.md): 1000 exemplos planejados (800/200), quatro famílias de rocha e seis superfícies de terreno; alturas, normais e segmentos de nível. Lotes 007/008/009 sem recibo de geração; total confirmado 6000. Workflow manual, sem treino.

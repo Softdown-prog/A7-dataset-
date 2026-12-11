@@ -286,3 +286,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Contornos articulados V0.9.6](docs/GEOMETRY_CONTOURS.md): lote 007 de 1000 exemplos planejados de curvas fechadas ligadas a esqueletos.
 
 - [Vegetação hierárquica V0.9.7](docs/GEOMETRY_VEGETATION.md): lote 008 de 1000 exemplos planejados de raízes, troncos, ramos e folhas, sem imagens.
+
+- [Rochas, terrenos e relevo V0.9.8](docs/GEOMETRY_RELIEF.md): lote 009 de 1000 exemplos planejados de superfícies de altura, inclinação e curvas de nível, sem imagens.
