@@ -61,3 +61,17 @@ Ported from [Forge snapshot 0aba165e8c8e8cbf4c3a8ebf44b26dd12cdb0b44](https://gi
 - `examples/volume_engine/abyssal_pirate/volume_ik_pilot.py` (source blob 510500a7a53a11f5ffb0b97d11f8619eacf2d904): original FK/IK comparison recipe builder, preserved without its CLI, which depends on the still-unmigrated animation review/export layer. No changes to the original JSON.
 
 These 14 test methods cover support, ground clearance, continuity, rigid equipment and limb lengths. They were not executed in this session. No CI, training or promotion. Additional sword/shield integration and renderer-specific suites depend on the export layer and will be handled separately; do not interpret this as complete upstream test parity. Next: renderer/animation export dependencies and visual review.
+
+## Phase 2d.1 — four-direction animation exporter
+
+Ported [the original CPU exporter](https://github.com/Softdown-prog/A7-forge-2D-/blob/0aba165e8c8e8cbf4c3a8ebf44b26dd12cdb0b44/tools/visitor_forge_2d/src/visitor_forge_2d/motion_rig/volume_animation_preview.py) (source blob e37c36256a1b0f9af45d45982dff400198e3c8fe) into `a7_dataset.volume_engine.volume_animation_preview`. Preserves its export contract, PNG RGBA, row order south/east/north/west, timeline, transparent atlas, GIF overview, native 32–1024 px frames and review tile capped at 256 px. The exporter uses the existing CPU rasterizer and optional per-pose shadow map; no new dependency.
+
+Adaptation: require explicit declarative rigs rather than silently guessing a pirate rig for arbitrary assets. Both migrated character recipes include one. The CLI accepts the original wizard single clip object or pirate list; the Python API retains its original 1–8 clip list contract. Original recipes and Forge files remain untouched. Existing nonempty output directories are refused. Exports are unapproved local previews, not training samples; the 1 MB game budget is not enforced by this preview exporter. Masks, RGB565 comparison boards, review metrics export, panel integration, additional weapon tests and actual visual parity are separate follow-up stages.
+
+Example (from repository root; use a fresh output directory):
+
+```sh
+python -m a7_dataset.volume_engine.volume_animation_preview --recipe examples/volume_engine/wizard/wizard_v03.rigged.recipe.json --clips examples/volume_engine/wizard/wizard_v03.walk.json --output out/wizard-walk-preview --size 96
+```
+
+This sets the frame canvas to 96 px, not the silhouette height; game-scale planning is a separate operation. A walking export should contain 32 individual PNG frames, a spritesheet, GIF and animation.json. Added three unittest methods covering real small raster/atlas consistency, invalid rig/duplicate clips, and the original mocked 1024 px export regression. These tests and the example command have not been executed in this session. CI not requested. No assets, datasets, deployment or weights promoted.
