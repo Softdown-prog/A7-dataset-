@@ -334,3 +334,28 @@ cavidades. A matriz/offset já aplicados são incluídos; rascunhos não.
 Downloads de atlas, receita nativa e pedido reproduzível são invalidados
 quando a camada ou os controles mudam. Sem promoção. Três testes de API
 e raster escritos, execução pendente na VPS. Sem CI ou deploy.
+
+## Refinamento 4B.1 — extrusão de regiões retangulares exatas
+
+Source de foundation_extrusion aceita region opcional (rectangle,
+curve_segments null), com a mesma operação e b_rect_grid do compositor.
+A partição exata é convertida em regionPrism no contrato volumétrico:
+cellsGrid, canvasTransform, canvasOffset e thickness, além de id,
+kind e material. Faces dos dois planos compartilham os vértices da
+partição; paredes são geradas somente nas arestas expostas, incluindo
+cavidades. Não há sólidos sobrepostos nem paredes internas entre células.
+Reflexões corrigem orientação da malha. Área em unidades de malha usa
+área da grade e determinante da matriz. Valida incidência dirigida das
+arestas, limites nativos e tolerância de triângulos do rasterizador.
+Regiões vazias, contatos somente por vértice e partições não conformes
+são rejeitados explicitamente; sem redução automática. Componentes
+desconectados sem contato são aceitos. Somente regiões provenientes de
+dois retângulos (até nove células e quatro linhas por eixo).
+A capacidade supportsExactRectangularRegions distingue este caso
+de booleanas gerais, que permanecem não suportadas. API de prévia
+4A.2 aceita a nova fonte, mantém atlas/receita/recibo. regionPrism
+é extensão aditiva do motor nativo deste repositório para prévia estática;
+rigs não são suportados, nem compatibilidade com consumidores externos
+foi homologada. Controles Flask de recortes, extrusão curva e composição
+de várias peças ficam para próximos refinamentos. Cinco testes escritos,
+não executados; sem CI, deploy, treinamento ou promoção.

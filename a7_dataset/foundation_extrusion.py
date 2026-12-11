@@ -9,6 +9,8 @@ from copy import deepcopy
 from . import foundation_geometry as foundation
 from . import foundation_preview as raster
 from . import foundation_transform as affine
+from . import foundation_region as regions
+from .volume_engine.volume_region_prism import section_area, partition
 from .canvas_geometry import fields, number, vector, apply
 from .volume_engine.volumetric import mesh
 
@@ -26,6 +28,7 @@ def capabilities():
             "plane":"XZ","mapping":"X=x-0.5,Z=0.5-y,Y=0",
             "depthAxis":"Y","depthPlacement":"centered",
             "supportsHoles":False,"supportsBooleanRegions":False,
+            "supportsExactRectangularRegions":True,"optionalSourceFields":["region"],
             "colorFormat":"RGB8","raster":False}
 
 
@@ -52,7 +55,8 @@ def boundary(family,program,segments):
 
 
 def solve(source):
-    fields(source,SOURCE_FIELDS)
+    raster.require(isinstance(source,dict) and set(SOURCE_FIELDS)<=source.keys() and
+                   not source.keys()-set(SOURCE_FIELDS)-{"region"},"invalid extrusion fields")
     family=source["family"]
     raster.require(isinstance(family,str) and family in FAMILIES,"closed foundation required")
     program=source["program"]
@@ -64,16 +68,31 @@ def solve(source):
     thickness=number(source["thickness"])
     raster.require(0<thickness<=10,"thickness must be greater than 0 and at most 10")
     points=[]
-    for point in boundary(family,program,source["curve_segments"]):
-        x,y=apply(matrix,point)
-        points.append([x+dx-.5,0,.5-y-dy])
+    cells=None
+    if "region" in source:
+        raster.require(family=="rectangle" and source["curve_segments"] is None,
+                       "exact region extrusion requires rectangle and null curve_segments")
+        cells=regions.resolve(source)["cells_grid"]
+        quads,edges2d=partition(cells)
+        boundary_count=len({p for edge in edges2d for p in edge})
+        area=section_area(cells,matrix)
+        part={"id":"extruded","kind":"regionPrism","material":"surface",
+              "cellsGrid":cells,"canvasTransform":list(matrix),"canvasOffset":[dx,dy],
+              "thickness":thickness}
+    else:
+        for point in boundary(family,program,source["curve_segments"]):
+            x,y=apply(matrix,point)
+            points.append([x+dx-.5,0,.5-y-dy])
+        boundary_count=len(points)
+        area=abs(sum(a[0]*b[2]-b[0]*a[2] for a,b in zip(points,points[1:]+points[:1])))/2
+        part={"id":"extruded","kind":"polygonSolid","material":"surface",
+              "points":points,"thickness":thickness,"offset":0}
     color=source["color"]
     raster.require(isinstance(color,list) and len(color)==3 and
                    all(type(c) is int and 0<=c<=255 for c in color),"expected RGB8")
     recipe={"contract":"A7_VOLUMETRIC_V1",
             "materials":{"surface":list(color)},"camera":deepcopy(source["camera"]),
-            "parts":[{"id":"extruded","kind":"polygonSolid","material":"surface",
-                      "points":points,"thickness":thickness,"offset":0}]}
+            "parts":[part]}
     # Native mesh() validates the camera, coordinates, triangulation and bounds.
     triangles=mesh(recipe)
     edges=Counter()
@@ -82,11 +101,10 @@ def solve(source):
         vertices.update(face)
         for a,b in zip(face,face[1:]+face[:1]):
             edges[tuple(sorted((a,b)))]+=1
-    n=len(points)
-    raster.require(len(vertices)==2*n and len(triangles)==4*n-4 and
-                   all(count==2 for count in edges.values()),
+    n=boundary_count
+    raster.require(all(count==2 for count in edges.values()) and
+                   (cells is not None or (len(vertices)==2*n and len(triangles)==4*n-4)),
                    "extrusion did not produce a closed manifold")
-    area=abs(sum(a[0]*b[2]-b[0]*a[2] for a,b in zip(points,points[1:]+points[:1])))/2
     raster.require(area>0,"degenerate extruded area")
     return {"contract":CONTRACT,"recipe":recipe,
             "source_sha256":foundation.digest(foundation.canonical(source)),

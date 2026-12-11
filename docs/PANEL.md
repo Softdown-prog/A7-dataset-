@@ -264,3 +264,11 @@ segmentos de curva e câmera. Renderizar quatro direções usa o motor
 nativo; o atlas 2x2 e a receita A7_VOLUMETRIC_V1 podem ser baixados,
 bem como o pedido de prévia. Aviso de enquadramento não corrige a
 câmera automaticamente. Não altera a composição 2D nem extruda recortes.
+
+#### Extrusão de regiões retangulares (4B.1)
+
+Na API de extrusão, inclua region da camada retangular no source.
+O motor cria regionPrism com cavidades reais e paredes compartilhadas
+sem faces internas. A prévia existente em quatro direções aceita essa
+fonte. O controle de extrusão no editor permanece restrito a formas
+simples até 4B.2. Rigs e booleanas curvas não são suportados.

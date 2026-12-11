@@ -144,8 +144,18 @@ class PolygonPart(TypedDict):
     rotation: NotRequired[Vec3]
 
 
+class RegionPrismPart(TypedDict):
+    id: str
+    kind: Literal["regionPrism"]
+    material: str
+    cellsGrid: list[list[int]]
+    canvasTransform: list[Number]
+    canvasOffset: list[Number]
+    thickness: Number
+
+
 Part: TypeAlias = (SolidPart | TubePart | TorusPart | CylinderPart | FrustumPart
-                   | IcospherePart | BezierTubePart | PolygonPart | FacetedPart)
+                   | IcospherePart | BezierTubePart | PolygonPart | RegionPrismPart | FacetedPart)
 
 
 class RigJoint(TypedDict):

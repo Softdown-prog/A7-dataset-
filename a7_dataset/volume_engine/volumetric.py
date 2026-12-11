@@ -9,6 +9,7 @@ from PIL import Image
 from .volume_geometry import rotate_xyz, tube, torus, frustum
 from .volume_curved_geometry import icosphere, bezier_tube
 from .volume_polygon_geometry import polygon_solid
+from .volume_region_prism import region_prism
 from .volume_faceted import faceted
 from .volume_validation import validate_recipe
 from .volume_materials import settings, shade, ShadowMap, samples, base_color
@@ -68,6 +69,11 @@ def mesh(recipe):
             if any(abs(v)>20 for p in points for v in p):
                 raise ValueError("Tube coordinate outside bounds")
             vertices, faces = tube(points, part["radii"], part.get("sides",12))
+            triangles.extend((name,mat,tuple(vertices[i] for i in face)) for face in faces)
+            continue
+        if part["kind"] == "regionPrism":
+            vertices, faces = region_prism(part["cellsGrid"],part["canvasTransform"],
+                                            part["canvasOffset"],part["thickness"])
             triangles.extend((name,mat,tuple(vertices[i] for i in face)) for face in faces)
             continue
         if part["kind"] == "polygonSolid":
