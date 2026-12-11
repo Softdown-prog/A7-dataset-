@@ -194,3 +194,11 @@ rascunho não entram automaticamente na prévia. Importe JSON de composição
 com validação prévia no servidor ou exporte PNG/receita da prévia atual.
 Sem alterações no dataset e sem gravação automática. A geometria permanece
 limitada ao contrato de fundamentos; edição por arraste ainda não existe.
+
+#### Transformações de camada (API)
+
+O kernel layer_transform calcula matrizes afins pelas fórmulas existentes.
+O compositor aceita transform opcional em cada camada, sem mudar sua
+receita de geometria. Consulte [GEOMETRY_AUTHORING.md](GEOMETRY_AUTHORING.md).
+A interface anterior permanece compatível; controles de transformação
+serão adicionados em 2B. Sem execução de CI.

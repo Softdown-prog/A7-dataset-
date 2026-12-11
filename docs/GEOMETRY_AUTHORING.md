@@ -159,3 +159,36 @@ sem biblioteca, persistência automática ou novo acesso MCP. Limites
 originais de geometria/HTTP continuam; transformações gerais e edição
 por arraste ficam para próximos refinamentos. Sem execução de CI ou
 homologação no navegador nesta sessão; a VPS fará a validação.
+
+## Refinamento 2A — transformações afins não destrutivas
+
+O kernel layer_transform de POST /api/v1/geometry-operation recebe
+source.operation, source.parameters e source.current (matriz de seis
+coeficientes). Reutiliza canvas_geometry.matrix/compose/determinant do
+lote 002, sem alterar o gerador de dados. As oito operações afins são
+anunciadas por geometry_authoring.layer_transform; parâmetros idênticos
+ao kernel Canvas, incluindo pivô explícito e ângulos em radianos.
+Exemplo de rotação:
+```json
+{"schema":"A7_GEOMETRY_OPERATION_V1","kernel":"layer_transform","source":{"operation":"rotate","parameters":{"angle":0.5,"pivot":[0.5,0.5]},"current":[1,0,0,1,0,0]}}
+```
+
+O resultado contém matrix (operação após a transformação atual),
+operation_matrix e determinant. Campo opcional transform na camada
+A7_FOUNDATION_COMPOSITION_V1: [a,b,c,d,e,f], x'=ax+cy+e, y'=bx+dy+f.
+Ausência equivale à identidade; receitas antigas continuam válidas.
+O offset anterior é aplicado depois da matriz, portanto o pivô pertence
+ao espaço normalizado anterior ao offset. A espessura do traço permanece
+em pixels finais, não escala com a geometria. Os pontos originais e hashes
+dos programas são preservados; o hash da composição inclui a matriz.
+Círculos/elipses e Bézier são transformados antes da tesselação, sem
+redimensionamento de PNG; o limite de desvio de corda considera a
+amplificação da matriz. Retângulos tornam-se quadriláteros quando
+necessário. Mantém antialiasing e composição anteriores. Não é deformação
+não linear nem booleana de caminhos. Recorte fora do canvas permitido.
+Validação explícita de coeficientes finitos em [-64,64] e determinante
+absoluto > 1e-10 para limitar coordenadas e custo de tesselação na
+rasterização; rejeita, não reduz silenciosamente. Sem alterar corpus,
+modelo, renderizador volumétrico ou CI. Oito testes de regressão escritos,
+execução fica com a homologação VPS. Próximo: controles de operações,
+pivôs, restauração de identidade e inspeção de matriz no editor Flask.

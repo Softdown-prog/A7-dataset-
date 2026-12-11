@@ -9,7 +9,8 @@ from io import BytesIO
 from PIL import Image, ImageDraw
 
 from . import foundation_geometry as foundation
-from .canvas_geometry import fields, number
+from .canvas_geometry import fields, number, apply
+from .foundation_transform import IDENTITY
 
 SCHEMA = "A7_FOUNDATION_PREVIEW_V1"
 SIZE_RANGE = (32, 1024)
@@ -84,17 +85,24 @@ def _curve_points(points):
     return [_bezier(points, i/n) for i in range(n+1)]
 
 
-def _path(family, commands, resolution):
-    """Return an open or closed polyline in pixel-centre coordinates."""
+def _path(family, commands, resolution, transform=IDENTITY):
+    """Tessellate after affine geometry mapping, in pixel-centre coordinates."""
+    identity = tuple(transform) == IDENTITY
+
     def xy(x,y):
+        if not identity:
+            x,y = apply(transform, (x,y))
         return (x*resolution-.5, y*resolution-.5)
 
     if family in ("circle", "ellipse"):
         a = commands[0]["args"]
         cx,cy,rx = a[:3]
         ry,angle = (rx,0) if family=="circle" else a[3:5]
-        # Parametric ellipse second derivative has norm <= max radius.
-        n = max(16, math.ceil(math.tau*math.sqrt(max(rx,ry)*resolution/(8*CURVE_ERROR))))
+        # The Frobenius norm bounds the linear map's amplification of the
+        # second derivative. Preserve original sampling for identity.
+        amplification = 1 if identity else math.hypot(*transform[:4])
+        n = max(16, math.ceil(math.tau*math.sqrt(
+            amplification*max(rx,ry)*resolution/(8*CURVE_ERROR))))
         ca,sa = math.cos(angle),math.sin(angle)
         pts = []
         for i in range(n):
@@ -121,11 +129,11 @@ def _paint(image, mask, rgba):
     image.alpha_composite(layer)
 
 
-def _rasterize_supersampled(family, program, size, style, supersample, offset=(0,0)):
+def _rasterize_supersampled(family, program, size, style, supersample, offset=(0,0), transform=IDENTITY):
     """Paint one validated shape at the sampling resolution, without reducing it."""
     fill, stroke, width = validate(family, program, size, style, supersample)
     resolution = size*supersample
-    points = _path(family, program["commands"], resolution)
+    points = _path(family, program["commands"], resolution, transform)
     if offset != (0,0):
         dx,dy = (v*resolution for v in offset)
         points = [(x+dx,y+dy) for x,y in points]
