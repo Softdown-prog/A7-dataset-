@@ -49,3 +49,5 @@ Plano curriculum-013: index + bezier_contacts (1000 lições de contatos Bézier
 Plano curriculum-014: index + curved_cutouts (1000 lições de cavidades e entalhes Bézier). Workflow manual; sem treino.
 
 Plano curriculum-015: index + smoothing (1000 lições de suavização seletiva). Workflow manual; sem treino.
+
+Plano curriculum-016: index + fantasy_bows (1100 lições de ícones de arco). Workflow manual; sem treino.

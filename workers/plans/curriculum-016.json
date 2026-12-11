@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "fantasy_bows",
+      "task": "fantasy_bows",
+      "params": {
+        "schema": "A7_FANTASY_BOW_REQUEST_V1",
+        "train_seeds": [
+          16001,
+          16002,
+          16003,
+          16004
+        ],
+        "validation_seeds": [
+          16901
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}

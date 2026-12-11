@@ -303,3 +303,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Suavização seletiva V0.9.14](docs/GEOMETRY_SMOOTHING.md): lote 015, 1000 exemplos planejados de cantos Bézier quadráticos, pontas preservadas e área exata.
 
 - [Inventário de cobertura Terrania V1](docs/TERRANIA_COVERAGE.md): lacunas por identidade e prioridades de novas receitas, snapshot fixado; não é homologação artística.
+
+- [Arcos de fantasia V0.9.15](docs/GEOMETRY_FANTASY_BOWS.md): lote 016, 1100 exemplos planejados de onze perfis de ícones curvos com encaixes visuais.

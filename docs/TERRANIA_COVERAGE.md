@@ -41,3 +41,7 @@ Não usar famílias de teste oficial dos perfis legados como treino (ex.: ring e
 - hero variants and equipment visual motifs
 - verify regional creature definitions against runtime exports and aliases
 - review individual recipe details and existing Asset Forge coverage separately
+
+## Acompanhamento posterior ao snapshot V1
+
+Lote 016: [arcos de fantasia](GEOMETRY_FANTASY_BOWS.md) implementa onze perfis candidatos associados aos IDs da categoria weapon_bows. A matriz JSON V1 continua baseline histórico; status de homologação permanece pendente. Não declarar 11 lacunas encerradas antes de validar identidade, geometria e revisão visual. Os perfis têm uma topologia compartilhada e não incluem ornamentos ou espessura variável.

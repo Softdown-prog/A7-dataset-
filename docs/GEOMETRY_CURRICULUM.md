@@ -83,3 +83,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 015 — suavização orgânica
 
 [Contrato](GEOMETRY_SMOOTHING.md): 1000 exemplos planejados (800/200), dez silhuetas esquemáticas, arredondamento seletivo G1 e cantos preservados. 15000 planejados, 6000 confirmados; 007–015 sem recibo. Workflow manual.
+
+## Lote 016 — arcos de fantasia
+
+[Contrato](GEOMETRY_FANTASY_BOWS.md): 1100 exemplos planejados (880/220), onze perfis de ícones originais, mesma topologia básica. Total planejado 16100, 6000 confirmados; 007–016 aguardam recibos. Workflow manual.
