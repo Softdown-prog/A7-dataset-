@@ -61,6 +61,22 @@
           <details><summary>Matriz atual (a, b, c, d, e, f)</summary><pre id="foundationTransformMatrix"></pre></details>
           <p>Restaurar a matriz não altera deslocamento, pintura nem programa da camada.</p>
         </fieldset>
+        <fieldset id="foundationRegionFields" class="volume-inputs" disabled>
+          <legend>Recortes e regiões retangulares</legend>
+          <p id="foundationRegionHelp">Selecione uma camada retangular.</p>
+          <output id="foundationRegionBase"></output>
+          <label>Operação A / B <select id="foundationRegionOp"></select></label>
+          <div class="fields">
+            <label>B · X inicial <input id="foundationRegionX" type="number" min="0" max="1000" step="1" value="400"></label>
+            <label>B · Y inicial <input id="foundationRegionY" type="number" min="0" max="1000" step="1" value="400"></label>
+            <label>B · X final <input id="foundationRegionXX" type="number" min="0" max="1000" step="1" value="600"></label>
+            <label>B · Y final <input id="foundationRegionYY" type="number" min="0" max="1000" step="1" value="600"></label>
+          </div>
+          <p>Grade inteira de 0 a 1000. A é o retângulo original; B é a segunda região. A operação ocorre antes da matriz e do deslocamento.</p>
+          <button id="foundationRegionApply" type="button" disabled>Validar e aplicar região</button>
+          <button id="foundationRegionReset" type="button" disabled>Remover recorte / região</button>
+          <output id="foundationRegionInfo" aria-live="polite"></output>
+        </fieldset>
         <details><summary>Programa geométrico original da camada</summary><pre id="foundationProgram"></pre></details>
       </div>
     </div>

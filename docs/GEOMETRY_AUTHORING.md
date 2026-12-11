@@ -234,3 +234,19 @@ de imagens. Contrato antigo permanece válido sem region. Importação JSON
 funciona pelo compositor existente, e o painel identifica a região e
 bloqueia a substituição direta de sua base até haver controles dedicados.
 Oito testes escritos; execução fica com a VPS. Sem CI, deploy ou treino.
+
+## Refinamento 3B — edição de regiões no Flask
+
+O kernel layer_region (POST geometry-operation) recebe source.program
+e source.region, valida o retângulo base pelo contrato original e usa
+a mesma partição exata do compositor. Retorna A na grade, células, área
+em unidades de grade ao quadrado, arestas de fronteira e hash do programa.
+Não renderiza nem grava. A interface anuncia operações somente quando
+as capacidades da inspeção e composição são compatíveis. Selecionar uma
+camada retangular, editar os quatro limites inteiros de B, escolher
+união/interseção/diferença/XOR e aplicar após validação do servidor.
+O resultado vazio é permitido. Remover região restaura o retângulo base;
+não altera estilo, matriz, offset ou programa. Substituir geometria
+exige remover a região primeiro. A prévia e os downloads anteriores são
+invalidados; o usuário solicita nova renderização. Sem arredondamento
+silencioso, operações curvas, CI, deploy ou treino nesta etapa.

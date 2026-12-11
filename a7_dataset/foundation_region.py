@@ -6,6 +6,7 @@ before painting. No raster subtraction or mutation of the source program.
 from PIL import Image, ImageDraw
 
 from . import region_geometry as region
+from . import foundation_geometry as foundation
 from . import foundation_preview as raster
 from . import foundation_transform as affine
 from .canvas_geometry import fields, apply
@@ -91,3 +92,25 @@ def rasterize(layer,size,ss):
         raster._paint(image,mask,stroke)
         mask.close()
     return image
+
+
+def inspect(source):
+    """Resolve a candidate region before changing the editor's layer."""
+    fields(source, ["program","region"])
+    program = source["program"]
+    fields(program, ["schema","coordinates","commands"])
+    commands = program["commands"]
+    raster.require(isinstance(commands,list) and len(commands)==1,
+                   "expected a single rectangle command")
+    fields(commands[0], ["op","args"])
+    raster.require(commands[0]["op"]=="rect" and isinstance(commands[0]["args"],list),
+                   "expected rectangle program")
+    foundation.validate_program("rectangle",program)
+    a = base_rectangle(program)
+    layer = {"family":"rectangle","program":program,"region":source["region"]}
+    result = resolve(layer)
+    cells = result["cells_grid"]
+    return {"region":source["region"],"a_rect_grid":a,
+            "cells_grid":cells,"area_grid2":sum(region.area(c) for c in cells),
+            "boundary_edges":[[list(a),list(b)] for a,b in boundary_edges(cells)],
+            "program_sha256":foundation.digest(foundation.canonical(program))}

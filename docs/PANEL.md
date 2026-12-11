@@ -221,3 +221,12 @@ O retângulo original deve estar alinhado à mesma grade. O resultado
 exato é renderizado com contornos externos e de cavidades, sem linhas
 internas da partição. Importação/exportação JSON mantém a operação.
 Controles próprios no editor serão integrados em 3B.
+
+#### Editor de recortes retangulares (3B)
+
+Selecione uma camada retangular, escolha a operação e informe os
+limites de B na grade 0..1000. Validar e aplicar região consulta o
+kernel exato e mostra área e quantidade de células. Remover região
+recupera A sem alterar as propriedades da camada. A precisa estar
+alinhada à grade, e a operação precede a matriz e o deslocamento.
+Renderize novamente para obter o PNG e a receita atualizados.

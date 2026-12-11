@@ -694,6 +694,7 @@ function foundationUpdate(){
   $("foundationFront").disabled=index<0||index>=foundationParts.length-1;
   $("foundationRender").disabled=!foundationParts.length;
   foundationTransformUpdate();
+  foundationRegionUpdate();
 }
 function foundationConfigure(geometry,composition){
   foundationEpoch++;
@@ -719,6 +720,7 @@ function foundationConfigure(geometry,composition){
     foundationBuildParameters();
   }
   foundationTransformConfigure();
+  foundationRegionConfigure();
   foundationUpdate();
   foundationMessage(foundationCaps?"Adicione uma forma ou importe uma composição.":"O servidor não anuncia a composição geométrica.");
 }
@@ -804,6 +806,7 @@ function foundationLoadLayer(){
   const p=foundationSelectedPart();
   $("foundationProgram").textContent=p?JSON.stringify(p.region?{program:p.program,region:p.region}:p.program,null,2):"";
   foundationTransformInspect();
+  foundationRegionLoad();
   if(!p){foundationUpdate();return;}
   $("foundationId").value=p.id;
   $("foundationX").value=String(p.offset[0]);$("foundationY").value=String(p.offset[1]);
@@ -854,7 +857,7 @@ async function foundationCreate(replaceSelected){
   return foundationCall(async check=>{
     const current=foundationSelectedPart(),family=$("foundationFamily").value;
     if(replaceSelected&&!current)throw Error("Selecione uma camada.");
-    if(replaceSelected&&current.region)throw Error("Região booleana: edite a receita JSON para trocar a geometria base.");
+    if(replaceSelected&&current.region)throw Error("Remova a região no editor antes de substituir a geometria base.");
     const parameters=foundationReadParameters();
     foundationMessage("Calculando geometria...");
     const result=await api("geometry-operation",{schema:foundationCaps.geometry.schema,
@@ -1130,4 +1133,99 @@ $("foundationTransformReset").addEventListener("click",()=>{
   delete part.transform;
   foundationInvalidate("Matriz restaurada; deslocamento e programa preservados.");
   foundationTransformInspect();foundationTransformUpdate();
+});
+
+
+// Exact rectangle operations: preview the mathematical result on the server.
+const foundationRegionLabels={union:"União A ∪ B",intersection:"Interseção A ∩ B",
+  difference:"Diferença A − B",xor:"Diferença simétrica (XOR)"};
+const foundationRegionInputs=["foundationRegionX","foundationRegionY","foundationRegionXX","foundationRegionYY"];
+let foundationRegionCaps=null;
+function foundationRegionConfigure(){
+  const geo=foundationCaps?.geometry?.layer_region,comp=foundationCaps?.composition;
+  foundationRegionCaps=null;
+  if(geo&&comp?.optionalLayerFields?.includes("region")&&
+     geo.grid===1000&&geo.baseFamily==="rectangle"&&geo.space==="before_transform_and_offset"&&
+     geo.representation==="exact_rectangular_partition"&&geo.emptyAllowed===true&&
+     Array.isArray(geo.operations)&&JSON.stringify(foundationStable(geo))===JSON.stringify(foundationStable(comp.region))){
+    const operations=geo.operations.filter(op=>Object.hasOwn(foundationRegionLabels,op));
+    if(operations.length)foundationRegionCaps=geo;
+    options($("foundationRegionOp"),operations);
+    for(const o of $("foundationRegionOp").options)o.textContent=foundationRegionLabels[o.value];
+  }else options($("foundationRegionOp"),[]);
+  foundationRegionLoad();
+}
+function foundationRegionUpdate(){
+  const p=foundationSelectedPart(),active=!!foundationRegionCaps&&!foundationBusy&&p?.family==="rectangle";
+  $("foundationRegionFields").disabled=!active;
+  $("foundationRegionApply").disabled=!active||!$("foundationRegionOp").value;
+  $("foundationRegionReset").disabled=!active||!p.region;
+  if(p?.region)$("foundationReplace").disabled=true;
+}
+function foundationRegionLoad(){
+  const p=foundationSelectedPart(),rect=p?.family==="rectangle";
+  $("foundationRegionBase").textContent="";
+  $("foundationRegionInfo").textContent="";
+  $("foundationRegionHelp").textContent=!foundationRegionCaps?"Servidor sem suporte à edição de regiões.":
+    !rect?"Selecione uma camada retangular.":"A região é aplicada sem modificar o programa original.";
+  if(!rect)return;
+  const [x,y,w,h]=p.program.commands[0].args;
+  const scaled=[x,y,x+w,y+h].map(v=>v*1000);
+  const aligned=scaled.every(v=>Math.abs(v-Math.round(v))<=1e-9);
+  $("foundationRegionBase").textContent=aligned?"A · ["+scaled.map(Math.round).join(", ")+"]":
+    "A não está alinhado à grade de 1/1000. Ajuste a geometria base; não haverá arredondamento automático.";
+  const operations=Array.from($("foundationRegionOp").options,o=>o.value);
+  $("foundationRegionOp").value=operations.includes(p.region?.operation)?p.region.operation:
+    operations.includes("difference")?"difference":operations[0]??"";
+  const b=p.region?.b_rect_grid??[400,400,600,600];
+  foundationRegionInputs.forEach((id,i)=>$(id).value=String(b[i]));
+  if(p.region)$("foundationRegionInfo").textContent="Região aplicada: "+foundationRegionLabels[p.region.operation]+".";
+}
+function foundationRegionRefresh(p){
+  $("foundationProgram").textContent=JSON.stringify(p.region?{program:p.program,region:p.region}:p.program,null,2);
+  const option=Array.from($("foundationLayers").options).find(o=>o.value===p.id);
+  if(option)option.textContent=p.id+" · "+foundationNames[p.family]+
+    (p.region?" · região "+p.region.operation:"")+(p.visible?"":" · oculto");
+  foundationUpdate();
+}
+async function foundationRegionApply(){
+  if(!foundationRegionCaps)return;
+  return foundationCall(async check=>{
+    const p=foundationSelectedPart(),operation=$("foundationRegionOp").value;
+    if(p?.family!=="rectangle"||!foundationRegionCaps.operations.includes(operation))
+      throw Error("Selecione uma camada retangular e uma operação.");
+    const b=foundationRegionInputs.map(id=>foundationNumber($(id)));
+    if(b.some(v=>!Number.isInteger(v)||v<0||v>1000)||b[0]>=b[2]||b[1]>=b[3])
+      throw Error("B precisa ter limites inteiros e área positiva.");
+    const region={operation,b_rect_grid:b};
+    foundationMessage("Calculando região exata...");
+    const response=await api("geometry-operation",{schema:foundationCaps.geometry.schema,
+      kernel:"layer_region",source:{program:p.program,region}});
+    check();
+    const result=response.result;
+    if(response.schema!==foundationCaps.geometry.schema||response.kernel!=="layer_region"||
+       response.art_approved!==false||response.training_approved!==false||
+       !result||JSON.stringify(foundationStable(result.region))!==JSON.stringify(foundationStable(region))||
+       !Array.isArray(result.cells_grid)||!Number.isSafeInteger(result.area_grid2)||
+       result.area_grid2<0||result.area_grid2>1000000||
+       !/^[a-f0-9]{64}$/.test(result.program_sha256||""))
+      throw Error("Resposta de região incompatível.");
+    if(p!==foundationSelectedPart())throw Error("Seleção alterada.");
+    p.region=foundationClone(region);
+    foundationInvalidate("Região aplicada; renderize a composição.");
+    foundationRegionRefresh(p);
+    $("foundationRegionInfo").textContent=result.cells_grid.length+" células · "+
+      result.area_grid2+" unidades de área na grade"+
+      (result.area_grid2===0?" · resultado vazio":"");
+  });
+}
+$("foundationRegionOp").addEventListener("change",foundationRegionUpdate);
+$("foundationRegionApply").addEventListener("click",foundationRegionApply);
+$("foundationRegionReset").addEventListener("click",()=>{
+  const p=foundationSelectedPart();
+  if(foundationBusy||!foundationCaps||!foundationRegionCaps||p?.family!=="rectangle"||!p.region)return;
+  delete p.region;
+  foundationInvalidate("Região removida; programa original preservado.");
+  foundationRegionLoad();
+  foundationRegionRefresh(p);
 });

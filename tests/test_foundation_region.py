@@ -109,3 +109,38 @@ class FoundationRegionTests(unittest.TestCase):
             cap=client.get("/api/v1/capabilities",headers=headers).json["foundation_composition"]
             self.assertEqual(cap["region"],reg.capabilities())
             self.assertFalse(root.exists())
+
+
+class FoundationRegionInspectionTests(unittest.TestCase):
+    def test_inspection_matches_render_geometry_without_mutation(self):
+        from a7_dataset import geometry_authoring
+        part=region_layer()
+        body={"schema":geometry_authoring.SCHEMA,"kernel":"layer_region",
+              "source":{"program":part["program"],"region":part["region"]}}
+        original=copy.deepcopy(body)
+        result=geometry_authoring.execute(body)
+        self.assertEqual(body,original)
+        self.assertEqual(result["result"]["cells_grid"],reg.resolve(part)["cells_grid"])
+        self.assertEqual(result["result"]["area_grid2"],320000)
+        self.assertEqual(result["result"]["a_rect_grid"],[200,200,800,800])
+        self.assertFalse(result["art_approved"])
+        self.assertFalse(result["training_approved"])
+
+    def test_authenticated_inspection_and_off_grid_rejection(self):
+        from a7_dataset import panel, geometry_authoring
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="foundation-region-inspection-token"
+            client=panel.create_app(root,token).test_client()
+            headers={"Authorization":"Bearer "+token}
+            part=region_layer()
+            body={"schema":geometry_authoring.SCHEMA,"kernel":"layer_region",
+                  "source":{"program":part["program"],"region":part["region"]}}
+            url="/api/v1/geometry-operation"
+            self.assertEqual(client.post(url,json=body).status_code,401)
+            response=client.post(url,json=body,headers=headers)
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(response.json,geometry_authoring.execute(body))
+            body["source"]["program"]["commands"][0]["args"][0]=.2005
+            self.assertEqual(client.post(url,json=body,headers=headers).status_code,400)
+            self.assertFalse(root.exists())
