@@ -59,3 +59,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 009 — rochas e terrenos
 
 [Contrato](GEOMETRY_RELIEF.md): 1000 exemplos planejados (800/200), quatro famílias de rocha e seis superfícies de terreno; alturas, normais e segmentos de nível. Lotes 007/008/009 sem recibo de geração; total confirmado 6000. Workflow manual, sem treino.
+
+## Lote 010 — composições avançadas
+
+[Contrato](GEOMETRY_COMPOSITION.md): 1000 exemplos planejados (800/200) de dez cenas com contatos, grupos, simetria e espaços livres. Dez lotes implementados, 10 mil planejados; total confirmado 6000, 007–010 sem recibo. Próxima meta de 1–3 milhões descrita em [DATASET_SCALE.md](DATASET_SCALE.md). Sem treino.

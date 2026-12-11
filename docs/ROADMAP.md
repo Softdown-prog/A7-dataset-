@@ -82,3 +82,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.7: lote 008 implementado via worker vegetation, 1000 exemplos planejados. Lotes 007/008 aguardam validação e geração; total confirmado 6000. Próximo: rochas e terreno, depois equipamento e construções/composições. Sem CI solicitado, treino ou promoção.
 
 - V0.9.8: lote 009 implementado via worker relief, 1000 exemplos planejados. Lotes 007/008/009 aguardam validação e geração; total confirmado 6000. Próximo: composição avançada e relações de equipamento/construções/ambiente. Sem CI solicitado, treino ou promoção.
+
+- V0.9.9: lote 010 implementado via worker composition. Currículo inicial de 10 mil planejado; 6000 confirmados, 4000 pendentes. Nova meta indicativa 1–3 milhões, marcos 100 mil/500 mil/1 milhão/2–3 milhões, condicionados a diversidade e ganhos. Próximo: planejador de shards, auditoria e execução autorizada; [plano](DATASET_SCALE.md). Sem treino/CI solicitado.

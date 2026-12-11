@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "composition",
+      "task": "composition",
+      "params": {
+        "schema": "A7_COMPOSITION_REQUEST_V1",
+        "train_seeds": [
+          10001,
+          10002,
+          10003,
+          10004
+        ],
+        "validation_seeds": [
+          10901
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}

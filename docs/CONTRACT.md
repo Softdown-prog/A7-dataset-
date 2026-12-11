@@ -124,3 +124,5 @@ A7_ANATOMICAL_CONTOUR_CORPUS_V1 / A7_ANATOMICAL_CONTOUR_SAMPLE_V1 / A7_ARTICULAT
 A7_VEGETATION_CORPUS_V1 / A7_VEGETATION_SAMPLE_V1 / A7_PLANT_HIERARCHY_V1: vegetação planar hierárquica e contornos fechados, [contrato](GEOMETRY_VEGETATION.md).
 
 A7_RELIEF_CORPUS_V1 / A7_RELIEF_SAMPLE_V1 / A7_HEIGHT_SURFACE_V1: superfícies de altura 2.5D e segmentos de nível, [contrato](GEOMETRY_RELIEF.md).
+
+A7_COMPOSITION_CORPUS_V1 / A7_COMPOSITION_SAMPLE_V1 / A7_CONSTRAINED_SCENE_V1: composição planar com contatos, contenção, simetria e zonas livres, [contrato](GEOMETRY_COMPOSITION.md).
