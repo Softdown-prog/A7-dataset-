@@ -1580,6 +1580,7 @@ function foundationAssemblyConfigure(cap){
     for(const o of ss.options)o.textContent=o.value+"x";
     ss.value=cap.supersamples.map(String).includes(previous)?previous:String(cap.supersamples[0]);
   }
+  assemblyAppearanceLoadLighting();
   foundationAssemblyList();
 }
 function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
@@ -1601,12 +1602,15 @@ function foundationAssemblyUpdate(){
   $("foundationAssemblyPartFields").disabled=!active||!p;
   $("foundationAssemblyRemove").disabled=!active||!p;
   $("foundationAssemblyClear").disabled=!active||!foundationAssemblyParts.length;
-  $("foundationAssemblySaveLocal").disabled=!active||!foundationAssemblyParts.length;
-  $("foundationAssemblySaveFile").disabled=!active||!foundationAssemblyParts.length;
+  const appearanceCompatible=assemblyAppearanceSupported(cap)||!assemblyHasAppearance(foundationAssemblyParts,assemblyLighting);
+  $("foundationAssemblySaveLocal").disabled=!active||!foundationAssemblyParts.length||!appearanceCompatible;
+  $("foundationAssemblySaveFile").disabled=!active||!foundationAssemblyParts.length||!appearanceCompatible;
+  $("foundationAssemblyLightFields").disabled=!active||!assemblyAppearanceSupported(cap);
+  $("foundationAssemblyMaterialFields").disabled=!active||!p||!assemblyAppearanceSupported(cap);
   $("foundationAssemblyRestore").disabled=!active;
   $("foundationAssemblyImport").disabled=!active;
   const count=foundationAssemblyParts.length,bound=foundationAssemblyBudget(foundationAssemblyParts);
-  $("foundationAssemblyRender").disabled=!active||!count||count>cap.partCountRange[1]||
+  $("foundationAssemblyRender").disabled=!active||!appearanceCompatible||!count||count>cap.partCountRange[1]||
     bound>cap.triangleUpperBoundBudget||!foundationAssemblyParts.every(p=>foundationAssemblySupports(p.source,cap));
   $("foundationAssemblyHelp").textContent=!cap?"Servidor sem montagem compatível.":
     count+" peças · orçamento conservador "+bound+" / "+cap.triangleUpperBoundBudget+
@@ -1629,6 +1633,7 @@ function foundationAssemblyList(){
   $("foundationAssemblyPartInfo").textContent=p?
     "Cópia: "+foundationNames[p.source.family]+(p.source.shape_boolean?" · grade "+p.source.mesh_resolution:
       p.source.curve_segments?" · "+p.source.curve_segments+" segmentos":""):"";
+  assemblyAppearanceLoadProfile(p?.material_profile);
   foundationAssemblyUpdate();
 }
 function foundationAssemblyCapture(replace=false){
@@ -1641,6 +1646,7 @@ function foundationAssemblyCapture(replace=false){
   let id=current?.id;
   if(!replace){do{id="piece_"+foundationAssemblyNextId++;}while(foundationAssemblyParts.some(p=>p.id===id));}
   const entry={id,depth_center:replace?current.depth_center:0,source};
+  if(replace&&Object.hasOwn(current,"material_profile"))entry.material_profile=foundationClone(current.material_profile);
   if(Math.abs(entry.depth_center)+source.thickness/2>20)throw Error("Extensão de profundidade excedida.");
   if(replace)foundationAssemblyParts[foundationAssemblyParts.indexOf(current)]=entry;
   else foundationAssemblyParts.push(entry);
@@ -1656,7 +1662,7 @@ function foundationAssemblyApply(){
     throw Error("ID inválido ou repetido.");
   if(thickness<=0||thickness>10||Math.abs(depth)+thickness/2>20)throw Error("Extensão de profundidade inválida.");
   const hex=$("foundationAssemblyColor").value;
-  foundationAssemblyParts[foundationAssemblyParts.indexOf(p)]={id,depth_center:depth,
+  foundationAssemblyParts[foundationAssemblyParts.indexOf(p)]={...p,id,depth_center:depth,
     source:{...foundationClone(p.source),thickness,color:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}};
   foundationAssemblySelected=id;foundationAssemblyClear();foundationAssemblyList();
   foundationMessage("Propriedades da peça aplicadas.");
@@ -1665,6 +1671,8 @@ function foundationAssemblyRequest(){
   const cap=foundationAssemblyCaps,read=id=>foundationNumber($(id));
   if(!cap||!foundationAssemblyParts.length||foundationAssemblyParts.length>cap.partCountRange[1]||
      !foundationAssemblyParts.every(p=>foundationAssemblySupports(p.source,cap)))throw Error("Montagem vazia ou incompatível.");
+  if(assemblyHasAppearance(foundationAssemblyParts,assemblyLighting)&&!assemblyAppearanceSupported(cap))
+    throw Error("Servidor incompatível com a aparência aplicada; nenhuma configuração foi descartada.");
   if(foundationAssemblyBudget(foundationAssemblyParts)>cap.triangleUpperBoundBudget)throw Error("Orçamento de triângulos excedido.");
   const elevation=read("foundationAssemblyElevation"),span=read("foundationAssemblySpan"),
     size=read("foundationAssemblySize"),ss=Number($("foundationAssemblySS").value);
@@ -1674,6 +1682,7 @@ function foundationAssemblyRequest(){
   const request={source:{contract:cap.contract,camera:{elevation,span,
     target:["foundationAssemblyTX","foundationAssemblyTY","foundationAssemblyTZ"].map(read)},
     parts:foundationClone(foundationAssemblyParts)},size,supersample:ss};
+  if(assemblyLighting!==undefined)request.source.lighting=foundationClone(assemblyLighting);
   if(new TextEncoder().encode(JSON.stringify(request)).length>1024*1024)throw Error("Pedido excede 1 MiB.");
   return request;
 }
@@ -1697,11 +1706,17 @@ function foundationAssemblyValidate(result,request,cap){
      !Number.isSafeInteger(a.bytes)||a.bytes<=0||typeof a.base64!=="string"||
      a.base64.length!==4*Math.ceil(a.bytes/3)||!/^[a-f0-9]{64}$/.test(a.sha256||""))
     throw Error("Recibo de montagem incompatível.");
+  if(!assemblySame(e.recipe.lighting,request.source.lighting))
+    throw Error("Iluminação do recibo incompatível.");
+  const expectedProfiles=Object.fromEntries(parts.flatMap((p,i)=>Object.hasOwn(p,"material_profile")?
+    [["surface_"+i,p.material_profile]]:[]));
+  if(!assemblySame(e.recipe.materialProfiles??{},expectedProfiles))
+    throw Error("Perfis de material do recibo incompatíveis.");
   for(let i=0;i<parts.length;i++){
     const p=parts[i],r=e.parts[i],n=e.recipe.parts[i],s=p.source;
     const kind=s.shape_boolean?"booleanPrism":s.region?"regionPrism":"polygonSolid";
     const depth=kind==="polygonSolid"?(n.center?.[1]??0):(n.depthCenter??0);
-    if(r.id!==p.id||n.id!==p.id||r.kind!==kind||n.kind!==kind||
+    if(r.id!==p.id||n.id!==p.id||r.kind!==kind||n.kind!==kind||n.material!=="surface_"+i||
        r.depth_center!==p.depth_center||depth!==p.depth_center||n.thickness!==s.thickness||
        r.metrics?.closed_edge_incidence!==true||!Number.isSafeInteger(r.metrics.triangles)||r.metrics.triangles<=0||
        !assemblySame(e.recipe.materials?.[n.material],s.color))
@@ -1741,7 +1756,8 @@ $("foundationAssemblyRemove").addEventListener("click",()=>{
 });
 $("foundationAssemblyClear").addEventListener("click",()=>{
   if(foundationBusy||!foundationAssemblyCaps)return;
-  foundationAssemblyParts=[];foundationAssemblySelected=null;foundationAssemblyClear();foundationAssemblyList();
+  foundationAssemblyParts=[];foundationAssemblySelected=null;assemblyLighting=undefined;
+  assemblyAppearanceLoadLighting();foundationAssemblyClear();foundationAssemblyList();
 });
 for(const id of assemblyCameraIds)$(id).addEventListener("input",foundationAssemblyClear);
 $("foundationAssemblyRender").addEventListener("click",foundationAssemblyRender);
@@ -1791,6 +1807,8 @@ function foundationAssemblyCommitImport(request,result){
   foundationAssemblyParts=foundationClone(request.source.parts);
   foundationAssemblySelected=foundationAssemblyParts.at(-1)?.id??null;
   foundationAssemblyNextId=1;
+  assemblyLighting=request.source.lighting===undefined?undefined:foundationClone(request.source.lighting);
+  assemblyAppearanceLoadLighting();
   $("foundationAssemblyElevation").value=String(camera.elevation);
   $("foundationAssemblySpan").value=String(camera.span);
   for(const [i,id] of ["foundationAssemblyTX","foundationAssemblyTY","foundationAssemblyTZ"].entries())
@@ -1807,9 +1825,8 @@ async function foundationAssemblyImport(restore=false){
     const raw=restore?localStorage.getItem(foundationAssemblyStorageKey()):$("foundationAssemblyImportText").value;
     if(restore&&raw===null)throw Error("Nenhuma cópia local salva.");
     const request=foundationAssemblyParse(raw);
-    // Until appearance controls are integrated, reject rather than lose explicit lighting/profiles.
-    if(Object.hasOwn(request.source,"lighting")||request.source.parts.some(p=>p&&Object.hasOwn(p,"material_profile")))
-      throw Error("Este editor ainda não edita iluminação ou perfis de material da montagem; use a API nativa.");
+    if(assemblyHasAppearance(request.source.parts,request.source.lighting)&&!assemblyAppearanceSupported(cap))
+      throw Error("Servidor sem suporte à aparência desta montagem.");
     foundationMessage("Validando montagem e gerando prévia antes de substituir...");
     const result=await api("foundation-assembly-preview",request);
     check();
@@ -1834,3 +1851,112 @@ $("foundationAssemblyImportFile").addEventListener("change",()=>foundationCall(a
     foundationMessage("Arquivo carregado; valide para substituir a montagem.");
   }finally{field.value="";}
 }));
+
+
+// Native appearance controls: blank means inherit the renderer default, never coerce absent fields.
+let assemblyLighting;
+const assemblyLightSpec={direction:{components:3,range:[-1,1],nonzero:true},ambient:[0,1],
+  diffuse:[0,1],specular:[0,1],shadows:"boolean"};
+const assemblyProfileSpec={roughness:[0,1],metallic:[0,1],emission:[0,1],
+  texture:["plain","grain","weave","marble","stone"],frequency:[.1,100],contrast:[0,.5],
+  saturation:[0,2],rimStrength:[0,1],rimPower:[1,8],shadowAmbient:[0,1],
+  toneSteps:[2,16],mossCoverage:[0,1],mossColor:"RGB8"};
+const assemblyAppearanceLabels={direction:"Direção X, Y, Z",ambient:"Luz ambiente",diffuse:"Luz difusa",
+  specular:"Brilho especular",shadows:"Sombras projetadas",roughness:"Rugosidade",metallic:"Metalicidade",
+  emission:"Emissão",texture:"Textura",frequency:"Frequência",contrast:"Contraste",saturation:"Saturação",
+  rimStrength:"Luz de contorno",rimPower:"Potência do contorno",shadowAmbient:"Escurecimento em sombra",
+  toneSteps:"Níveis tonais",mossCoverage:"Cobertura de musgo",mossColor:"Cor do musgo (#RRGGBB)"};
+function assemblyAppearanceSupported(cap){
+  return !!cap&&cap.optionalAssemblyFields?.includes("lighting")&&cap.optionalPartFields?.includes("material_profile")&&
+    assemblySame(cap.appearance?.lighting,assemblyLightSpec)&&assemblySame(cap.appearance?.materialProfile,assemblyProfileSpec)&&
+    cap.appearance?.opaqueSurfaces===true;
+}
+function assemblyHasAppearance(parts,lighting){
+  return lighting!==undefined||parts.some(p=>p&&Object.hasOwn(p,"material_profile"));
+}
+function assemblyAppearanceRead(raw,spec){
+  const out={};
+  for(const [key,domain] of Object.entries(spec)){
+    const value=raw[key];
+    if(value===undefined||value==="")continue;
+    if(key==="direction"){
+      const xyz=value.split(",").map(s=>s.trim());
+      if(xyz.length!==3||xyz.some(s=>!s||!Number.isFinite(Number(s))||Math.abs(Number(s))>1))
+        throw Error("Direção: informe três componentes entre -1 e 1.");
+      out[key]=xyz.map(Number);
+      if(Math.hypot(...out[key])<1e-10)throw Error("Direção da luz não pode ser nula.");
+    }else if(domain==="boolean"){
+      if(!["true","false"].includes(value))throw Error("Sombras inválidas.");
+      out[key]=value==="true";
+    }else if(domain==="RGB8"){
+      if(!/^#[0-9a-fA-F]{6}$/.test(value))throw Error("Cor de musgo inválida.");
+      out[key]=[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));
+    }else if(key==="texture"){
+      if(!domain.includes(value))throw Error("Textura inválida.");
+      out[key]=value;
+    }else{
+      const n=Number(value);
+      if(!value.trim()||!Number.isFinite(n)||n<domain[0]||n>domain[1]||(key==="toneSteps"&&!Number.isInteger(n)))
+        throw Error("Valor inválido: "+assemblyAppearanceLabels[key]);
+      out[key]=n;
+    }
+  }
+  if((Object.hasOwn(out,"mossCoverage")||Object.hasOwn(out,"mossColor"))&&
+     (out.texture!=="stone"||!Object.hasOwn(out,"mossCoverage")||!Object.hasOwn(out,"mossColor")))
+    throw Error("Musgo exige textura pedra, cobertura e cor.");
+  return out;
+}
+function assemblyAppearanceBuild(id,spec,value){
+  const root=$(id);root.replaceChildren();
+  for(const [key,domain] of Object.entries(spec)){
+    const label=document.createElement("label");
+    label.textContent=assemblyAppearanceLabels[key];
+    let field;
+    if(key==="texture"||domain==="boolean"){
+      field=document.createElement("select");
+      options(field,["",...(key==="texture"?domain:["true","false"])]);
+      field.options[0].textContent="Padrão do motor";
+      if(domain==="boolean"){field.options[1].textContent="Ativar";field.options[2].textContent="Desativar";}
+    }else{
+      field=document.createElement("input");
+      if(key==="direction"||domain==="RGB8"){field.type="text";field.placeholder=key==="direction"?"-.45, -.55, .70":"#287023";}
+      else{field.type="number";field.min=String(domain[0]);field.max=String(domain[1]);field.step=key==="toneSteps"?"1":"any";field.placeholder="Padrão";}
+    }
+    field.dataset.appearanceKey=key;
+    const v=value?.[key];
+    field.value=v===undefined?"":domain==="RGB8"?"#"+v.map(x=>x.toString(16).padStart(2,"0")).join(""):
+      key==="direction"?v.join(", "):String(v);
+    label.append(field);root.append(label);
+  }
+}
+function assemblyAppearanceLoadLighting(){
+  $("foundationAssemblyLightEnabled").checked=assemblyLighting!==undefined;
+  assemblyAppearanceBuild("foundationAssemblyLightControls",assemblyLightSpec,assemblyLighting);
+}
+function assemblyAppearanceLoadProfile(profile){
+  $("foundationAssemblyMaterialEnabled").checked=profile!==undefined;
+  assemblyAppearanceBuild("foundationAssemblyMaterialControls",assemblyProfileSpec,profile);
+}
+function assemblyAppearanceReadForm(id,spec){
+  return assemblyAppearanceRead(Object.fromEntries(Array.from($(id).querySelectorAll("[data-appearance-key]"),
+    el=>[el.dataset.appearanceKey,el.value])),spec);
+}
+function assemblyAppearanceApply(lighting){
+  if(foundationBusy||!assemblyAppearanceSupported(foundationAssemblyCaps))return;
+  if(lighting){
+    assemblyLighting=$("foundationAssemblyLightEnabled").checked?
+      assemblyAppearanceReadForm("foundationAssemblyLightControls",assemblyLightSpec):undefined;
+    assemblyAppearanceLoadLighting();
+  }else{
+    const p=assemblySelected();if(!p)return;
+    const value=$("foundationAssemblyMaterialEnabled").checked?
+      assemblyAppearanceReadForm("foundationAssemblyMaterialControls",assemblyProfileSpec):undefined;
+    if(value===undefined)delete p.material_profile;
+    else p.material_profile=value;
+    assemblyAppearanceLoadProfile(p.material_profile);
+  }
+  foundationAssemblyClear();foundationAssemblyUpdate();
+  foundationMessage("Aparência aplicada; renderize novamente.");
+}
+$("foundationAssemblyLightApply").addEventListener("click",()=>assemblyAction(()=>assemblyAppearanceApply(true)));
+$("foundationAssemblyMaterialApply").addEventListener("click",()=>assemblyAction(()=>assemblyAppearanceApply(false)));

@@ -493,3 +493,19 @@ visuais seguem em 4D.2; por enquanto o importador Flask rejeita pedidos
 com aparência explícita para não descartar parâmetros silenciosamente.
 Seis testes preparados, não executados nesta sessão. Sem CI, deploy,
 treinamento, dependências novas ou promoção.
+
+## Refinamento 4D.2 — controles de aparência
+
+O estúdio negocia os campos nativos de aparência e permite aplicar
+iluminação compartilhada e perfil por peça. Campos vazios herdam
+o padrão, e a opção de perfil explícito diferencia objeto vazio de
+campo ausente. Todos os parâmetros anunciados podem ser editados,
+incluindo musgo e níveis tonais; as regras de intervalo e dependência
+são conferidas no cliente e novamente no servidor ao renderizar.
+Alterar geometria ou ID preserva o perfil, e limpar a montagem
+remove também a iluminação. O pedido, rascunho local, importação
+e exportação preservam iluminação e perfis parciais. O recibo confere
+a correspondência dos perfis surface_N e a iluminação. Servidores
+antigos não habilitam controles e não recebem configurações que não
+suportam. A aparência é aplicada explicitamente antes de renderizar.
+Sem alteração de malha, PBR completo, CI, deploy ou treinamento.

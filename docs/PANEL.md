@@ -331,3 +331,11 @@ Reutiliza os parâmetros do motor nativo, incluindo sombras projetadas
 e texturas procedurais. A malha não muda. Os controles visuais serão
 integrados em 4D.2; o importador atual não substitui montagens com
 esses campos para evitar perda de configurações.
+
+#### Iluminação e materiais no editor (4D.2)
+
+Na montagem, abra Material e acabamento da peça ou Iluminação e sombras
+da cena. Marque a opção explícita, ajuste os campos e aplique.
+Campos vazios mantêm o padrão; desmarcar e aplicar remove a configuração.
+Sombras aumentam o custo de CPU. Os rascunhos e pedidos preservam a
+aparência, e a importação valida a montagem antes de substituir.

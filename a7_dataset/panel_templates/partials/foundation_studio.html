@@ -158,9 +158,29 @@
         <label>Cor sólida <input id="foundationAssemblyColor" type="color" value="#418cd2"></label>
       </div>
       <button id="foundationAssemblyApply" type="button">Aplicar propriedades</button>
+      <details>
+        <summary>Material e acabamento da peça</summary>
+        <fieldset id="foundationAssemblyMaterialFields" disabled>
+          <legend>Perfil de material</legend>
+          <label><input id="foundationAssemblyMaterialEnabled" type="checkbox"> Perfil explícito</label>
+          <div id="foundationAssemblyMaterialControls" class="fields"></div>
+          <p>Campos vazios usam o padrão nativo. Desmarque e aplique para remover o perfil. Musgo exige textura stone, cobertura e cor.</p>
+          <button id="foundationAssemblyMaterialApply" type="button">Aplicar material</button>
+        </fieldset>
+      </details>
     </fieldset>
     <button id="foundationAssemblyRemove" type="button" disabled>Remover peça</button>
     <button id="foundationAssemblyClear" type="button" disabled>Limpar montagem</button>
+    <details>
+      <summary>Iluminação e sombras da cena</summary>
+      <fieldset id="foundationAssemblyLightFields" disabled>
+        <legend>Iluminação compartilhada</legend>
+        <label><input id="foundationAssemblyLightEnabled" type="checkbox"> Iluminação explícita</label>
+        <div id="foundationAssemblyLightControls" class="fields"></div>
+        <p>Campos vazios usam o padrão nativo. Desmarque e aplique para voltar ao padrão. Sombras aumentam o custo de CPU.</p>
+        <button id="foundationAssemblyLightApply" type="button">Aplicar iluminação</button>
+      </fieldset>
+    </details>
     <h3>Câmera compartilhada</h3>
     <div class="fields">
       <label>Elevação (graus) <input id="foundationAssemblyElevation" type="number" min="0" max="90" step="any" value="35"></label>
@@ -175,7 +195,7 @@
     <button id="foundationAssemblyRender" type="button" disabled>Renderizar montagem em quatro direções</button>
     <details>
       <summary>Salvar e recuperar montagem</summary>
-      <p>Salva peças e propriedades aplicadas, câmera e resolução. Não salva PNG ou token. A cópia local permanece neste navegador; exporte JSON para outro dispositivo.</p>
+      <p>Salva peças, aparência aplicada, câmera e resolução. Não salva PNG ou token. A cópia local permanece neste navegador; exporte JSON para outro dispositivo.</p>
       <button id="foundationAssemblySaveLocal" type="button" disabled>Salvar rascunho local</button>
       <button id="foundationAssemblyRestore" type="button" disabled>Validar e recuperar cópia local</button>
       <button id="foundationAssemblySaveFile" type="button" disabled>Baixar rascunho JSON</button>
