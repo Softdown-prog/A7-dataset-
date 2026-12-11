@@ -88,3 +88,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.10: lote 011 implementado, união ortogonal de contornos; 11000 planejados, 6000 confirmados. Próximo: offsets, interseções de curvas, cavidades curvas e suavização. Escala de 50–100 milhões é possibilidade investigativa, não autorização de execução; priorizar cobertura e medição. Sem treino/CI solicitado.
 
 - V0.9.11: lote 012 implementado via offsets, expansão e contração ortogonal exatas. Total 12000 planejados, 6000 confirmados; 007–012 sem recibo. Próximo: interseções de curvas, cavidades curvas e suavização. Sem treino/CI solicitado.
+
+- V0.9.12: lote 013 implementado, contatos Bézier racionais em domínio restrito. 13000 planejados, 6000 confirmados. Próximo: cavidades e recortes curvos, suavização. Sem treino/CI solicitado.

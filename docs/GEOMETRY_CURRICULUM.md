@@ -71,3 +71,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 012 — expansão e contração
 
 [Contrato](GEOMETRY_OFFSETS.md): 1000 exemplos planejados (800/200) de dez cenários de offset ortogonal L-infinito, mudanças de topologia e cavidades. 12000 planejados, 6000 confirmados; 007–012 sem recibo. Workflow manual.
+
+## Lote 013 — interseções Bézier
+
+[Contrato](GEOMETRY_BEZIER_CONTACTS.md): 1000 exemplos planejados (800/200), dez casos de contato, eixo X afim compartilhado e raízes racionais em t=k/16. 13000 planejados, 6000 confirmados; 007–013 sem recibo. Workflow manual.

@@ -51,6 +51,9 @@ def validate(task,params):
     elif task=="offsets":
         from a7_dataset.geometry_offsets import config
         config(params)
+    elif task=="bezier_contacts":
+        from a7_dataset.geometry_bezier_contacts import config
+        config(params)
     elif task=="geometry":
         from a7_dataset.geometry_first import config
         require(set(params)=={"profiles","train_seeds","validation_seeds","count","size"},
@@ -169,6 +172,12 @@ def execute(task,params,out):
         meta=o.build(params,payload)
         checks={s:o.verify(payload,s) for s in o.SPLITS}
         return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
+    if task=="bezier_contacts":
+        from a7_dataset import geometry_bezier_contacts as c
+        payload=out/"corpus"
+        meta=c.build(params,payload)
+        checks={s:c.verify(payload,s) for s in c.SPLITS}
+        return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
     if task=="geometry":
         from a7_dataset import geometry_first as g
         payload=out/"corpus"
@@ -198,6 +207,7 @@ CATALOG={
     "composition":"Generate and verify constrained planar scenes",
     "union_contours":"Generate and verify exact orthogonal union contour lessons",
     "offsets":"Generate and verify exact orthogonal expansion and contraction lessons",
+    "bezier_contacts":"Generate and verify exact rational Bezier graph contacts",
     "geometry":"Generate and verify geometry-first corpus",
     "quality":"Generate existing train-only quality review matrix",
 }

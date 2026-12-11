@@ -295,3 +295,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [União de contornos V0.9.10](docs/GEOMETRY_UNION_CONTOURS.md): lote 011, 1000 exemplos planejados de união ortogonal exata, com cavidades e anéis.
 
 - [Offsets ortogonais V0.9.11](docs/GEOMETRY_OFFSETS.md): lote 012, 1000 exemplos planejados de expansão e contração exatas com kernel quadrado.
+
+- [Contatos Bézier V0.9.12](docs/GEOMETRY_BEZIER_CONTACTS.md): lote 013, 1000 exemplos planejados de interseções racionais em gráficos Bézier.
