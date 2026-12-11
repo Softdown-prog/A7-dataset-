@@ -1,0 +1,45 @@
+"""Explicit, deterministic authoring operations migrated from Asset Forge.
+
+This API does not render, generate corpus rows or modify the asset library.
+"""
+import math
+
+from . import canvas_geometry, region_geometry
+
+SCHEMA = "A7_GEOMETRY_OPERATION_V1"
+REGION_OPERATIONS = (*region_geometry.BOOL, "segment_relation", "circle_boundary_relation")
+
+
+def capabilities():
+    return {"schema": SCHEMA,
+            "endpoint": "/api/v1/geometry-operation",
+            "canvas": list(canvas_geometry.FAMILIES),
+            "region": list(REGION_OPERATIONS),
+            "raster": False}
+
+
+def _finite(value):
+    if isinstance(value, dict):
+        for item in value.values():
+            _finite(item)
+    elif isinstance(value, list):
+        for item in value:
+            _finite(item)
+    elif type(value) in (int, float) and not math.isfinite(value):
+        raise ValueError("nonfinite geometry result")
+
+
+def execute(data):
+    if (not isinstance(data, dict) or set(data) != {"schema", "kernel", "source"}
+            or data["schema"] != SCHEMA or not isinstance(data["source"], dict)):
+        raise ValueError("expected geometry operation envelope")
+    kernel = data["kernel"]
+    if kernel == "canvas":
+        result = canvas_geometry.solve(data["source"])
+    elif kernel == "region":
+        result = region_geometry.solve(data["source"])
+    else:
+        raise ValueError("unsupported geometry kernel")
+    _finite(result)
+    return {"schema": SCHEMA, "kernel": kernel, "result": result,
+            "art_approved": False, "training_approved": False}

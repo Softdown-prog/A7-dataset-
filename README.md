@@ -309,3 +309,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Gerador por blocos V1 e lote 017](docs/GEOMETRY_SHARDS.md): geração retomável, recibos por bloco, auditoria SQLite e dez pictogramas de inventário (1000 exemplos planejados).
 
 - [Catálogo e geração sob demanda V0.9.17](docs/GEOMETRY_CATALOG.md): 18 geradores registrados e lote 018 de 1500 ícones de cajados e bordões.
+
+- [Núcleo geométrico de autoria — migração 01](docs/GEOMETRY_AUTHORING.md): operações Canvas e regiões explícitas via Python/API Flask, independentes de treino.
