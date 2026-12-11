@@ -108,3 +108,7 @@ partition and ID correspondence, moving masks, unchanged legacy export,
 and rejection before writing. Tests not executed in this session; CI skipped.
 Next: original sword/shield integration checks, then comparison boards and
 diagnostics, followed by panel integration and actual visual review.
+
+## Phase 2d.3 — combat and equipment regression tests
+
+Ported all five original integration cases from [the Forge test module](https://github.com/Softdown-prog/A7-forge-2D-/blob/0aba165e8c8e8cbf4c3a8ebf44b26dd12cdb0b44/tools/visitor_forge_2d/tests/test_volume_ik_integration.py) (blob 4ccd1e02c4b1b9397412fac4400a244ec5a000ae). Converted pytest fixtures/assertions to unittest, using an explicit declarative rig, temporary local output and the original numeric tolerances (relative 1e-6, absolute 1e-12, explicit absolute 1e-8 with relative tolerance disabled). Preserved source geometry, animation timelines, expected poses and rigidity assertions. Extended the four-view skinned render case to export actual per-frame part IDs and semantic equipment/clothing masks, comparing saved IDs and every group pixel to the native renderer. Tests use a synthetic fighter, not a game-approved character. No runtime changes, CI, training, deploy or promotion. Test execution and visual review remain pending. Next: review boards and diagnostics export, then Flask integration.
