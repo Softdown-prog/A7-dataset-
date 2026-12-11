@@ -86,3 +86,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.9: lote 010 implementado via worker composition. Currículo inicial de 10 mil planejado; 6000 confirmados, 4000 pendentes. Nova meta indicativa 1–3 milhões, marcos 100 mil/500 mil/1 milhão/2–3 milhões, condicionados a diversidade e ganhos. Próximo: planejador de shards, auditoria e execução autorizada; [plano](DATASET_SCALE.md). Sem treino/CI solicitado.
 
 - V0.9.10: lote 011 implementado, união ortogonal de contornos; 11000 planejados, 6000 confirmados. Próximo: offsets, interseções de curvas, cavidades curvas e suavização. Escala de 50–100 milhões é possibilidade investigativa, não autorização de execução; priorizar cobertura e medição. Sem treino/CI solicitado.
+
+- V0.9.11: lote 012 implementado via offsets, expansão e contração ortogonal exatas. Total 12000 planejados, 6000 confirmados; 007–012 sem recibo. Próximo: interseções de curvas, cavidades curvas e suavização. Sem treino/CI solicitado.

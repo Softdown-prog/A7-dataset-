@@ -128,3 +128,5 @@ A7_RELIEF_CORPUS_V1 / A7_RELIEF_SAMPLE_V1 / A7_HEIGHT_SURFACE_V1: superfícies d
 A7_COMPOSITION_CORPUS_V1 / A7_COMPOSITION_SAMPLE_V1 / A7_CONSTRAINED_SCENE_V1: composição planar com contatos, contenção, simetria e zonas livres, [contrato](GEOMETRY_COMPOSITION.md).
 
 A7_UNION_CONTOUR_CORPUS_V1 / A7_UNION_CONTOUR_SAMPLE_V1 / A7_ORTHOGONAL_UNION_V1: anéis de união ortogonal e cavidades, [contrato](GEOMETRY_UNION_CONTOURS.md).
+
+A7_OFFSET_CORPUS_V1 / A7_OFFSET_SAMPLE_V1 / A7_ORTHOGONAL_OFFSET_V1: expansão e erosão ortogonal regularizadas, [contrato](GEOMETRY_OFFSETS.md).

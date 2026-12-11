@@ -293,3 +293,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Plano de escala](docs/DATASET_SCALE.md): 100 mil a 3 milhões, expansão condicionada a diversidade, auditoria e avaliação.
 
 - [União de contornos V0.9.10](docs/GEOMETRY_UNION_CONTOURS.md): lote 011, 1000 exemplos planejados de união ortogonal exata, com cavidades e anéis.
+
+- [Offsets ortogonais V0.9.11](docs/GEOMETRY_OFFSETS.md): lote 012, 1000 exemplos planejados de expansão e contração exatas com kernel quadrado.

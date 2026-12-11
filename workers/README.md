@@ -41,3 +41,5 @@ Plano curriculum-009: index + relief (1000 lições de rochas e terrenos). Workf
 Plano curriculum-010: index + composition (1000 lições de cenas com restrições). Workflow manual; sem treino.
 
 Plano curriculum-011: index + union_contours (1000 lições de união ortogonal). Workflow manual; sem treino.
+
+Plano curriculum-012: index + offsets (1000 lições de expansão/contração ortogonal). Workflow manual; sem treino.

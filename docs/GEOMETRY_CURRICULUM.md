@@ -67,3 +67,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 011 — união de contornos
 
 [Contrato](GEOMETRY_UNION_CONTOURS.md): 1000 exemplos planejados (800/200) de dez topologias ortogonais, anéis simplificados e cavidades, sem curvas. Total planejado 11000; confirmado 6000, 007–011 sem recibo. Workflow manual.
+
+## Lote 012 — expansão e contração
+
+[Contrato](GEOMETRY_OFFSETS.md): 1000 exemplos planejados (800/200) de dez cenários de offset ortogonal L-infinito, mudanças de topologia e cavidades. 12000 planejados, 6000 confirmados; 007–012 sem recibo. Workflow manual.

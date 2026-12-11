@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "offsets",
+      "task": "offsets",
+      "params": {
+        "schema": "A7_OFFSET_REQUEST_V1",
+        "train_seeds": [
+          12001,
+          12002,
+          12003,
+          12004
+        ],
+        "validation_seeds": [
+          12901
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}
