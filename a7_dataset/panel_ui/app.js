@@ -43,6 +43,12 @@ function showPreview(){
 function setPreview(v){
   last=v;$("recipe").value=JSON.stringify(v.recipe,null,2);
   $("part").replaceChildren(...(v.recipe.parts||[{id:"Superfície"}]).map((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=p.id;return o;}));
+  const labels={image:"Sprite",mask:"Máscara",depth:"Profundidade",normal:"Normais",parts:"Partes visíveis"};
+  options($("map"),["image",...Object.keys(v.maps)]);
+  for(const o of $("map").options){
+    const match=/^part-(\d+)$/.exec(o.value);
+    o.textContent=match?"Máscara visível · "+v.recipe.parts[Number(match[1])-1].id:labels[o.value]||o.value;
+  }
   controls();$("map").value="image";showPreview();
 }
 function bind(id,fn){$(id).addEventListener("click",async()=>{try{await fn();}catch(e){msg(e.message);}});}
@@ -75,7 +81,31 @@ $("map").addEventListener("change",showPreview);
 $("recipe").addEventListener("input",()=>{$("review").textContent="Alteração pendente de validação.";});
 bind("preset",async()=>setPreview(await api("preset",{profile:$("profile").value,family:$("family").value,seed:num("seed"),size:num("size")})));
 bind("validate",async()=>setPreview(await api("preview",{recipe:recipe()})));
-bind("download",async()=>{const v=await api("preview",{recipe:recipe()});setPreview(v);const a=document.createElement("a");const url=URL.createObjectURL(new Blob([JSON.stringify(v.recipe,null,2)],{type:"application/json"}));a.href=url;a.download="recipe-"+v.recipe_sha256.slice(0,12)+".json";a.click();URL.revokeObjectURL(url);});
+function downloadBlob(blob,name){
+  const a=document.createElement("a"),url=URL.createObjectURL(blob);
+  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const jsonBlob=x=>new Blob([JSON.stringify(x,null,2)],{type:"application/json"});
+async function validatedPreview(){
+  const v=await api("preview",{recipe:recipe()});setPreview(v);return v;
+}
+bind("download",async()=>{
+  const v=await validatedPreview();
+  downloadBlob(jsonBlob(v.recipe),"recipe-"+v.recipe_sha256.slice(0,12)+".json");
+});
+bind("downloadPng",async()=>{
+  const key=$("map").value;
+  const v=await validatedPreview(), p=key==="image"?v.image:v.maps[key];
+  if(!p)throw Error("Mapa indisponível na receita validada.");
+  $("map").value=key;showPreview();
+  downloadBlob(new Blob([Uint8Array.from(atob(p.png_base64),c=>c.charCodeAt(0))],{type:"image/png"}),
+    "preview-"+v.recipe_sha256.slice(0,12)+"-"+key+".png");
+});
+bind("downloadPackage",async()=>{
+  const v=await validatedPreview();
+  downloadBlob(jsonBlob({schema:"A7_PANEL_PREVIEW_BUNDLE_V1",...v}),
+    "preview-"+v.recipe_sha256.slice(0,12)+".json");
+});
 async function enqueue(operation,parameters){await api("jobs",{id:$("job").value,request:{operation,parameters}});await refresh();msg("Trabalho enfileirado; execução ainda não iniciada.");}
 bind("generate",async()=>{const profile=$("generationProfile").value,kind=caps.generation_profiles[profile];const p={name:$("dataset").value,kind,profile,seed:num("seed"),size:num("size"),recipes_only:$("recipesOnly").checked};if(kind==="anatomy"||kind==="appearance")p.count=num("count");else Object.assign(p,{train_count:num("count"),validation_count:num("valCount"),test_count:num("testCount")});await enqueue("generate",p);});
 bind("train",async()=>enqueue("train",{dataset:$("dataset").value,run:$("run").value,epochs:num("epochs"),batch_size:num("batch")}));

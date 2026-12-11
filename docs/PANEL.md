@@ -25,3 +25,21 @@ V0.7.4: laboratório de quatro direções e endpoint autenticado /api/v1/directi
 Para o MCP instalado e a consulta de evidências privadas, consulte [MCP.md](MCP.md). A API v1 autenticada do Flask não equivale ao transporte MCP; manter separadas as permissões de leitura e operação.
 
 V0.7.5: POST /api/v1/preview aceita A7_ORGANIC_RECIPE_V1 explícito, com mapa materials/albedo e commands=null. Sem preset ou editor visual dedicado ainda.
+
+### Exportação de uma composição
+
+Use um preset de objetos ou cole uma receita composta válida na área de estúdio.
+A composição continua usando o renderer existente, com ordem de pintura e
+validação de contato, recorte e oclusão. Na resposta de `POST /api/v1/preview`,
+`maps.parts` é o mapa de rótulos visíveis: 0 no fundo, 1..N na ordem de
+`recipe.parts`. Para objetos compostos, `maps.part-1` a `maps.part-N` são
+PNGs binários das regiões **visíveis** de cada peça; não incluem áreas cobertas.
+O PNG e os mapas permanecem no mesmo quadro, sem redimensionamento.
+
+No estúdio, **Baixar PNG selecionado** salva a imagem ou o mapa escolhido.
+**Exportar receita e imagens** salva um JSON `A7_PANEL_PREVIEW_BUNDLE_V1`
+com a receita, o sprite e os mapas em Base64 e seus hashes SHA-256.
+**Exportar receita validada** continua salvando só a receita.
+Todos os downloads revalidam o JSON atual. Nenhum deles adiciona amostras ao
+dataset, enfileira treinamento ou aprova a arte. Esta etapa não cria um preset
+de cajado nem adiciona curvas livres ou soquetes novos ao renderer.

@@ -5,6 +5,8 @@ import os
 import sqlite3
 import unittest
 from pathlib import Path
+from io import BytesIO
+from PIL import Image
 from a7_dataset import panel,job_queue
 from a7_dataset.batch import digest
 
@@ -20,6 +22,44 @@ class PanelTests(unittest.TestCase):
             panel.preset({"profile":"anatomy-v1","family":"long_limbed","seed":729,"size":96})
         with self.assertRaises(ValueError):
             panel.strict_json(b'{"a":1,"a":2}')
+    def test_composed_preview_exports_aligned_visible_part_masks(self):
+        def pixels(png, mode):
+            raw=base64.b64decode(png["png_base64"],validate=True)
+            self.assertEqual(digest(raw),png["sha256"])
+            img=Image.open(BytesIO(raw))
+            self.assertEqual(img.size,(96,96))
+            return img.convert(mode).tobytes()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"library"
+            token="local-test-token-1234567890"
+            client=panel.create_app(root,token).test_client()
+            headers={"Authorization":"Bearer "+token}
+            config={"profile":"objects-v2","family":"sword","seed":729,"size":96}
+            response=client.post("/api/v1/preset",headers=headers,json=config)
+            self.assertEqual(response.status_code,200)
+            result=response.json
+            self.assertFalse(result["training_approved"])
+            self.assertFalse(result["art_approved"])
+            labels=pixels(result["maps"]["parts"],"L")
+            rgba=pixels(result["image"],"RGBA")
+            self.assertEqual(pixels(result["maps"]["mask"],"L"),rgba[3::4])
+            for i,part in enumerate(result["recipe"]["parts"],1):
+                with self.subTest(part=part["id"]):
+                    mask=pixels(result["maps"][f"part-{i}"],"L")
+                    self.assertIn(255,mask)
+                    self.assertEqual(mask,bytes(255 if n==i else 0 for n in labels))
+            self.assertEqual(client.post("/api/v1/preview",headers=headers,
+                json={"recipe":result["recipe"]}).json,result)
+            recipe=result["recipe"]
+            recipe["parts"][-1]["primitive"]["center"]=[.8,-.7]
+            self.assertEqual(client.post("/api/v1/preview",headers=headers,
+                json={"recipe":recipe}).status_code,400)
+            self.assertFalse(root.exists())
+            html=client.get("/").data
+            self.assertIn(b'id="downloadPng"',html)
+            self.assertIn(b'id="downloadPackage"',html)
+
     def test_http_auth_and_explicit_job(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"library"

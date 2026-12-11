@@ -66,7 +66,7 @@ def preset(data):
         _,recipe=recipe_for(seed,index,size,profile)
     return recipe
 
-def preview(data):
+def preview(data, *, visible_part_masks=False):
     if not isinstance(data,dict) or set(data)!={"recipe"} or not isinstance(data["recipe"],dict):
         raise ValueError("expected recipe object")
     recipe=data["recipe"]
@@ -84,7 +84,7 @@ def preview(data):
         commands=encode(recipe)
         recipe=decode(commands)
         png,_=render(recipe)
-        maps=supervision_maps(recipe)
+        maps=supervision_maps(recipe,visible_part_masks=visible_part_masks)
     def payload(raw):
         return {"sha256":digest(raw),"png_base64":base64.b64encode(raw).decode("ascii")}
     return {"recipe":recipe,"recipe_sha256":digest(json_bytes(recipe)),"commands":commands,
@@ -141,9 +141,9 @@ def route(root,method,path,data=None):
         if path=="/api/v1/appearance-inference":
             return appearance_preview(root,data)
         if path=="/api/v1/preset":
-            return preview({"recipe":preset(data)})
+            return preview({"recipe":preset(data)},visible_part_masks=True)
         if path=="/api/v1/preview":
-            return preview(data)
+            return preview(data,visible_part_masks=True)
         if path=="/api/v1/jobs":
             if not isinstance(data,dict) or set(data)!={"id","request"}:
                 raise ValueError("expected id and request")

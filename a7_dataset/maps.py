@@ -9,7 +9,7 @@ def encode(array):
     Image.fromarray(array).save(stream, format="PNG", compress_level=6)
     return stream.getvalue()
 
-def supervision_maps(recipe):
+def supervision_maps(recipe, *, visible_part_masks=False):
     labels = None
     if "parts" in recipe:
         from .composition import assemble
@@ -30,4 +30,7 @@ def supervision_maps(recipe):
     }
     if labels is not None:
         maps["parts"] = encode(labels)
+        if visible_part_masks:
+            for index in range(1, len(recipe["parts"]) + 1):
+                maps[f"part-{index}"] = encode((labels == index).astype(np.uint8) * 255)
     return maps
