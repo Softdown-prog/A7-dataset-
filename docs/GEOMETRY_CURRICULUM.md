@@ -79,3 +79,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 014 — cavidades e recortes curvos
 
 [Contrato](GEOMETRY_CURVED_CUTOUTS.md): 1000 exemplos planejados (800/200), dez arranjos de lentes Bézier disjuntas no eixo X, cavidades e entalhes. 14000 planejados, 6000 confirmados; 007–014 sem recibo. Workflow manual.
+
+## Lote 015 — suavização orgânica
+
+[Contrato](GEOMETRY_SMOOTHING.md): 1000 exemplos planejados (800/200), dez silhuetas esquemáticas, arredondamento seletivo G1 e cantos preservados. 15000 planejados, 6000 confirmados; 007–015 sem recibo. Workflow manual.

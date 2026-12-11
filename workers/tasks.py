@@ -57,6 +57,9 @@ def validate(task,params):
     elif task=="curved_cutouts":
         from a7_dataset.geometry_curved_cutouts import config
         config(params)
+    elif task=="smoothing":
+        from a7_dataset.geometry_smoothing import config
+        config(params)
     elif task=="geometry":
         from a7_dataset.geometry_first import config
         require(set(params)=={"profiles","train_seeds","validation_seeds","count","size"},
@@ -187,6 +190,12 @@ def execute(task,params,out):
         meta=c.build(params,payload)
         checks={s:c.verify(payload,s) for s in c.SPLITS}
         return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
+    if task=="smoothing":
+        from a7_dataset import geometry_smoothing as s
+        payload=out/"corpus"
+        meta=s.build(params,payload)
+        checks={k:s.verify(payload,k) for k in s.SPLITS}
+        return {"count":meta["count"],"splits":checks,"corpus":"corpus/corpus.json"}
     if task=="geometry":
         from a7_dataset import geometry_first as g
         payload=out/"corpus"
@@ -218,6 +227,7 @@ CATALOG={
     "offsets":"Generate and verify exact orthogonal expansion and contraction lessons",
     "bezier_contacts":"Generate and verify exact rational Bezier graph contacts",
     "curved_cutouts":"Generate and verify exact-area Bezier cutouts",
+    "smoothing":"Generate and verify selective quadratic contour smoothing",
     "geometry":"Generate and verify geometry-first corpus",
     "quality":"Generate existing train-only quality review matrix",
 }
