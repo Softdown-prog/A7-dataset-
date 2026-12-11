@@ -1,0 +1,27 @@
+{
+  "schema": "A7_DEV_WORKER_PLAN_V1",
+  "jobs": [
+    {
+      "id": "index",
+      "task": "index",
+      "params": {}
+    },
+    {
+      "id": "vegetation",
+      "task": "vegetation",
+      "params": {
+        "schema": "A7_VEGETATION_REQUEST_V1",
+        "train_seeds": [
+          8001,
+          8002,
+          8003,
+          8004
+        ],
+        "validation_seeds": [
+          9801
+        ],
+        "per_family_per_seed": 20
+      }
+    }
+  ]
+}

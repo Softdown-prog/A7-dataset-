@@ -51,3 +51,7 @@ Dot: preservar contrato, desenvolver próximas etapas em módulos separados, nã
 ## Lote 007 — contornos anatômicos
 
 [Contrato](GEOMETRY_CONTOURS.md): 1000 exemplos planejados (800/200) de caminhos Bézier articulados. Lote 006 confirmado no run 48690964653, artifact 16476309453; total confirmado 6000. Execução do lote 007 pendente, workflow manual; não contar antes de recibo. Sem treino.
+
+## Lote 008 — vegetação
+
+[Contrato](GEOMETRY_VEGETATION.md): 1000 exemplos planejados (800/200), dez hábitos vegetais esquemáticos, raízes, caule, ramificações e folhas fechadas. Lotes 007 e 008 ainda sem recibo; total confirmado 6000. Workflow manual, sem treino.

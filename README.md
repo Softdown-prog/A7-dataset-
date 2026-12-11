@@ -284,3 +284,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Articulação planar V0.9.5](docs/GEOMETRY_ARTICULATION.md): lote 006 de 1000 lições de esqueletos e poses, sem imagens.
 
 - [Contornos articulados V0.9.6](docs/GEOMETRY_CONTOURS.md): lote 007 de 1000 exemplos planejados de curvas fechadas ligadas a esqueletos.
+
+- [Vegetação hierárquica V0.9.7](docs/GEOMETRY_VEGETATION.md): lote 008 de 1000 exemplos planejados de raízes, troncos, ramos e folhas, sem imagens.
