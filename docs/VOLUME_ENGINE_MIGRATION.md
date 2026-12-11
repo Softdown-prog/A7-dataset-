@@ -51,3 +51,13 @@ Imported the original wizard V03 rigged recipe and walk clip plus the abyssal pi
 ## Phase 2c.1 — existing mathematical tests
 
 Converted the five previously imported pytest modules to native unittest.TestCase methods, with subTest for parameterized inputs. Original test data, negative cases, and numeric tolerance semantics are retained (default relative 1e-6, absolute 1e-12; explicit absolute tolerance disables the relative default). No new test dependency. No runtime engine, source assets or infrastructure changed. These tests were not executed in this session; CI intentionally skipped. Next: migrate original rig/contact/walking integration tests before renderer integration.
+
+## Phase 2c.2 — original gait and equipment integration checks
+
+Ported from [Forge snapshot 0aba165e8c8e8cbf4c3a8ebf44b26dd12cdb0b44](https://github.com/Softdown-prog/A7-forge-2D-/tree/0aba165e8c8e8cbf4c3a8ebf44b26dd12cdb0b44/tools/visitor_forge_2d):
+
+- `tests/test_volume_foot_ik.py` (source blob 69fb4bde454df0a942df12286a53308fc4ded70b): nine foot-planning methods and four pirate integration methods; adapted imports and fixture paths, replaced the catalog with explicit declarative rig compilation. Original assertions and thresholds preserved.
+- `tests/test_wizard_walk_ik.py` (source blob d70b7f8b99c12248a58a2c6175c3b3224d5ccebb): original walking test converted to unittest, explicit absolute tolerances retained. Foot residual and penetration metrics remain diagnostics, not approval thresholds.
+- `examples/volume_engine/abyssal_pirate/volume_ik_pilot.py` (source blob 510500a7a53a11f5ffb0b97d11f8619eacf2d904): original FK/IK comparison recipe builder, preserved without its CLI, which depends on the still-unmigrated animation review/export layer. No changes to the original JSON.
+
+These 14 test methods cover support, ground clearance, continuity, rigid equipment and limb lengths. They were not executed in this session. No CI, training or promotion. Additional sword/shield integration and renderer-specific suites depend on the export layer and will be handled separately; do not interpret this as complete upstream test parity. Next: renderer/animation export dependencies and visual review.
