@@ -268,3 +268,5 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Cobertura de bordas V0.8.7](docs/EDGE_COVERAGE_REVIEW.md): supersampling isolado, núcleo preservado e mapas nativos separados.
 
 - [Geometria primeiro V0.8.8](docs/GEOMETRY_FIRST.md): comandos JSON sem render RGB, 19 famílias e replay para fase visual posterior.
+
+- [Currículo geométrico original V0.8.9](docs/GEOMETRY_CURRICULUM.md): primeiro lote de 1.000 programas Canvas 2D solicitado via Actions, sem imagens.

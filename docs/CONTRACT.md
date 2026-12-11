@@ -104,3 +104,5 @@ A7_ROCK_FINISH_RECIPE_V1 / A7_ROCK_FINISH_REVIEW_V1: refinamento de rochas train
 A7_EDGE_COVERAGE_RECIPE_V1 / A7_EDGE_COVERAGE_REVIEW_V1: cobertura visual separada da supervisão nativa, [contrato](EDGE_COVERAGE_REVIEW.md).
 
 A7_GEOMETRY_FIRST_CORPUS_V1 / A7_GEOMETRY_FIRST_SAMPLE_V1 / A7_GEOMETRY_PROGRAM_V1: comandos geométricos sem RGB, [contrato](GEOMETRY_FIRST.md).
+
+A7_FOUNDATION_CORPUS_V1 / A7_FOUNDATION_SAMPLE_V1 / A7_CANVAS_GEOMETRY_V1: fundamentos geométricos normalizados, [contrato](GEOMETRY_CURRICULUM.md).

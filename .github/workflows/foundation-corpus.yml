@@ -1,0 +1,31 @@
+name: Geometry foundations corpus
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'requests/foundation/terrania-foundations-001.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate generator
+        run: python -m unittest discover -s tests -p test_foundation_geometry.py -v
+      - name: Build explicitly requested original corpus
+        run: |
+          python -m a7_dataset.foundation_geometry build --request requests/foundation/terrania-foundations-001.json --output out/foundations
+          python -m a7_dataset.foundation_geometry verify --corpus out/foundations --split train
+          python -m a7_dataset.foundation_geometry verify --corpus out/foundations --split validation
+          git rev-parse HEAD > out/foundations/generator-revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrania-foundations-001-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/foundations/
+          if-no-files-found: error
+          retention-days: 30

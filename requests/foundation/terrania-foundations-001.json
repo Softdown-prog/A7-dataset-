@@ -1,0 +1,13 @@
+{
+  "schema": "A7_FOUNDATION_REQUEST_V1",
+  "train_seeds": [
+    1001,
+    1002,
+    1003,
+    1004
+  ],
+  "validation_seeds": [
+    9001
+  ],
+  "per_family_per_seed": 20
+}
