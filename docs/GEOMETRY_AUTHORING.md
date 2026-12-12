@@ -528,3 +528,19 @@ confere recibos, exporta relatório JSON com hashes e pedido, e
 invalida a comparação ao alterar propriedades aplicadas.
 Não há promoção, alteração de geometria ou persistência no servidor.
 Cinco testes escritos; validação funcional pendente na VPS.
+
+## Refinamento 4D.4 — presets de aparência
+
+Catálogo A7_FOUNDATION_APPEARANCE_PRESETS_V1 anunciado em
+foundation_assembly.presets. Seis opções de iluminação e oito de material,
+originais e validadas pelo contrato nativo. Cada item tem id, label e values.
+Aplicar um preset substitui apenas a aparência correspondente (cena ou
+peça selecionada), sem modificar RGB base, câmera, geometria ou outras
+peças. Os campos permanecem editáveis; o pedido guarda somente valores
+expandidos, nunca dependência do ID do preset. Rascunhos e comparação 4D.3
+continuam usando o mesmo contrato. Cliente sem catálogo compatível mantém
+a edição manual. Não aplica ao selecionar, não renderiza automaticamente.
+Luz nativa não tem temperatura de cor; emissão não ilumina outras peças.
+Presets são pontos de partida, não resultados artísticos homologados.
+Sem persistência de presets personalizados nesta etapa.
+Três testes Python escritos, execução pendente na VPS; sem CI/deploy.

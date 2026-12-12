@@ -21,9 +21,10 @@ PART_FIELDS=("id","depth_center","source")
 
 
 def capabilities():
-    from . import foundation_appearance_comparison
+    from . import foundation_appearance_comparison, foundation_appearance_presets
     source=extrusion.capabilities()
-    return {"comparison":foundation_appearance_comparison.capabilities(),"contract":CONTRACT,"previewContract":PREVIEW,
+    return {"presets":foundation_appearance_presets.capabilities(),
+            "comparison":foundation_appearance_comparison.capabilities(),"contract":CONTRACT,"previewContract":PREVIEW,
             "endpoint":"foundation-assembly-preview","recipeContract":"A7_VOLUMETRIC_V1",
             "partFields":list(PART_FIELDS),"sourceFields":[x for x in extrusion.SOURCE_FIELDS if x!="camera"],
             "optionalAssemblyFields":["lighting"],"optionalPartFields":["material_profile"],

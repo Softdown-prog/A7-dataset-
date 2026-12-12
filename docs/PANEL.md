@@ -347,3 +347,11 @@ Os dois atlas usam a mesma malha e câmera; o padrão omite apenas
 a aparência explícita. O relatório verifica alpha idêntico e diferenças
 RGB nos pixels totalmente opacos, por direção. Exporte o relatório
 JSON para reproduzir a comparação; não é aprovação artística.
+
+#### Presets de iluminação e material (4D.4)
+
+Escolha um preset e clique Aplicar. A configuração expande os parâmetros
+nos controles existentes; ajuste e aplique manualmente se desejar.
+Renderize ou compare com o padrão quando pronto. Os rascunhos salvam
+valores explícitos, não IDs de preset. Nenhuma alteração de cor base ou
+geometria. Catálogo incompatível desabilita apenas os presets.

@@ -162,6 +162,9 @@
         <summary>Material e acabamento da peça</summary>
         <fieldset id="foundationAssemblyMaterialFields" disabled>
           <legend>Perfil de material</legend>
+          <label>Preset de material <select id="foundationAssemblyMaterialPreset" disabled></select></label>
+          <button id="foundationAssemblyMaterialPresetApply" type="button" disabled>Aplicar preset à peça</button>
+          <p>Substitui o perfil aplicado; os campos continuam editáveis. Não modifica a cor base.</p>
           <label><input id="foundationAssemblyMaterialEnabled" type="checkbox"> Perfil explícito</label>
           <div id="foundationAssemblyMaterialControls" class="fields"></div>
           <p>Campos vazios usam o padrão nativo. Desmarque e aplique para remover o perfil. Musgo exige textura stone, cobertura e cor.</p>
@@ -175,6 +178,9 @@
       <summary>Iluminação e sombras da cena</summary>
       <fieldset id="foundationAssemblyLightFields" disabled>
         <legend>Iluminação compartilhada</legend>
+        <label>Preset de iluminação <select id="foundationAssemblyLightPreset" disabled></select></label>
+        <button id="foundationAssemblyLightPresetApply" type="button" disabled>Aplicar preset de luz</button>
+        <p>Substitui a iluminação aplicada. Não renderiza automaticamente.</p>
         <label><input id="foundationAssemblyLightEnabled" type="checkbox"> Iluminação explícita</label>
         <div id="foundationAssemblyLightControls" class="fields"></div>
         <p>Campos vazios usam o padrão nativo. Desmarque e aplique para voltar ao padrão. Sombras aumentam o custo de CPU.</p>

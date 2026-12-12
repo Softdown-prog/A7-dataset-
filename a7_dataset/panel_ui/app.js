@@ -1582,6 +1582,7 @@ function foundationAssemblyConfigure(cap){
     ss.value=cap.supersamples.map(String).includes(previous)?previous:String(cap.supersamples[0]);
   }
   assemblyAppearanceLoadLighting();
+  assemblyPresetConfigure();
   foundationAssemblyList();
 }
 function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
@@ -2038,3 +2039,73 @@ $("foundationAppearanceReport").addEventListener("click",()=>{
     status:r.status,art_approved:false,training_approved:false,runtime_promotion:false};
   downloadBlob(jsonBlob(report),"appearance-comparison-"+r.applied.assembly.recipe_sha256.slice(0,12)+".json");
 });
+
+
+// Catalog presets are expanded into the existing editable appearance fields.
+function assemblyPresetOptions(cap,kind){
+  if(!assemblyAppearanceSupported(cap)||cap.presets?.contract!=="A7_FOUNDATION_APPEARANCE_PRESETS_V1"||
+     !["lighting","material"].includes(kind))return [];
+  const entries=cap.presets[kind],spec=kind==="lighting"?assemblyLightSpec:assemblyProfileSpec;
+  if(!Array.isArray(entries)||!entries.length||entries.length>64)return [];
+  const ids=new Set();
+  try{
+    for(const e of entries){
+      if(!e||typeof e.id!=="string"||!/^[a-z][a-z0-9_]{0,63}$/.test(e.id)||ids.has(e.id)||
+         typeof e.label!=="string"||!e.label.trim()||e.label.length>100||
+         !e.values||typeof e.values!=="object"||Array.isArray(e.values)||
+         Object.keys(e.values).some(k=>!Object.hasOwn(spec,k)))return [];
+      ids.add(e.id);
+      const raw=Object.fromEntries(Object.entries(e.values).map(([k,v])=>{
+        if(k==="mossColor"){
+          if(!Array.isArray(v)||v.length!==3||v.some(n=>!Number.isInteger(n)||n<0||n>255))throw Error("RGB");
+          return [k,"#"+v.map(n=>n.toString(16).padStart(2,"0")).join("")];
+        }
+        return [k,Array.isArray(v)?v.join(","):String(v)];
+      }));
+      if(!assemblySame(assemblyAppearanceRead(raw,spec),e.values))return [];
+    }
+  }catch{return [];}
+  return entries;
+}
+function assemblyPresetControls(kind){
+  const prefix=kind==="lighting"?"foundationAssemblyLightPreset":"foundationAssemblyMaterialPreset";
+  return [$(prefix),$(prefix+"Apply")];
+}
+function assemblyPresetUpdate(kind){
+  const [select,button]=assemblyPresetControls(kind);
+  const entries=assemblyPresetOptions(foundationAssemblyCaps,kind);
+  select.disabled=!entries.length;
+  button.disabled=!entries.some(p=>p.id===select.value);
+}
+function assemblyPresetConfigure(){
+  for(const kind of ["lighting","material"]){
+    const [select]=assemblyPresetControls(kind),entries=assemblyPresetOptions(foundationAssemblyCaps,kind);
+    options(select,["",...entries.map(p=>p.id)]);
+    select.options[0].textContent=entries.length?"Escolher preset":"Presets indisponíveis";
+    for(let i=0;i<entries.length;i++)select.options[i+1].textContent=entries[i].label;
+    assemblyPresetUpdate(kind);
+  }
+}
+function assemblyPresetApply(kind){
+  if(foundationBusy)return;
+  const [select]=assemblyPresetControls(kind);
+  const preset=assemblyPresetOptions(foundationAssemblyCaps,kind).find(p=>p.id===select.value);
+  if(!preset||(kind==="material"&&!assemblySelected()))return;
+  const lighting=kind==="lighting",values=foundationClone(preset.values);
+  // Reuse the regular application path; the recipe never stores a preset identifier.
+  if(lighting){
+    $("foundationAssemblyLightEnabled").checked=true;
+    assemblyAppearanceBuild("foundationAssemblyLightControls",assemblyLightSpec,values);
+  }else{
+    $("foundationAssemblyMaterialEnabled").checked=true;
+    assemblyAppearanceBuild("foundationAssemblyMaterialControls",assemblyProfileSpec,values);
+  }
+  assemblyAppearanceApply(lighting);
+  select.value="";assemblyPresetUpdate(kind);
+  foundationMessage("Preset aplicado: "+preset.label+". Ajuste os campos e renderize quando quiser.");
+}
+for(const kind of ["lighting","material"]){
+  const [select,button]=assemblyPresetControls(kind);
+  select.addEventListener("change",()=>assemblyPresetUpdate(kind));
+  button.addEventListener("click",()=>assemblyAction(()=>assemblyPresetApply(kind)));
+}
