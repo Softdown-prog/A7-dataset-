@@ -6,7 +6,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from . import drawing_lab as dl, drawing_sessions as ds, drawing_volume, drawing_organic, drawing_chain, drawing_lighting, drawing_material, drawing_wear, drawing_slime, drawing_drip, drawing_water, drawing_smoke, drawing_fire
+from . import drawing_lab as dl, drawing_sessions as ds, drawing_volume, drawing_organic, drawing_chain, drawing_lighting, drawing_material, drawing_wear, drawing_slime, drawing_drip, drawing_water, drawing_smoke, drawing_fire, drawing_sword_trail
 
 SCHEMA="A7_DRAWING_JOB_V1"
 
@@ -58,7 +58,8 @@ def validate(data):
            "drip_static":{"id","expected_revision","recipe","note"},
            "water_static":{"id","expected_revision","recipe","note"},
            "smoke_static":{"id","expected_revision","recipe","note"},
-           "fire_static":{"id","expected_revision","recipe","note"}}
+           "fire_static":{"id","expected_revision","recipe","note"},
+           "sword_trail_static":{"id","expected_revision","recipe","note"}}
     kind=data["kind"]
     if not isinstance(kind,str) or kind not in kinds or not isinstance(p,dict) or set(p)!=kinds[kind]:
         raise ValueError("invalid drawing job")
@@ -87,6 +88,8 @@ def validate(data):
         drawing_smoke.parameters(p["recipe"])
     if kind=="fire_static":
         drawing_fire.parameters(p["recipe"])
+    if kind=="sword_trail_static":
+        drawing_sword_trail.parameters(p["recipe"])
     if kind=="extrude_layer":
         ds.checked_id(p["layer_id"])
         ds.checked_id(p["prefix"])
@@ -157,7 +160,7 @@ def execute(root,ident,kind,p):
         scene=ds.read_version(root,p["id"],p["revision"])["scene"]
         preview=dl.preview({"scene":scene})
         return {"id":p["id"],"revision":p["revision"],**preview}
-    if kind in ("extrude_layer","organic_tube","articulated_chain","projected_shadow","specular_spot","material_pass","wear_pass","slime_static","drip_static","water_static","smoke_static","fire_static"):
+    if kind in ("extrude_layer","organic_tube","articulated_chain","projected_shadow","specular_spot","material_pass","wear_pass","slime_static","drip_static","water_static","smoke_static","fire_static","sword_trail_static"):
         scene=ds.read_version(root,p["id"],p["expected_revision"])["scene"]
         if kind=="extrude_layer":
             ops=drawing_volume.plan(scene,p["layer_id"],p["offset"],p["light"],p["prefix"])
@@ -179,6 +182,8 @@ def execute(root,ident,kind,p):
             ops=drawing_smoke.plan(scene,p["recipe"])
         elif kind=="fire_static":
             ops=drawing_fire.plan(scene,p["recipe"])
+        elif kind=="sword_trail_static":
+            ops=drawing_sword_trail.plan(scene,p["recipe"])
         else:
             ops=drawing_lighting.plan(scene,kind,p["recipe"])
         return ds.apply_operations(root,{"id":p["id"],"expected_revision":p["expected_revision"],

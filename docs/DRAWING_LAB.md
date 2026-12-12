@@ -235,3 +235,14 @@ Job fire_static, payload id, expected_revision, recipe e note. Receita A7_DRAWIN
 ```
 
 Controle artístico estático, não temperatura em kelvin, combustão, emissive map, luz sobre outras camadas, advecção, partículas animadas ou simulação física. A composição source-over pode aumentar alpha no núcleo. As brasas são estáticas e separadas intencionalmente; a altura nominal não inclui brasas ou arco inferior. Não promete continuidade temporal nem qualidade artística aprovada. A geometria original permanece intacta; IDs duplicados ou orçamento de cena excedido rejeitam o job inteiro. Exportação PNG RGBA/TS, histórico e idempotência existentes. Catálogo anuncia cinco famílias naturais experimentais estáticas; rastro, projétil e orbe permanecem planejados. Testes escritos, homologação visual e benchmark pendentes. Sem novas dependências ou ativação de produção.
+
+
+## Rastro de espada estático experimental (etapa 22)
+
+Job sword_trail_static, payload id, expected_revision, recipe e note. Receita A7_DRAWING_SWORD_TRAIL_V1: prefix (ID até 40 caracteres), path {center:[x,y],radius:8–256 px,start_deg:-360–360,sweep_deg: magnitude 10–170 graus}, width [largura total da cauda, largura total da frente] (cada uma 0,5–64 px e <= radius), color #RRGGBB, opacity, fade e glow (0–1). Ângulos crescem no sentido horário visual (Y para baixo); sweep negativo inverte a direção. O arco usa 32 amostras por lado, com interpolação suave de largura, raio interno positivo e uma faixa poligonal fechada de 64 pontos. Fade=1 reduz a opacidade da cauda a zero no início do gradiente; a aproximação é linear na corda entre os extremos, não por comprimento de arco. Glow adiciona um núcleo estreito recortado à faixa; glow=0 gera apenas o corpo. Núcleo e corpo têm alpha independente e composição source-over, não aditiva. Não cria halo externo.
+
+```json
+{"id":"slash-001","kind":"sword_trail_static","payload":{"id":"knight","expected_revision":1,"recipe":{"schema":"A7_DRAWING_SWORD_TRAIL_V1","prefix":"slash","path":{"center":[48,48],"radius":28,"start_deg":-110,"sweep_deg":145},"width":[1,12],"color":"#79bdff","opacity":0.85,"fade":1,"glow":0.8},"note":"Revisar rastro de ataque"}}
+```
+
+Até duas camadas e duas operações add; grupo prefix, IDs prefix_body e prefix_core. Sem semente: geometria é completamente determinada pela receita. O centro é a referência artística do movimento, não uma articulação vinculada automaticamente. Os limites de coordenadas, IDs e camadas continuam válidos. A aproximação de gradiente pode deixar alpha diferente entre as bordas radiais nas extremidades. Não há curva arbitrária, animação, duração, hitbox, colisão, acoplamento ao esqueleto nem efeito emissivo sobre objetos vizinhos. Exportação PNG RGBA/TS, histórico e recibos existentes. Catálogo anuncia seis famílias experimentais estáticas; projétil e orbe ainda planejados. Sem novas dependências, deploy ou treinamento. Testes preparados; revisão visual e benchmark pendentes.
