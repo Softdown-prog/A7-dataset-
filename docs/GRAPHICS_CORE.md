@@ -76,3 +76,5 @@ Primeiro adaptador de passes disponível no motor analítico legado: [A7_RENDER_
 ## Superfícies para render passes
 
 [A7_GRAPHICS_SURFACES_V1](GRAPHICS_SURFACES.md) adiciona declarações independentes à cena vetorial sem alterar o contrato V1. O backend calcula mapas alinhados de pigmento, normal, altura, emissão e IDs a partir da geometria e propriedades autorais, não dos pixels iluminados. API experimental; UI e integração com encaixes pendentes.
+
+O contrato A7_GRAPHICS_SURFACES_V2 adiciona relevos analíticos locais (domo, dobra e ondulação), com normais por derivadas e exemplo de túnica; ver [superfícies](GRAPHICS_SURFACES.md). V1 continua disponível.

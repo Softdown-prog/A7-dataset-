@@ -112,3 +112,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Render passes animados: intervalo de profundidade por clip, captura por pose real em quatro direções, manifesto de alinhamento e exportação incremental CLI; API de prévia de frame. [Contrato](RENDER_PASSES_V1.md). Sem CI/treino/deploy; atlas físico, UI/ZIP e homologação pendentes.
 
 - Graphics Core: contrato opt-in de superfícies vetoriais opacas com pigmento explícito, relevo planar, emissão e máscaras semânticas, API de passes Skia. [Documentação](GRAPHICS_SURFACES.md). Sem CI, treino ou deploy; relevo curvo, UI/ZIP, atlas e homologação pendentes.
+
+- Graphics Core V2: relevo curvo analítico, dobras e ondulações locais por camada, derivadas exatas para normal maps e exemplo de túnica. [Contrato](GRAPHICS_SURFACES.md). V1 preservado, sem CI, treino, deploy ou homologação. Próximo: texturas intrínsecas de materiais e iluminação diagnóstica.

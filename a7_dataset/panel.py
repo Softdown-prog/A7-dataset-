@@ -156,6 +156,9 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path=="/api/v1/graphics-relief-example":
+            from .graphics_core.surface_passes import relief_example
+            return relief_example()
         if path=="/api/v1/graphics-surface-example":
             from .graphics_core.surface_passes import example
             return example()

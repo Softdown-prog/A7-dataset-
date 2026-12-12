@@ -16,9 +16,11 @@ from .. import __version__
 from ..batch import digest, json_bytes
 from ..maps import encode
 from ..render_passes import SCHEMA as PASS_SCHEMA, CHANNELS
-from . import scene as contract, skia_backend
+from . import scene as contract, skia_backend, surface_relief
 
 SCHEMA = "A7_GRAPHICS_SURFACES_V1"
+RELIEF_SCHEMA = "A7_GRAPHICS_SURFACES_V2"
+RELIEF_BACKEND = "skia-authored-surface-v2"
 BACKEND = "skia-authored-surface-v1"
 GROUPS = ("regions", "clothing", "equipment")
 
@@ -33,6 +35,9 @@ def capabilities():
             "exampleEndpoint": "/api/v1/graphics-surface-example",
             "available": version is not None, "skiaVersion": version,
             "sizeRange": [32,1024], "heightModel": "plane",
+            "supportedSchemas": [SCHEMA,RELIEF_SCHEMA],
+            "reliefExampleEndpoint": "/api/v1/graphics-relief-example",
+            "reliefModels": list(surface_relief.KINDS), "maxReliefTerms": surface_relief.MAX_TERMS,
             "unavailable": ["camera_depth"], "persistent": False, "training": False}
 
 
@@ -54,7 +59,7 @@ def _rgb(value):
 
 def validate(request):
     contract.fields(request,("schema","scene","height_range","surfaces"))
-    contract.require(request["schema"]==SCHEMA,"invalid surface contract")
+    contract.require(request["schema"] in (SCHEMA,RELIEF_SCHEMA),"invalid surface contract")
     scene = contract.validate(request["scene"])
     interval = request["height_range"]
     contract.require(isinstance(interval,list) and len(interval)==2,"expected height_range")
@@ -77,14 +82,17 @@ def validate(request):
                 _opaque(original)
                 _opaque(pigment)
         height = spec["height"]
-        contract.fields(height,("offset","gradient"))
-        offset = contract.number(height["offset"],-10,10)
-        grad = height["gradient"]
-        contract.require(isinstance(grad,list) and len(grad)==2,"invalid height gradient")
-        dx,dy = [contract.number(v,-10,10) for v in grad]
-        # Bound the entire canvas, so no visible sample is silently clipped.
-        contract.require(all(lo<=offset+dx*x+dy*y<=hi for x in (0,1) for y in (0,1)),
-                         "height plane exceeds declared range")
+        if request["schema"] == RELIEF_SCHEMA:
+            surface_relief.validate(height,(lo,hi))
+        else:
+            contract.fields(height,("offset","gradient"))
+            offset = contract.number(height["offset"],-10,10)
+            grad = height["gradient"]
+            contract.require(isinstance(grad,list) and len(grad)==2,"invalid height gradient")
+            dx,dy = [contract.number(v,-10,10) for v in grad]
+            # Bound the entire canvas, so no visible sample is silently clipped.
+            contract.require(all(lo<=offset+dx*x+dy*y<=hi for x in (0,1) for y in (0,1)),
+                             "height plane exceeds declared range")
         emission = spec["emission"]
         contract.fields(emission,("rgb","strength"))
         _rgb(emission["rgb"])
@@ -107,6 +115,7 @@ def build(request):
     validate(request)
     scene,surfaces = request["scene"],request["surfaces"]
     size = scene["size"]
+    curved = request["schema"] == RELIEF_SCHEMA
     lo,hi = request["height_range"]
     skia = skia_backend.load()
     beauty = Image.new("RGBA",(size,size))
@@ -151,12 +160,21 @@ def build(request):
         ids[chosen] = code
         material_ids[chosen] = material
         height = spec["height"]
-        dx,dy = height["gradient"]
-        z = height["offset"] + dx*axis[None,:] + dy*axis[:,None]
-        height_map[chosen] = np.rint(np.clip((z[chosen]-lo)/(hi-lo),0,1)*65535).astype(np.uint16)
-        n = np.asarray([-dx,-dy,1.])
-        n /= np.linalg.norm(n)
-        normals[chosen,:3] = np.rint((n+1)*127.5).astype(np.uint8)
+        if curved:
+            # Evaluate only winning pixels; no full-scene field for each term.
+            ys,xs = np.nonzero(chosen)
+            z,zx,zy = surface_relief.evaluate(height,axis[xs],axis[ys])
+            if np.any(z<lo-1e-10) or np.any(z>hi+1e-10):
+                raise ValueError("sampled relief exceeds validated interval")
+            height_map[chosen] = np.rint(np.clip((z-lo)/(hi-lo),0,1)*65535).astype(np.uint16)
+            normals[chosen,:3] = surface_relief.normal_bytes(zx,zy)
+        else:
+            dx,dy = height["gradient"]
+            z = height["offset"] + dx*axis[None,:] + dy*axis[:,None]
+            height_map[chosen] = np.rint(np.clip((z[chosen]-lo)/(hi-lo),0,1)*65535).astype(np.uint16)
+            n = np.asarray([-dx,-dy,1.])
+            n /= np.linalg.norm(n)
+            normals[chosen,:3] = np.rint((n+1)*127.5).astype(np.uint8)
     coverage = np.array(beauty.getchannel("A"))
     if not np.array_equal(ids>0,coverage>0):
         raise ValueError("surface ownership mismatch")
@@ -171,7 +189,7 @@ def build(request):
     payloads = {key:encode(value) for key,value in arrays.items()}
     for image in (beauty,albedo,emission):
         image.close()
-    manifest = {"schema":PASS_SCHEMA,"backend":BACKEND,
+    manifest = {"schema":PASS_SCHEMA,"backend":RELIEF_BACKEND if curved else BACKEND,
                 "environment":{"generator":__version__,"python":platform.python_version(),
                                "numpy":np.__version__,"pillow":PIL.__version__,"skia":skia.__version__},
                 "recipe_sha256":digest(json_bytes(request)),
@@ -181,7 +199,7 @@ def build(request):
                 "coverage":"antialiased_opaque_paths",
                 "ownership":"largest_visible_source_over_contribution_front_tie",
                 "normal":{"space":"projected_canvas","axes":["right","down","toward_camera"],
-                          "encoding":"(n+1)/2","source":"declared_height_plane"},
+                          "encoding":"(n+1)/2","source":"analytic_relief_derivatives" if curved else "declared_height_plane"},
                 "height":{"range":[lo,hi],"units":"normalized_canvas","encoding":"uint16_unorm",
                           "meaning":"authored_local_relief_not_camera_depth"},
                 "emission":{"source":"declared_tint_times_linear_strength",
@@ -189,6 +207,9 @@ def build(request):
                 "parts":parts,"materials":[{"name":n,"code":c} for n,c in materials.items()],
                 "mask_groups":groups,"status":"review_required","art_approved":False,
                 "training_approved":False,"runtime_promotion":False,"channels":{}}
+    if curved:
+        manifest["surface_schema"] = RELIEF_SCHEMA
+        manifest["height"]["model"] = "plane_plus_compact_relief"
     for key,(fmt,space) in CHANNELS.items():
         entry = {"available":key in payloads,"format":fmt,"color_space":space}
         if key in payloads:
@@ -229,3 +250,41 @@ def example():
                         "gem_left":surface("crystal",[38,155,180],.15,[.5,0],0,"shield"),
                         "gem_right":surface("crystal",[38,155,180],.65,[-.5,0],0,"shield"),
                         "rune":surface("magic",[130,205,200],.5,[0,0],.8,"enchantment")}}
+
+
+def relief_example():
+    """Original garment study; painted beauty stays independent from relief."""
+    from .examples import layer, solid, linear
+    tunic = [["M",.34,.16],["Q",.5,.23,.66,.16],["L",.9,.32],
+             ["L",.78,.48],["L",.68,.42],["Q",.68,.67,.79,.88],
+             ["Q",.5,.96,.21,.88],["Q",.32,.67,.32,.42],
+             ["L",.22,.48],["L",.1,.32],["Z"]]
+    belt = [["M",.32,.54],["Q",.5,.57,.68,.54],["L",.69,.61],
+            ["Q",.5,.64,.31,.61],["Z"]]
+    clasp = [["M",.5,.53],["Q",.56,.53,.56,.59],["Q",.56,.65,.5,.65],
+             ["Q",.44,.65,.44,.59],["Q",.44,.53,.5,.53],["Z"]]
+    layers = [layer("cloth",tunic,linear([.1,.2],[.85,.9],[[142,63,76,255],[69,25,46,255]])),
+              layer("belt",belt,solid(74,45,36)),
+              layer("clasp",clasp,solid(201,158,73))]
+    def term(kind,center,radii,angle,amplitude,frequency=None):
+        value = {"kind":kind,"center":center,"radii":radii,
+                 "angle_deg":angle,"amplitude":amplitude}
+        if frequency is not None:
+            value.update(frequency=frequency,phase=0)
+        return value
+    def surface(material,rgb,offset,terms,group):
+        return {"material":material,"albedo_fill":solid(*rgb),"albedo_stroke":None,
+                "height":{"offset":offset,"gradient":[0,0],"relief":terms},
+                "emission":{"rgb":[0,0,0],"strength":0},"groups":group}
+    return {"schema":RELIEF_SCHEMA,"scene":{"schema":contract.SCHEMA,"size":256,"layers":layers},
+            "height_range":[0,1],"surfaces":{
+                "cloth":surface("fabric",[117,40,60],.30,[
+                    term("dome",[.5,.38],[.28,.35],0,.10),
+                    term("fold",[.5,.73],[.27,.25],0,.045,2),
+                    term("fold",[.25,.33],[.13,.12],35,.025,2),
+                    term("fold",[.75,.33],[.13,.12],-35,.025,2)],{"clothing":"tunic"}),
+                "belt":surface("leather",[92,58,38],.48,[
+                    term("dome",[.5,.58],[.24,.055],0,.035)],{"clothing":"belt"}),
+                "clasp":surface("metal",[177,132,58],.60,[
+                    term("dome",[.5,.59],[.06,.06],0,.09),
+                    term("ripple",[.5,.59],[.05,.05],0,.008,2)],{"equipment":"clasp"})}}

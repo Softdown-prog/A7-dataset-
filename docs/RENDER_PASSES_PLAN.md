@@ -56,3 +56,7 @@ MAP-04/06/07: adaptação inicial para clips volumétricos com intervalo compart
 ## Superfícies vetoriais
 
 MAP-02/03/05/06/07: implementação inicial opt-in do Graphics Core, com declaração obrigatória de pigmento, plano de altura, emissão e grupos, preservando a cena V1. Normal e height derivados da declaração, camera_depth indisponível. MAP-09 testes escritos, não executados. [Semântica e limites](GRAPHICS_SURFACES.md). Curvatura, encaixe com superfície, UI e exportação ZIP pendentes.
+
+## Relevo vetorial V2
+
+MAP-03/07: modelos analíticos de domo, dobra orientada e ondulação radial, componíveis com planos, normais por derivada e faixa de altura conservadora. Exemplo original de túnica. MAP-09: testes escritos, não executados. [Contrato V2](GRAPHICS_SURFACES.md). Texturas de pigmento, transformações, UI, iluminação e exportação ainda pendentes.
