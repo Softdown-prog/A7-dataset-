@@ -121,3 +121,25 @@ Exemplo de job:
 ```
 
 Os jobs produzem operações comuns add/move, transacionais e idempotentes, com histórico e exportação PNG/TS existentes. Não ativam famílias de efeitos dinâmicos nem dependem de GPU. Homologação e paridade visual entre renderizadores pendentes.
+
+
+## Materiais vetoriais procedurais (etapa 13)
+
+Job material_pass, payload id, expected_revision, recipe e note. Receita A7_DRAWING_MATERIAL_V1: source (camada com preenchimento opaco e visível), prefix (ID até 45 caracteres), family (wood, stone, metal, leather, fabric, organic), seed (uint32), count (2–24 detalhes) e strength (0 < strength <= 1). A seed determina posições e tonalidades; a cor base vem do fill da fonte. O worker gera polígonos comuns recortados à fonte e aos seus recortes geométricos (máximo três recortes próprios), imediatamente acima da fonte, sem alterar sua geometria ou preenchimento. Herda grupo quando presente. Mantém as camadas superiores originais. Detalhes têm IDs prefix_00 etc., editáveis individualmente; colisões ou orçamento superior a 128 camadas rejeitam o job. Limite de 48 operações por passagem.
+
+| Família | Forma dos detalhes |
+|---|---|
+| wood | veios ondulados longitudinais |
+| stone | pequenas facetas irregulares |
+| metal | marcas estreitas paralelas |
+| leather | vincos finos e poros estilizados |
+| fabric | faixas cruzadas de trama e urdidura |
+| organic | manchas arredondadas |
+
+Exemplo:
+
+```json
+{"id":"wood-001","kind":"material_pass","payload":{"id":"staff","expected_revision":3,"recipe":{"schema":"A7_DRAWING_MATERIAL_V1","source":"shaft","prefix":"wood_grain","family":"wood","seed":42,"count":12,"strength":0.6},"note":"Revisar veios"}}
+```
+
+Acabamento vetorial 2D, não material PBR, mapa normal, textura raster ou novo renderer. A direção inicial segue os eixos do bounding box visível; formas côncavas podem ocultar detalhes, e regiões menores que quatro pixels são recusadas. Sem orientação por curvatura, relevo físico, recomposição automática após edição da fonte ou garantia de qualidade visual. Combinar com iluminação existente; gerar material antes de brilhos caso se queira preservar sua ordem. Exporta pelas mesmas rotas PNG/TS, utiliza a fila e recibos idempotentes existentes e não ativa os efeitos reservados. Separado do motor volumétrico e do Graphics Core. Testes de determinismo, recorte, fila e regressão preparados; revisão artística, benchmark e homologação pendentes.

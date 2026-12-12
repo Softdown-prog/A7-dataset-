@@ -6,7 +6,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from . import drawing_lab as dl, drawing_sessions as ds, drawing_volume, drawing_organic, drawing_chain, drawing_lighting
+from . import drawing_lab as dl, drawing_sessions as ds, drawing_volume, drawing_organic, drawing_chain, drawing_lighting, drawing_material
 
 SCHEMA="A7_DRAWING_JOB_V1"
 
@@ -51,7 +51,8 @@ def validate(data):
            "organic_tube":{"id","expected_revision","recipe","note"},
            "articulated_chain":{"id","expected_revision","recipe","note"},
            "projected_shadow":{"id","expected_revision","recipe","note"},
-           "specular_spot":{"id","expected_revision","recipe","note"}}
+           "specular_spot":{"id","expected_revision","recipe","note"},
+           "material_pass":{"id","expected_revision","recipe","note"}}
     kind=data["kind"]
     if not isinstance(kind,str) or kind not in kinds or not isinstance(p,dict) or set(p)!=kinds[kind]:
         raise ValueError("invalid drawing job")
@@ -66,6 +67,8 @@ def validate(data):
         drawing_chain.recipes(p["recipe"])
     if kind in ("projected_shadow","specular_spot"):
         drawing_lighting.parameters(kind,p["recipe"])
+    if kind=="material_pass":
+        drawing_material.parameters(p["recipe"])
     if kind=="extrude_layer":
         ds.checked_id(p["layer_id"])
         ds.checked_id(p["prefix"])
@@ -136,7 +139,7 @@ def execute(root,ident,kind,p):
         scene=ds.read_version(root,p["id"],p["revision"])["scene"]
         preview=dl.preview({"scene":scene})
         return {"id":p["id"],"revision":p["revision"],**preview}
-    if kind in ("extrude_layer","organic_tube","articulated_chain","projected_shadow","specular_spot"):
+    if kind in ("extrude_layer","organic_tube","articulated_chain","projected_shadow","specular_spot","material_pass"):
         scene=ds.read_version(root,p["id"],p["expected_revision"])["scene"]
         if kind=="extrude_layer":
             ops=drawing_volume.plan(scene,p["layer_id"],p["offset"],p["light"],p["prefix"])
@@ -144,6 +147,8 @@ def execute(root,ident,kind,p):
             ops=drawing_organic.plan(scene,p["recipe"])
         elif kind=="articulated_chain":
             ops=drawing_chain.plan(scene,p["recipe"])
+        elif kind=="material_pass":
+            ops=drawing_material.plan(scene,p["recipe"])
         else:
             ops=drawing_lighting.plan(scene,kind,p["recipe"])
         return ds.apply_operations(root,{"id":p["id"],"expected_revision":p["expected_revision"],
