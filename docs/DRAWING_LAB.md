@@ -81,3 +81,16 @@ Novo job articulated_chain com payload id, expected_revision, recipe e note. Rec
 
 ## Efeitos reservados
 GET /api/v1/drawing-lab/effects/catalog (mesma autenticação) expõe A7_DRAWING_EFFECT_CATALOG_V1. Todas as famílias são planned/executable=false, e não existem jobs de efeitos aceitos. Ver [DRAWING_EFFECTS_ROADMAP.md](DRAWING_EFFECTS_ROADMAP.md). Não anunciar efeitos como disponíveis até implementação, testes e revisão visual.
+
+
+## Grupos e transformação conjunta (etapa 9)
+
+Campo opcional group (ID de 1–48 caracteres, null remove) em cada camada, incluindo no resumo compacto. Atribuição via update/changes; cadeias articulated_chain novas recebem o prefixo como grupo. Camadas antigas continuam válidas e podem ser agrupadas explicitamente. Grupos planos, sem hierarquia ou rig; pertencimento não altera a ordem de pintura.
+
+Operação transform, direta ou pelo job apply_operations:
+
+```json
+{"op":"transform","target":{"group":"arm"},"pivot":[40,40],"translation":[5,0],"rotation_deg":30,"scale":1.2}
+```
+
+Alternativa target {"ids":["cape","cape_trim"]}. Seleção deve existir e não conter IDs duplicados. Transformação de similaridade: rotação em graus no sentido horário visual (Y baixo), escala uniforme positiva 0,05–20 e deslocamento após rotação/escala em torno do pivô. Gradiente acompanha a geometria e largura do contorno escala junto. Retângulo rotacionado vira polígono, elipse rotacionada vira Bézier cúbica aproximada; IDs, grupos, pintura e ordem são preservados. Transformação grava geometria final, sem matriz acumulada. Não é deformação esquelética, escala não uniforme ou relighting. Limites existentes de coordenadas, contornos e cenas são validados antes de aceitar; nenhuma alteração parcial. Revisões anteriores recuperáveis. Edição JSON/API, sem controles gráficos de grupo nesta etapa. Efeitos permanecem reservados.

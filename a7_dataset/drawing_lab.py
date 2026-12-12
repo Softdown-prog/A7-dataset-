@@ -13,7 +13,7 @@ SCHEMA = "A7_DRAWING_LAB_SCENE_V1"
 MAX_LAYERS = 128
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 ID = re.compile(r"[a-zA-Z0-9_-]{1,48}")
-STYLE_FIELDS = {"gradient", "stroke"}
+STYLE_FIELDS = {"gradient", "stroke", "group"}
 
 
 def number(v):
@@ -87,6 +87,9 @@ def validate(scene):
             raise ValueError("fill must be #RRGGBB")
         if type(layer["visible"]) is not bool or not 0 <= number(layer["opacity"]) <= 1:
             raise ValueError("invalid layer appearance")
+        group=layer.get("group")
+        if group is not None and (not isinstance(group,str) or not ID.fullmatch(group)):
+            raise ValueError("invalid group id")
         validate_style(layer)
         if kind in ("rect", "ellipse"):
             box = layer["box"]

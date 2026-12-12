@@ -24,7 +24,7 @@ def recipes(recipe):
 
 def plan(scene,recipe):
     dl.validate(scene)
-    layers=[organic.make_layer(r) for r in recipes(recipe)]
+    layers=[{**organic.make_layer(r),"group":recipe["prefix"]} for r in recipes(recipe)]
     # Distinct editable parts share a joint center and radius. Later segments
     # paint above earlier ones; this is not a boolean union or skeletal rig.
     dl.validate({**scene,"layers":[*scene["layers"],*layers]})

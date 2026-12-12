@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from . import drawing_lab
+from . import drawing_lab, drawing_transform
 
 SCHEMA = "A7_DRAWING_SESSION_V1"
 SESSION_ID = re.compile(r"[a-zA-Z0-9_-]{1,48}")
@@ -137,7 +137,7 @@ def summary(root, ident):
     return {"schema":"A7_DRAWING_WORKSPACE_SUMMARY_V1", "id":ident, "revision":rev,
             "width":scene["width"], "height":scene["height"],
             "layers":[{**{k:l[k] for k in ("id","kind","fill","opacity","visible")},
-                       "has_gradient":l.get("gradient") is not None, "has_stroke":l.get("stroke") is not None} for l in scene["layers"]],
+                       "has_gradient":l.get("gradient") is not None, "has_stroke":l.get("stroke") is not None, "group":l.get("group")} for l in scene["layers"]],
             "resume_note":note, "art_approved":False, "training_approved":False}
 
 
@@ -173,11 +173,14 @@ def _apply(scene, op):
         raise ValueError("invalid drawing operation")
     kind = op.get("op")
     keys = {"add":{"op","layer"}, "update":{"op","id","changes"},
-            "remove":{"op","id"}, "move":{"op","id","index"}}
+            "remove":{"op","id"}, "move":{"op","id","index"},
+            "transform":{"op","target","pivot","translation","rotation_deg","scale"}}
     if not isinstance(kind,str) or kind not in keys or set(op)!=keys[kind]:
         raise ValueError("unknown operation or fields")
     layers = scene["layers"]
-    if kind == "add":
+    if kind == "transform":
+        drawing_transform.apply(scene,op)
+    elif kind == "add":
         layers.append(op["layer"])
     else:
         ident = checked_id(op["id"])

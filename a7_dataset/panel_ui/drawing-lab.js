@@ -15,6 +15,7 @@
     for(const l of s.layers){
       if(!l||typeof l.id!=="string"||!/^[a-zA-Z0-9_-]{1,48}$/.test(l.id)||ids.has(l.id)||typeof l.fill!=="string"||!/^#[0-9a-fA-F]{6}$/.test(l.fill)||!n(l.opacity)||l.opacity<0||l.opacity>1||typeof l.visible!=="boolean")throw Error("Camada inválida.");
       ids.add(l.id);
+      if(l.group!=null&&(typeof l.group!=="string"||!/^[a-zA-Z0-9_-]{1,48}$/.test(l.group)))throw Error("Grupo inválido.");
       const color=v=>typeof v==="string"&&/^#[0-9a-fA-F]{6}$/.test(v);
       const exact=(v,keys)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
       const g=l.gradient, st=l.stroke;
