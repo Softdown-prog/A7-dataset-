@@ -1,6 +1,6 @@
 # Drawing Lab — planejamento de efeitos e materiais dinâmicos
 
-Estado atual: gosma, escorridos, água e fumaça estáticos experimentais (jobs slime_static, drip_static, water_static e smoke_static), demais famílias reservadas. Não implica implantação, homologação, treinamento ou integração com jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
+Estado atual: gosma, escorridos, água, fumaça e fogo estáticos experimentais (jobs slime_static, drip_static, water_static, smoke_static e fire_static), demais famílias reservadas. Não implica implantação, homologação, treinamento ou integração com jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
 
 | Família | Técnica candidata | Parâmetros a definir | Aceite visual futuro |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Estado atual: gosma, escorridos, água e fumaça estáticos experimentais (jobs 
 | drip | V1: curvas cúbicas orientadas, pescoço afunilado, gota independente ou aderida | ponto de adesão, comprimento, viscosidade | contato coerente, ponta arredondada, escorrimento natural |
 | water | V1: superfície elíptica orientada, faixas onduladas e gradientes de alpha; refração futura | fluxo, amplitude, reflexos, transparência | bordas translúcidas, direção e animação coerentes |
 | smoke | V1: elipses com fade radial, meandro determinístico e expansão; advecção futura | densidade, turbulência, vento, dissipação | alpha suave e sem borda de recorte |
-| fire | línguas de chama e partículas procedurais | temperatura, combustível, subida, turbulência | núcleo claro, contorno variável e continuidade temporal |
+| fire | V1: silhueta única com pontas, núcleo recortado e brasas opcionais | temperatura, combustível, subida, turbulência | núcleo claro, contorno variável e continuidade temporal |
 | sword_trail | faixa curva com largura e alpha variáveis | trajetória, largura, duração, fade | acompanha o arco da espada, sem artefatos |
 | projectile | corpo e trilha dependentes do tempo | velocidade, direção, duração, rastro | orientação e âncora consistentes |
 | orb | núcleo radial e halo limitado | raio, brilho, pulso, cor | volume legível sem halo excessivo |

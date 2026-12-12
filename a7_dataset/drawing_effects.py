@@ -1,4 +1,4 @@
-"""Effect discovery; static slime, drips, water and smoke are experimental operators."""
+"""Effect discovery for experimental static natural effects."""
 
 SCHEMA = "A7_DRAWING_EFFECT_CATALOG_V1"
 _FAMILIES = (
@@ -15,7 +15,8 @@ _FAMILIES = (
 _STATIC = {"slime":("slime_static","A7_DRAWING_SLIME_V1"),
            "drip":("drip_static","A7_DRAWING_DRIP_V1"),
            "water":("water_static","A7_DRAWING_WATER_V1"),
-           "smoke":("smoke_static","A7_DRAWING_SMOKE_V1")}
+           "smoke":("smoke_static","A7_DRAWING_SMOKE_V1"),
+           "fire":("fire_static","A7_DRAWING_FIRE_V1")}
 
 
 def catalog():
