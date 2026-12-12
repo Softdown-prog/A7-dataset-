@@ -6,13 +6,28 @@ import random
 from . import drawing_lab as dl
 
 SCHEMA = "A7_DRAWING_MATERIAL_V1"
+SCHEMA_V2 = "A7_DRAWING_MATERIAL_V2"
 FAMILIES = ("wood", "stone", "metal", "leather", "fabric", "organic")
 FIELDS = {"schema", "source", "prefix", "family", "seed", "count", "strength"}
 
 
 def parameters(recipe):
-    if not isinstance(recipe, dict) or set(recipe) != FIELDS or recipe["schema"] != SCHEMA:
+    if not isinstance(recipe, dict) or recipe.get("schema") not in (SCHEMA, SCHEMA_V2):
         raise ValueError("invalid drawing material recipe")
+    expected = FIELDS if recipe["schema"] == SCHEMA else FIELDS | {"angle_deg", "detail_scale", "contrast", "relief", "light"}
+    if set(recipe) != expected:
+        raise ValueError("invalid drawing material fields")
+    if recipe["schema"] == SCHEMA_V2:
+        if not -360 <= dl.number(recipe["angle_deg"]) <= 360:
+            raise ValueError("material angle outside -360 to 360 degrees")
+        if not .25 <= dl.number(recipe["detail_scale"]) <= 2:
+            raise ValueError("detail scale outside 0.25 to 2")
+        for key in ("contrast", "relief"):
+            if not 0 <= dl.number(recipe[key]) <= 1:
+                raise ValueError("material contrast and relief must be 0 to 1")
+        lx, ly = dl.pair(recipe["light"])
+        if math.hypot(lx, ly) < .001:
+            raise ValueError("material light must be nonzero")
     for key in ("source", "prefix"):
         value = recipe[key]
         if not isinstance(value, str) or not dl.ID.fullmatch(value):
@@ -77,6 +92,51 @@ def _shape(family, i, count, rng):
             for a in (j*math.tau/12 for j in range(12))]
 
 
+def _oriented_points(points, bounds, angle_deg, detail_scale):
+    """Rotate a texture frame covering the visible bounding box in pixel space.
+
+    Long wood/fabric ribbons cover the rotated frame; the clip, not the
+    texture frame, defines the material silhouette. Scale acts per accent.
+    """
+    x0,y0,x1,y1 = bounds
+    cx,cy = (x0+x1)/2,(y0+y1)/2
+    a = math.radians(angle_deg % 360)
+    c,s = math.cos(a),math.sin(a)
+    fw = abs(c)*(x1-x0)+abs(s)*(y1-y0)
+    fh = abs(s)*(x1-x0)+abs(c)*(y1-y0)
+    mx = sum(p[0] for p in points)/len(points)
+    my = sum(p[1] for p in points)/len(points)
+    result = []
+    for u,v in points:
+        x = (mx + (u-mx)*detail_scale - .5)*fw
+        y = (my + (v-my)*detail_scale - .5)*fh
+        result.append([round(cx+c*x-s*y,6),round(cy+s*x+c*y,6)])
+    return result
+
+
+def _relief_gradient(points, color, light, relief):
+    """Paint a directional bright/dark transition across one accent."""
+    if relief == 0:
+        return None
+    lx,ly = light
+    length = math.hypot(lx,ly)
+    ux,uy = lx/length,ly/length
+    cx = sum(p[0] for p in points)/len(points)
+    cy = sum(p[1] for p in points)/len(points)
+    projections = [(x-cx)*ux+(y-cy)*uy for x,y in points]
+    lo,hi = min(projections),max(projections)
+    if hi-lo < .002:
+        return None
+    # Light points toward the brighter side in scene coordinates.
+    start = [round(cx+lo*ux,6),round(cy+lo*uy,6)]
+    end = [round(cx+hi*ux,6),round(cy+hi*uy,6)]
+    rgb = dl.rgb(color)
+    return {"start":start,"end":end,"stops":[
+        {"offset":0,"color":tone(rgb,False,.35*relief)},
+        {"offset":.5,"color":color},
+        {"offset":1,"color":tone(rgb,True,.40*relief)}]}
+
+
 def plan(scene, recipe):
     parameters(recipe)
     dl.validate(scene)
@@ -106,15 +166,25 @@ def plan(scene, recipe):
     rng = random.Random(recipe["seed"])
     color = dl.rgb(source["fill"])
     family = recipe["family"]
+    v2 = recipe["schema"] == SCHEMA_V2
     generated = []
     for i in range(count):
         pts = _shape(family,i,count,rng)
         light = i%3 == 0
         contrast = (.20 if family in ("fabric","leather") else .35) * rng.uniform(.65,1)
+        # Preserve the exact V1 random draw sequence and output.
+        if v2:
+            contrast *= recipe["contrast"]
         layer = {"id":f'{recipe["prefix"]}_{i:02d}',"kind":"polygon","fill":tone(color,light,contrast),
                  "opacity":round(recipe["strength"]*rng.uniform(.55,.9),6),"visible":True,
                  "points":[[round(x0+(x1-x0)*x,6),round(y0+(y1-y0)*y,6)] for x,y in pts],
                  "clips":copy.deepcopy(clips)}
+        if v2:
+            if recipe["angle_deg"] % 360 != 0 or recipe["detail_scale"] != 1:
+                layer["points"] = _oriented_points(pts,(x0,y0,x1,y1),recipe["angle_deg"],recipe["detail_scale"])
+            gradient = _relief_gradient(layer["points"],layer["fill"],recipe["light"],recipe["relief"])
+            if gradient is not None:
+                layer["gradient"] = gradient
         if source.get("group") is not None:
             layer["group"] = source["group"]
         generated.append(layer)

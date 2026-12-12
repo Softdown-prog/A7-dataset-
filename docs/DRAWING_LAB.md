@@ -143,3 +143,16 @@ Exemplo:
 ```
 
 Acabamento vetorial 2D, não material PBR, mapa normal, textura raster ou novo renderer. A direção inicial segue os eixos do bounding box visível; formas côncavas podem ocultar detalhes, e regiões menores que quatro pixels são recusadas. Sem orientação por curvatura, relevo físico, recomposição automática após edição da fonte ou garantia de qualidade visual. Combinar com iluminação existente; gerar material antes de brilhos caso se queira preservar sua ordem. Exporta pelas mesmas rotas PNG/TS, utiliza a fila e recibos idempotentes existentes e não ativa os efeitos reservados. Separado do motor volumétrico e do Graphics Core. Testes de determinismo, recorte, fila e regressão preparados; revisão artística, benchmark e homologação pendentes.
+
+
+## Refinamento de materiais (etapa 14)
+
+O mesmo job material_pass aceita A7_DRAWING_MATERIAL_V2, com todos os campos V1 e cinco novos campos obrigatórios: angle_deg (-360 a 360, sentido horário visual), detail_scale (0,25–2, escala em torno do centro de cada detalhe, não densidade), contrast (0–1, multiplicador da diferença de cor), relief (0–1, intensidade de luz/sombra pintada) e light ([x,y] em espaço de cena, não nulo). O frame rotacionado cobre o bounding box visível, e o recorte geométrico mantém os detalhes na silhueta. O relevo usa gradiente linear em cada detalhe, da região oposta à luz à região iluminada, sem novas camadas. A fonte e demais camadas não são alteradas. Com angle_deg=0, detail_scale=1, contrast=1, relief=0, a saída é idêntica à V1; receitas e jobs V1 mantêm o algoritmo e a sequência de números aleatórios existentes. Limites de coordenadas, camadas e operações permanecem; transformações muito grandes podem ser recusadas integralmente.
+
+Exemplo de receita dentro de material_pass:
+
+```json
+{"schema":"A7_DRAWING_MATERIAL_V2","source":"shaft","prefix":"grain","family":"wood","seed":42,"count":12,"strength":0.6,"angle_deg":30,"detail_scale":0.8,"contrast":0.9,"relief":0.5,"light":[-1,-1]}
+```
+
+É orientação planar global e relevo pintado, não mapeamento UV, deformação por curvatura, normal map, simulação de material ou sombras físicas. A cor de referência continua sendo fill da fonte, não amostra do gradiente subjacente; o resultado depende da composição e deve passar por revisão artística. Contagem de detalhes não aumenta com escala. Sem dependências, migrações ou alterações de efeitos reservados. Testes V1/V2, geometria, iluminação, recorte, exportação e worker preparados; homologação e benchmark pendentes.
