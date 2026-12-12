@@ -104,3 +104,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.17: catálogo, geração individual sob demanda, registro de 18 geradores e lote 018 de 1500 exemplos planejados. 18600 planejados, 6000 confirmados. Validação e benchmark pendentes; próximo roupas e composição. Sem CI/treino.
 
 - Graphics Core — melhoria transversal planejada: albedo, normal, depth, emissive e máscaras de materiais/roupas/equipamentos, com passes alinhados e contrato opt-in. [Backlog e estudo de viabilidade](RENDER_PASSES_PLAN.md). Sem implementação, CI, treino ou deploy nesta atualização.
+
+- Render passes: contrato opt-in e adaptador CPU do motor de altura, com albedo, normal, height, emissive zero, cobertura e IDs de partes/materiais. Profundidade de câmera explicitamente ausente; API Flask experimental. [Contrato](RENDER_PASSES_V1.md). Testes adicionados sem execução de CI; volume e integração vetorial pendentes.

@@ -1,6 +1,6 @@
 # Mapas de renderização e máscaras — backlog de Graphics Core
 
-Status: planejado (solicitação do proprietário em 12/12/2026). Não implementado, não homologado. Esta melhoria é transversal ao motor de autoria, não uma nova família de assets ou um treinador. Registrar agora, preservar a frente atual e inserir a fundação de superfícies antes de consolidar os materiais avançados. Escopo: Dataset Forge, Python CPU e painel Flask; não editar Terrania ou Asset Forge nesta tarefa.
+Status: implementação inicial opt-in no motor de altura, ainda não homologada. Solicitação do proprietário em 12/12/2026. Esta melhoria é transversal ao motor de autoria, não uma nova família de assets ou um treinador. Registrar agora, preservar a frente atual e inserir a fundação de superfícies antes de consolidar os materiais avançados. Escopo: Dataset Forge, Python CPU e painel Flask; não editar Terrania ou Asset Forge nesta tarefa.
 
 ## Viabilidade verificada no código
 
@@ -40,3 +40,7 @@ Uma imagem de 1024² requer aproximadamente 4 MiB por RGBA8, 2 MiB por depth16 e
 - Khronos glTF 2.0, materiais, normal e emissão: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html (referência de semântica e espaços de cor, não adoção obrigatória de glTF).
 - Godot CanvasTexture: https://docs.godotengine.org/en/stable/classes/class_canvastexture.html (iluminação 2D e convenção de normal).
 - Phaser 3 LightPipeline: https://phaser.io/oss/docs/api-documentation/3.90.0/class/renderer-webgl-pipelines-lightpipeline (consumo de normal map por iluminação WebGL).
+
+## Implementação inicial
+
+[Contrato e adaptador de altura V1](RENDER_PASSES_V1.md): MAP-01 definido inicialmente, MAP-02/03 e MAP-06 parcialmente implementados para primitivas/objetos legados; MAP-05 apenas emissão zero real do legado; MAP-04 camera_depth explicitamente indisponível. MAP-07 parcial e MAP-09 com testes escritos, não executados. UI, ZIP, volume, vetores e emissão não nula pendentes. Manter caixas do backlog abertas até homologação completa.

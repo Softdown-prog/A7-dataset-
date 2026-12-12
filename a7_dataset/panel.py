@@ -22,7 +22,7 @@ from .composition import PANEL_STAFF_STUDY
 from .panel_attachments import resize_attached, staff_study
 from . import geometry_authoring, panel_volume, foundation_preview, foundation_composition, foundation_extrusion_preview, foundation_assembly, foundation_appearance_comparison
 
-from . import graphics_core
+from . import graphics_core, render_passes
 from .graphics_core.examples import shield as graphics_example
 
 MAX_REQUEST=1024*1024
@@ -62,7 +62,8 @@ def capabilities():
             "foundation_assembly":foundation_assembly.capabilities(),
             "volume_animation":panel_volume.capabilities(),
             "volume_comparison":panel_volume.comparison_capabilities(),
-            "graphics_core":graphics_core.capabilities()}
+            "graphics_core":graphics_core.capabilities(),
+            "render_passes":render_passes.capabilities()}
 
 def preset(data):
     if not isinstance(data,dict) or set(data)!={"profile","family","seed","size"}:
@@ -179,6 +180,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/render-passes-preview":
+            return render_passes.preview(data)
         if path=="/api/v1/graphics-preview":
             return graphics_core.preview(data)
         if path=="/api/v1/graphics-attachment-preview":
