@@ -197,7 +197,9 @@ def audit(root,spec,split=None):
     return {"schema":AUDIT,"plan_sha256":ident["plan_sha256"],"package_sha256":ident["package_sha256"],
             "counts":counts,"count":sum(counts.values()),"bytes":length,"shards":shards,
             "cross_split_duplicates_checked":split is None,"scope":"complete_plan" if split is None else split,
-            "official_test_accessed":False,**FLAGS}
+            "integrity_splits_read":[s for s,n in counts.items() if n],
+            "official_test_accessed":counts.get("test",0)>0,
+            "test_evaluated":False,**FLAGS}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

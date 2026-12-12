@@ -2473,7 +2473,13 @@ window.addEventListener("storage",event=>{
 
 /* Graphics Core: UI only; rendering and validation are server-side. */
 let graphicsResult=null, graphicsBusy=false, graphicsEnabled=false, graphicsRevision=0;
+let graphicsMountEnabled=false, graphicsSerial=0;
+const graphicsHistory=[];
 function graphicsControls(){
+  $("graphicsMount").disabled=graphicsBusy||!graphicsMountEnabled;
+  $("graphicsSource").disabled=graphicsBusy||!graphicsResult;
+  $("graphicsHistory").disabled=graphicsBusy||!graphicsHistory.length;
+  $("graphicsRestore").disabled=$("graphicsHistory").disabled;
   $("graphicsExample").disabled=graphicsBusy||!graphicsEnabled;
   $("graphicsRender").disabled=graphicsBusy||!graphicsEnabled;
   $("graphicsDownload").disabled=graphicsBusy||!graphicsResult;
@@ -2486,13 +2492,69 @@ function graphicsInvalidate(){
   graphicsControls();
 }
 function graphicsConfigure(value){
+  graphicsHistory.length=0;
+  $("graphicsHistory").replaceChildren();
+  $("graphicsBefore").removeAttribute("src");
+  $("graphicsBefore").hidden=true;
+  graphicsMountEnabled=value?.editableAttachment===true && value.pathBackendAvailable===true;
   graphicsInvalidate();
   graphicsEnabled=Boolean(value?.pathBackendAvailable);
   $("graphicsStatus").textContent=graphicsEnabled?"Skia CPU disponível · "+value.skiaVersion:
     "Backend opcional indisponível. Consulte docs/GRAPHICS_CORE.md.";
   graphicsControls();
 }
-$("graphicsRecipe").addEventListener("input",graphicsInvalidate);
+function graphicsEdit(){
+  graphicsInvalidate();
+  let angle;
+  try{
+    const request=JSON.parse($("graphicsRecipe").value);
+    if(request?.schema==="A7_GRAPHICS_ATTACHMENT_V1")angle=request.pose?.rotation_deg;
+  }catch{/* Allow incomplete edits until validation. */}
+  $("graphicsPose").hidden=!Number.isFinite(angle);
+  $("graphicsAngle").value=Number.isFinite(angle)?angle:"";
+  $("graphicsStatus").textContent="Alterações pendentes de validação.";
+}
+function graphicsLoad(source){
+  $("graphicsRecipe").value=source;
+  graphicsEdit();
+}
+$("graphicsRecipe").addEventListener("input",graphicsEdit);
+$("graphicsAngle").addEventListener("input",()=>{
+  graphicsInvalidate();
+  const angle=$("graphicsAngle").valueAsNumber;
+  if(!Number.isFinite(angle))return;
+  const request=JSON.parse($("graphicsRecipe").value);
+  request.pose.rotation_deg=angle;
+  $("graphicsRecipe").value=JSON.stringify(request,null,2);
+  $("graphicsStatus").textContent="Pose alterada. Renderize para revisar.";
+});
+$("graphicsFile").addEventListener("change",async()=>{
+  const file=$("graphicsFile").files[0], revision=graphicsRevision;
+  $("graphicsFile").value="";
+  if(!file)return;
+  try{
+    if(file.size>1048576)throw Error("O arquivo excede 1 MiB.");
+    const source=await file.text();
+    JSON.parse(source);
+    if(revision===graphicsRevision)graphicsLoad(source);
+  }catch(e){$("graphicsStatus").textContent=e.message;}
+});
+function graphicsCompare(){
+  const previous=graphicsHistory.find(item=>item.id===$("graphicsHistory").value);
+  $("graphicsBefore").hidden=!previous;
+  if(previous)$("graphicsBefore").src=previous.url;
+  for(const id of ["graphicsBefore","graphicsImage"]){
+    const scale=$("graphicsScale").value;
+    if(scale==="0")$(id).removeAttribute("width");
+    else $(id).width=Number(scale);
+  }
+}
+$("graphicsHistory").addEventListener("change",graphicsCompare);
+$("graphicsScale").addEventListener("change",graphicsCompare);
+bind("graphicsRestore",()=>{
+  const previous=graphicsHistory.find(item=>item.id===$("graphicsHistory").value);
+  if(previous)graphicsLoad(previous.source);
+});
 $("token").addEventListener("input",()=>graphicsConfigure(null));
 async function graphicsAction(fn){
   if(graphicsBusy||!graphicsEnabled)return;
@@ -2505,23 +2567,46 @@ async function graphicsAction(fn){
   }catch(e){$("graphicsStatus").textContent=e.message;}
   finally{graphicsBusy=false;graphicsControls();}
 }
-bind("graphicsExample",()=>graphicsAction(async check=>{
-  const value=await api("graphics-example");check();
-  graphicsInvalidate();
-  $("graphicsRecipe").value=JSON.stringify(value,null,2);
-  $("graphicsStatus").textContent="Estudo original carregado; renderize para revisar.";
-}));
+function graphicsExample(mount){
+  return graphicsAction(async check=>{
+    const scene=await api("graphics-example");check();
+    const request=mount?{schema:"A7_GRAPHICS_ATTACHMENT_V1",scene,
+      parent_layers:["steel","inlay","curl_left","curl_right"],
+      child_layers:["crystal","facet_a","facet_b","facet_c"],
+      socket:[0.5,0.49],plug:[0.5,0.5],pose:{rotation_deg:12,translation:[0,0]}}:scene;
+    graphicsLoad(JSON.stringify(request,null,2));
+  });
+}
+bind("graphicsExample",()=>graphicsExample(false));
+bind("graphicsMount",()=>graphicsExample(true));
 bind("graphicsRender",()=>graphicsAction(async check=>{
   graphicsResult=null;$("graphicsImage").hidden=true;graphicsControls();
-  const value=await api("graphics-preview",JSON.parse($("graphicsRecipe").value));check();
+  const source=$("graphicsRecipe").value, request=JSON.parse(source);
+  const mount=request?.schema==="A7_GRAPHICS_ATTACHMENT_V1";
+  if(mount&&!graphicsMountEnabled)throw Error("Servidor sem suporte a encaixes editáveis.");
+  if(mount&&!Number.isFinite($("graphicsAngle").valueAsNumber))throw Error("Informe a rotação.");
+  const value=await api(mount?"graphics-attachment-preview":"graphics-preview",request);check();
+  if(value.status!=="review_required"||value.art_approved!==false||
+     value.training_approved!==false||value.runtime_promotion!==false||
+     !value.alpha_bbox||!value.image?.png_base64|| (mount&&!value.attachment?.request))
+    throw Error("Prévia vazia ou resposta incompatível.");
+  const url="data:image/png;base64,"+value.image.png_base64;
+  const item={id:String(++graphicsSerial),source,url,hash:value.recipe_sha256};
+  graphicsHistory.unshift(item);
+  if(graphicsHistory.length>12)graphicsHistory.pop();
+  $("graphicsHistory").replaceChildren(...graphicsHistory.map(row=>
+    new Option("Revisão "+row.id+" · "+row.hash.slice(0,10),row.id)));
+  $("graphicsHistory").selectedIndex=graphicsHistory.length>1?1:0;
   graphicsResult=value;
-  $("graphicsImage").src="data:image/png;base64,"+value.image.png_base64;
+  $("graphicsImage").src=url;
   $("graphicsImage").hidden=false;
-  $("graphicsStatus").textContent="Prévia gerada · revisão artística necessária · "+value.image.sha256;
+  graphicsCompare();
+  $("graphicsStatus").textContent="Prévia "+item.id+" · revisão artística necessária · "+value.image.sha256;
 }));
-bind("graphicsDownload",async()=>{
-  if(!graphicsResult)return;
-  const a=document.createElement("a");
-  a.href="data:image/png;base64,"+graphicsResult.image.png_base64;
-  a.download="a7-graphics-preview.png";a.click();
+bind("graphicsSource",()=>{
+  if(graphicsResult)downloadBlob(new Blob([graphicsHistory[0].source],{type:"application/json"}),
+    "a7-graphics-"+(graphicsResult.attachment?.request_sha256||graphicsResult.recipe_sha256).slice(0,12)+".json");
+});
+bind("graphicsDownload",()=>{
+  if(graphicsResult)downloadBlob(volumeArtifactBlob({...graphicsResult.image,base64:graphicsResult.image.png_base64}),"a7-graphics-preview.png");
 });

@@ -64,3 +64,10 @@
 .appearance-comparison-pair img{width:100%;max-width:512px;image-rendering:pixelated}
 #foundationAppearanceMetrics{white-space:pre-wrap;overflow-wrap:anywhere}
 #foundationAppearanceComparison[hidden]{display:none}
+
+#graphicsStudio, #graphicsStudio input, #graphicsStudio select, .graphics-frame {min-width:0;max-width:100%}
+#graphicsStatus {overflow-wrap:anywhere}
+.graphics-frame {overflow:auto}
+.graphics-frame img:not([hidden]) {display:block;width:auto;max-width:none;height:auto;aspect-ratio:auto;border:0;margin-top:8px;image-rendering:auto}
+.graphics-frame img[width="64"] {width:64px}
+.graphics-frame img[width="96"] {width:96px}

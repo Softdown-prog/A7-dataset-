@@ -162,7 +162,7 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'api("foundation-extrusion-preview",request)',script.data)
             self.assertIn(b'function foundationExtrusionEligible(p,cap)',script.data)
             self.assertIn(b'if(p.region)source.region=foundationClone(p.region)',script.data)
-            self.assertIn(b'geo.supportsExactRectangularRegions===true',script.data)
+            self.assertIn(b'cap?.geo?.supportsExactRectangularRegions===true',script.data)
             self.assertIn(b'geo?.supportsSampledShapeBooleans!==true',script.data)
             self.assertIn(b'source.shape_boolean=foundationClone(p.shape_boolean)',script.data)
             self.assertIn(b'source.mesh_resolution=resolution',script.data)

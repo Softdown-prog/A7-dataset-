@@ -1,5 +1,7 @@
 """Rigid attachments for vector scenes; explicit layer sets and painter order."""
 import copy
+import hashlib
+import json
 import math
 
 from . import scene as contract
@@ -76,4 +78,7 @@ def apply(request):
 
 def attachment_preview(request):
     scene, anchor = apply(request)
-    return {**preview(scene), "attachment": {"schema": SCHEMA, "anchor": anchor}}
+    source = json.dumps(request, sort_keys=True, separators=(",", ":"),
+                        ensure_ascii=True, allow_nan=False).encode()
+    return {**preview(scene), "attachment": {"schema": SCHEMA, "anchor": anchor,
+            "request": copy.deepcopy(request), "request_sha256": hashlib.sha256(source).hexdigest()}}

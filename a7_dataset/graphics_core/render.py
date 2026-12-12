@@ -9,6 +9,7 @@ from . import scene as contract, skia_backend
 
 
 def capabilities():
+    from .attachment import SCHEMA as attachment_schema
     try:
         skia = skia_backend.load()
         available, version = True, skia.__version__
@@ -17,6 +18,7 @@ def capabilities():
     return {"schema": contract.SCHEMA, "endpoint": "/api/v1/graphics-preview",
             "exampleEndpoint": "/api/v1/graphics-example",
             "attachmentEndpoint": "/api/v1/graphics-attachment-preview",
+            "attachmentSchema": attachment_schema, "editableAttachment": True,
             "pathBackend": "skia-cpu", "pathBackendAvailable": available,
             "skiaVersion": version, "layerKinds": ["path", "foundation"],
             "paints": ["solid", "linear", "radial"],

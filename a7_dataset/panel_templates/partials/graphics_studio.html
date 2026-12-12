@@ -1,10 +1,24 @@
 <section id="graphicsStudio">
   <h2>Estúdio gráfico 2D — experimental</h2>
-  <p>Caminhos Bézier, gradientes, recortes e camadas. A renderização é feita no servidor Python.</p>
+  <p>Edite uma cena ou um encaixe. Cada pose parte da cena original. As últimas 12 prévias ficam nesta aba até a reconexão.</p>
   <p id="graphicsStatus" aria-live="polite">Conecte ao painel para consultar o backend.</p>
   <button id="graphicsExample" type="button" disabled>Carregar estudo de escudo</button>
-  <label>Receita gráfica JSON <textarea id="graphicsRecipe" rows="14" spellcheck="false"></textarea></label>
+  <button id="graphicsMount" type="button" disabled>Carregar encaixe de cristal</button>
+  <label>Abrir receita ou montagem JSON <input id="graphicsFile" type="file" accept=".json,application/json"></label>
+  <label>Receita gráfica JSON <textarea id="graphicsRecipe" rows="12" spellcheck="false"></textarea></label>
+  <div id="graphicsPose" hidden>
+    <label>Rotação do encaixe em graus <input id="graphicsAngle" type="number" min="-360" max="360" step="any"></label>
+  </div>
   <button id="graphicsRender" type="button" disabled>Validar e renderizar</button>
+  <button id="graphicsSource" type="button" disabled>Baixar JSON editável</button>
   <button id="graphicsDownload" type="button" disabled>Baixar PNG da prévia</button>
-  <img id="graphicsImage" alt="Prévia gráfica" hidden>
+  <label>Revisão para comparar <select id="graphicsHistory" disabled></select></label>
+  <button id="graphicsRestore" type="button" disabled>Restaurar revisão</button>
+  <label>Escala de comparação <select id="graphicsScale">
+    <option value="0">Original (1×)</option><option value="64">64 px</option><option value="96">96 px</option>
+  </select></label>
+  <div class="studio">
+    <div class="graphics-frame">Revisão selecionada<img id="graphicsBefore" alt="Revisão anterior" hidden></div>
+    <div class="graphics-frame">Atual<img id="graphicsImage" alt="Prévia gráfica" hidden></div>
+  </div>
 </section>

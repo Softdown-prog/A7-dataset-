@@ -23,3 +23,12 @@ Python 3.11 CPU/stdlib, SQLite da biblioteca padrão. Testes escritos, não exec
 Registro ampliado a 18 geradores, catalog e sample; [contrato atualizado](GEOMETRY_CATALOG.md). A exceção do lote 001 preserva deduplicação de programas e condições repetidas. Não retomar diretórios de outra revisão com hash diferente.
 
 Revisão de integridade: auditoria completa rejeita entradas extras (inclusive estágios órfãos) no diretório shards; cada bloco verificado deve conter exatamente data.jsonl e receipt.json. Auditoria de um split continua sem inspecionar blocos não selecionados. Não altera o formato dos registros; a revisão do pacote muda o hash de identidade do plano.
+
+## Leitura para integridade
+
+O relatório de auditoria informa as partições lidas em `integrity_splits_read`.
+Quando a auditoria percorre blocos de teste, inclusive no plano completo de
+`staff_edits`, `official_test_accessed` é verdadeiro. A verificação de
+integridade não ajusta parâmetros nem mede predições. Portanto,
+`test_evaluated` permanece falso. Relatórios antigos sem a lista de partições
+devem ser interpretados pelo escopo e pelas contagens de cada partição.

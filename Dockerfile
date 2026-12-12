@@ -14,5 +14,13 @@ RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.or
 COPY experiments ./experiments
 ENTRYPOINT ["python", "-m", "experiments.primitive_pilot"]
 
+# Optional Studio target. Keep the generator and training images independent of Skia.
+FROM base AS graphics
+COPY requirements-graphics.txt .
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libegl1 libfontconfig1 \
+    && python -m pip install --no-cache-dir -r requirements-graphics.txt \
+    && python -c "from a7_dataset.graphics_core.examples import shield; from a7_dataset.graphics_core import preview; preview(shield())"
+ENTRYPOINT ["python", "-m", "a7_dataset.panel"]
+
 FROM base AS generator
 ENTRYPOINT ["python", "-m", "a7_dataset"]

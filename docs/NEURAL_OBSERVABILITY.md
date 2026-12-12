@@ -88,3 +88,10 @@ Não trate resposta local nem simulação como prova de conexão externa.
 - Contratos de geração e treino: `docs/CONTRACT.md`.
 - Publicador opt-in: `a7_dataset/evidence_publish.py`.
 - Testes da integração: `tests/test_observability.py` e `tests/test_evidence_publish.py`.
+
+## Revisão do código
+
+O gerenciador registra `code_revision` quando encontra um checkout Git local
+com as fontes de a7_dataset, experiments e os requisitos limpos e o mesmo
+SHA no início e no fim da operação. O valor fica nulo em pacotes sem Git,
+fontes modificadas e revisões não confirmadas.

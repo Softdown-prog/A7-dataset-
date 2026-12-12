@@ -53,8 +53,17 @@ class StaffEditTests(unittest.TestCase):
             second = shards.generate(out, spec, 40)
             self.assertEqual((second["created"], second["verified_existing"]), (28, 2))
             self.assertEqual(shards.generate(out, spec, 1)["verified_existing"], 30)
-            self.assertEqual(shards.audit(out, spec)["counts"],
+            full = shards.audit(out, spec)
+            self.assertEqual(full["counts"],
                              {"train": 33, "validation": 6, "test": 6})
+            self.assertEqual(full["integrity_splits_read"], ["train","validation","test"])
+            self.assertTrue(full["official_test_accessed"])
+            self.assertFalse(full["test_evaluated"])
+            for split in ("train","validation","test"):
+                check = shards.audit(out, spec, split)
+                self.assertEqual(check["integrity_splits_read"], [split])
+                self.assertEqual(check["official_test_accessed"], split == "test")
+                self.assertFalse(check["test_evaluated"])
             target = next(shards.descriptors(spec, "test"))
             data = out/"shards"/target["id"]/"data.jsonl"
             data.write_bytes(data.read_bytes()+b"{}\n")

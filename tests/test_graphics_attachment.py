@@ -1,6 +1,7 @@
 import base64
 import copy
 import hashlib
+import json
 from io import BytesIO
 import tempfile
 import unittest
@@ -69,11 +70,17 @@ class GraphicsAttachmentTests(unittest.TestCase):
             auth = {"Authorization":"Bearer "+token}
             self.assertEqual(c.post(endpoint,headers=auth,json={}).status_code,400)
             if not capabilities()["pathBackendAvailable"]:
-                return
+                self.skipTest("optional Skia CPU backend unavailable")
             r = c.post(endpoint,headers=auth,json=request())
             self.assertEqual(r.status_code,200,r.get_json())
             j = r.get_json()
             self.assertEqual(j["attachment"]["anchor"],[.4,.4])
+            self.assertEqual(j["attachment"]["request"],request())
+            encoded = json.dumps(request(),sort_keys=True,separators=(",",":")).encode()
+            self.assertEqual(j["attachment"]["request_sha256"],hashlib.sha256(encoded).hexdigest())
+            replay = c.post(endpoint,headers=auth,json=j["attachment"]["request"]).get_json()
+            self.assertEqual(replay["recipe_sha256"],j["recipe_sha256"])
+            self.assertEqual(replay["image"]["sha256"],j["image"]["sha256"])
             self.assertFalse(j["art_approved"])
             raw = base64.b64decode(j["image"]["png_base64"])
             self.assertEqual(hashlib.sha256(raw).hexdigest(),j["image"]["sha256"])

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 from datetime import datetime, timezone
 
@@ -26,6 +27,25 @@ TRAINERS={"primitive":("experiments.primitive_pilot","A7_PRIMITIVE_MLP_V1"),
           "anatomy":("experiments.anatomy_pilot","A7_ANATOMY_MLP_V1"),
           "appearance":("experiments.appearance_pilot","A7_APPEARANCE_MLP_V1")}
 BATCH_KINDS={"anatomy","appearance"}
+
+def code_revision():
+    """Only report a commit for a clean local source tree. Installed packages may lack Git."""
+    root = Path(__file__).resolve().parents[1]
+    if not (root/".git").exists():
+        return None
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(root), *args],
+            stderr=subprocess.DEVNULL, timeout=3, text=True).strip()
+    try:
+        sha = git("rev-parse", "--verify", "HEAD")
+        if (re.fullmatch(r"[a-f0-9]{40}", sha)
+                and not git("status", "--porcelain", "--untracked-files=all", "--",
+                            "a7_dataset", "experiments", "requirements*.txt")):
+            return sha
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        pass
+    return None
+
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat()
@@ -163,6 +183,7 @@ def train_dataset(root,dataset,run,epochs=25,batch_size=64,seed=729,threads=None
     if dest.exists():
         raise FileExistsError(dest)
     path,data,payload=load_dataset(root,dataset)
+    revision=code_revision()
     source_hash=hash_file(path/"dataset.json")
     # Training never opens test.jsonl or any test image.
     expected={s:data["splits"][s]["sha256"] for s in ("train","validation")}
@@ -194,7 +215,8 @@ def train_dataset(root,dataset,run,epochs=25,batch_size=64,seed=729,threads=None
         for s,checksum in expected.items():
             if hash_file(payload/(s+".jsonl"))!=checksum:
                 raise ValueError("dataset split changed during training: "+s)
-        record={"schema":RUN_SCHEMA,"id":run,"dataset_id":dataset,"kind":data["kind"],
+        record={"code_revision":revision if revision and revision==code_revision() else None,
+                "schema":RUN_SCHEMA,"id":run,"dataset_id":dataset,"kind":data["kind"],
                 "dataset_record_sha256":source_hash,"trainer":module,"trainer_version":__version__,
                 "started_at":started,"completed_at":timestamp(),"status":"completed",
                 "config":{"epochs":epochs,"batch_size":batch_size,"seed":seed,"threads":threads},

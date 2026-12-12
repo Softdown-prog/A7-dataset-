@@ -47,5 +47,22 @@ pintura, os IDs, o orçamento e as camadas não selecionadas são preservados.
 Contornos, recortes e gradientes acompanham a peça; não se rasteriza nem se
 achata a ferramenta para encaixá-la. Reaplique cada pose à cena-base para
 evitar acumular transformações. A API não altera ou salva a cena original.
-Não é um rig, não detecta mãos ou pontos automaticamente e não expõe novo
-controle visual, migração, deploy ou aprovação.
+Os pontos são declarados pelo autor. O encaixe não detecta mãos nem resolve articulações.
+
+## Edição e retomada
+
+O painel aceita cenas e montagens JSON. O exemplo de cristal usa a cena de escudo
+com um encaixe explícito. Altere o ângulo e renderize de novo para comparar as
+duas revisões na escala original, 64 ou 96 px. A redução no navegador serve para
+inspeção. O PNG baixado mantém a resolução original. O traço no Studio é medido
+em pixels e a geometria usa coordenadas normalizadas.
+
+A resposta de encaixe contém o pedido de origem em `attachment.request` e seu
+SHA-256 canônico em `attachment.request_sha256`. Guarde o JSON editável para
+retomar a montagem. A receita em `recipe` já contém a transformação aplicada.
+As últimas 12 prévias ficam em memória na aba e são descartadas ao reconectar
+ou recarregar. Restaurar uma revisão recupera o pedido para nova validação.
+
+O alvo Docker opcional `graphics` instala Skia e suas bibliotecas nativas e
+renderiza o estudo de escudo durante a construção. O alvo padrão continua
+`generator`. O painel requer `--root` e a variável `A7_PANEL_TOKEN`.

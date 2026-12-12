@@ -49,6 +49,15 @@ class NeuralObservationTest(unittest.TestCase):
                                 "weights_sha256": weights, "source_sha256": self.splits,
                                 "model_path": "model"})
 
+    def test_code_revision_requires_a_clean_checkout(self):
+        from unittest.mock import patch
+        sha = "a"*40
+        for outputs, expected in [([sha,""],sha), ([sha," M experiments/pilot.py"],None),
+                                  (["invalid"],None), ([FileNotFoundError()],None)]:
+            with patch.object(Path, "exists", return_value=True), \
+                    patch.object(subprocess, "check_output", side_effect=outputs):
+                self.assertEqual(manager.code_revision(), expected)
+
     def test_read_export_cli(self):
         cp = subprocess.run([sys.executable, "-m", "a7_dataset.observability", "--root",
                              str(self.root), "query", "get_latest_training_report",
