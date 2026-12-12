@@ -68,3 +68,7 @@ MAP-02/07: sete famílias de textura original, parametrizadas por seed, escala, 
 ## Iluminação diagnóstica
 
 MAP-08 parcial: endpoint de prévia relit independente com albedo/normal/height/emissive/material IDs, luz direcional/pontual, rugosidade e metalicidade por material. MAP-09: testes escritos, não executados. [Contrato](GRAPHICS_LIGHTING.md). UI, ZIP, atlas e validação pendentes; não é PBR físico.
+
+## Inspetor Flask
+
+MAP-08 parcial: seção de edição de receitas e controles de luz/material, comparação de dois canais e downloads PNG/JSON; endpoint de inspeção retorna todos os passes e lit em uma chamada. MAP-09: testes de contrato e template escritos, sem execução. ZIP, atlas, outros backends na UI e homologação pendentes.

@@ -118,3 +118,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core V3: pigmentos procedurais de tecido, madeira, couro, metal escovado, pedra, cristal e gosma opaca, com albedo independente e receita determinística. [Contrato](GRAPHICS_SURFACES.md). V1/V2 preservados; sem CI, treino, deploy ou homologação. Próximo: iluminação diagnóstica e propriedades de material.
 
 - Graphics Core: iluminação diagnóstica V1 em CPU, combinação dos mapas originais com luz ambiente/direcional/pontual, rugosidade, metalicidade e especular por material. [Contrato](GRAPHICS_LIGHTING.md). Sem CI, treino, deploy ou homologação. Próximo: controles visuais no Flask, exportação e validação.
+
+- Graphics Core: inspetor Flask de superfícies e iluminação, comparação de canais, controles de pigmento/luz/material, download nativo PNG e JSON. [Uso](GRAPHICS_LIGHTING.md). Sem CI, deploy, treino ou homologação. Próximo: exportação ZIP e atlas alinhados, transformação de superfícies e testes de execução.

@@ -1,0 +1,36 @@
+<section id="graphicsMapsStudio">
+  <h2>Estúdio de materiais e iluminação — experimental</h2>
+  <p>Mapas nativos e prévia iluminada por CPU. A pintura original não é modificada; nenhuma prévia é aprovada automaticamente.</p>
+  <p id="gmStatus" role="status" aria-live="polite">Conecte ao painel para consultar a disponibilidade.</p>
+  <fieldset id="gmInputs" disabled>
+    <legend>Receita e parâmetros</legend>
+    <label>Estudo original <select id="gmPreset">
+      <option value="lighting">Túnica iluminada</option>
+      <option value="surface">Cristal e runa</option>
+      <option value="relief">Túnica com relevos</option>
+      <option value="texture">Sete materiais</option>
+    </select></label>
+    <button id="gmLoad" type="button">Carregar estudo</button>
+    <label>Abrir receita de superfície ou iluminação <input id="gmFile" type="file" accept=".json,application/json"></label>
+    <details>
+      <summary>Receita JSON editável</summary>
+      <label>Receita completa <textarea id="gmRecipe" rows="12" spellcheck="false"></textarea></label>
+      <button id="gmSync" type="button">Atualizar controles a partir do JSON</button>
+    </details>
+    <div id="gmControls"></div>
+    <button id="gmRender" type="button" disabled>Renderizar mapas e iluminação</button>
+  </fieldset>
+  <div id="gmResult" hidden>
+    <div class="gm-pair">
+      <figure><label>Canal de referência <select id="gmLeft"></select></label><img id="gmLeftImage" alt="Canal de referência"><figcaption id="gmLeftInfo"></figcaption></figure>
+      <figure><label>Canal de comparação <select id="gmRight"></select></label><img id="gmRightImage" alt="Canal de comparação"><figcaption id="gmRightInfo"></figcaption></figure>
+    </div>
+    <p id="gmUnavailable"></p>
+    <p>Os IDs são discretos e o PNG de altura tem 16 bits; a exibição no navegador pode não representar todos os valores. Baixe o PNG original para análise.</p>
+    <button id="gmDownloadLeft" type="button">Baixar PNG de referência</button>
+    <button id="gmDownloadRight" type="button">Baixar PNG de comparação</button>
+    <button id="gmDownloadRecipe" type="button">Baixar receita validada</button>
+    <button id="gmDownloadManifest" type="button">Baixar manifesto</button>
+    <details><summary>Legenda e manifesto de integridade</summary><pre id="gmManifest"></pre></details>
+  </div>
+</section>

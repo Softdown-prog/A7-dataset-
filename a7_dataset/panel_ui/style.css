@@ -71,3 +71,15 @@
 .graphics-frame img:not([hidden]) {display:block;width:auto;max-width:none;height:auto;aspect-ratio:auto;border:0;margin-top:8px;image-rendering:auto}
 .graphics-frame img[width="64"] {width:64px}
 .graphics-frame img[width="96"] {width:96px}
+
+#graphicsMapsStudio,#gmInputs,#gmControls fieldset,#gmControls input,#gmControls select{min-width:0;max-width:100%}
+#gmInputs,#gmControls fieldset{border:1px solid #34495c;border-radius:8px;padding:12px;margin:10px 0}
+#gmControls input[type=color]{min-height:40px;padding:4px}
+#gmStatus,#gmUnavailable,#gmManifest,.gm-pair figcaption{overflow-wrap:anywhere}
+#gmManifest{max-height:360px;overflow:auto;white-space:pre-wrap;font-size:.8rem}
+.gm-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.gm-pair figure{margin:0;min-width:0}
+.gm-pair img{display:block;width:100%;max-width:512px;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.gm-pair figcaption{font-size:.8rem;margin-top:6px}
+#gmResult[hidden]{display:none}
+@media(max-width:620px){.gm-pair{grid-template-columns:1fr}}

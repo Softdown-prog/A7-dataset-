@@ -20,6 +20,8 @@ def capabilities():
     return {"schema": SCHEMA, "resultSchema": RESULT,
             "endpoint": "/api/v1/graphics-lighting-preview",
             "exampleEndpoint": "/api/v1/graphics-lighting-example",
+            "inspectionEndpoint": "/api/v1/graphics-lighting-inspect",
+            "inspectionSchema": "A7_GRAPHICS_LIGHTING_INSPECTION_V1",
             "available": surface_passes.capabilities()["available"],
             "lightKinds": ["directional", "point"], "maxLights": MAX_LIGHTS,
             "sizeRange": [32,1024], "model": "lambert_blinn_phong_diagnostic",
@@ -213,3 +215,16 @@ def example():
                                      "leather":{"roughness":.55,"metallic":0,"specular":.5},
                                      "metal":{"roughness":.2,"metallic":.85,"specular":1}},
                         "exposure":0}}
+
+
+def inspect(request):
+    """One render, all original native PNGs plus lit, with receipts."""
+    report,raw,maps = build(request)
+    manifest = report["surface_manifest"]
+    images = {key:{**manifest["channels"][key],
+                   "png_base64":base64.b64encode(value).decode("ascii")}
+              for key,value in maps.items()}
+    images["lit"] = {**report["image"],"available":True,"color_space":"srgb",
+                     "png_base64":base64.b64encode(raw).decode("ascii")}
+    return {"schema":"A7_GRAPHICS_LIGHTING_INSPECTION_V1",
+            "manifest":report,"recipe":request,"images":images}

@@ -82,3 +82,5 @@ O contrato A7_GRAPHICS_SURFACES_V2 adiciona relevos analíticos locais (domo, do
 A7_GRAPHICS_SURFACES_V3 acrescenta sete padrões de pigmento determinísticos e editáveis ao albedo, preservando V1/V2 e a imagem beauty. [Contrato](GRAPHICS_SURFACES.md). Iluminação diagnóstica e propriedades físicas ficam separadas.
 
 [Iluminação diagnóstica V1](GRAPHICS_LIGHTING.md): prévia CPU derivada dos mapas, luz direcional e pontual e propriedades por material. Não altera o beauty nem os contratos de superfície.
+
+O painel inclui um inspetor de superfícies/iluminação com controles de material, seleção de canais e downloads nativos. [Uso e API](GRAPHICS_LIGHTING.md#inspetor-no-painel-flask). Sem homologação de execução.

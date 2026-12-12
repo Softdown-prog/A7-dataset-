@@ -220,6 +220,9 @@ def route(root,method,path,data=None):
             return volume_pass_preview(data)
         if path=="/api/v1/render-passes-preview":
             return render_passes.preview(data)
+        if path=="/api/v1/graphics-lighting-inspect":
+            from .graphics_core.surface_lighting import inspect as lighting_inspect
+            return lighting_inspect(data)
         if path=="/api/v1/graphics-lighting-preview":
             from .graphics_core.surface_lighting import preview as lighting_preview
             return lighting_preview(data)

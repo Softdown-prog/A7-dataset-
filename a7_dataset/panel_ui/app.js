@@ -78,7 +78,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");graphicsConfigure(caps.graphics_core);volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview,caps.foundation_assembly);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");graphicsConfigure(caps.graphics_core);gmConfigure(caps.graphics_surface_passes,caps.graphics_lighting);volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview,caps.foundation_assembly);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -2610,3 +2610,231 @@ bind("graphicsSource",()=>{
 bind("graphicsDownload",()=>{
   if(graphicsResult)downloadBlob(volumeArtifactBlob({...graphicsResult.image,base64:graphicsResult.image.png_base64}),"a7-graphics-preview.png");
 });
+
+
+// Independent surface/light inspector. All previews are server-rendered.
+const GM_SURFACES=["A7_GRAPHICS_SURFACES_V1","A7_GRAPHICS_SURFACES_V2","A7_GRAPHICS_SURFACES_V3"];
+const GM_LIGHT="A7_GRAPHICS_LIGHTING_V1";
+const GM_LABELS={beauty:"Beauty original",lit:"Iluminação de diagnóstico",albedo:"Albedo",
+  normal:"Normais",height:"Altura (16 bits)",emissive:"Emissão",coverage:"Cobertura",
+  part_ids:"IDs de partes",material_ids:"IDs de materiais",camera_depth:"Profundidade de câmera"};
+let gmEnabled=false,gmBusy=false,gmRevision=0,gmResult=null,gmSchemas=[];
+const gmMessage=s=>{$("gmStatus").textContent=s;};
+function gmInvalidate(){
+  gmRevision++;gmResult=null;$("gmResult").hidden=true;
+  for(const id of ["gmLeftImage","gmRightImage"])$(id).removeAttribute("src");
+  $("gmManifest").textContent="";
+}
+function gmButtons(){
+  $("gmInputs").disabled=!gmEnabled||gmBusy;
+  $("gmRender").disabled=!gmEnabled||gmBusy||!$("gmRecipe").value.trim();
+}
+function gmConfigure(surface,lighting){
+  gmInvalidate();
+  gmEnabled=surface?.available===true&&lighting?.available===true&&
+    lighting.inspectionSchema==="A7_GRAPHICS_LIGHTING_INSPECTION_V1";
+  gmSchemas=surface?.supportedSchemas||[];
+  $("gmControls").replaceChildren();
+  gmMessage(gmEnabled?"Skia CPU conectado. Carregue um estudo ou abra uma receita.":
+    "Inspetor indisponível neste servidor. É necessário Skia e a API de inspeção.");
+  gmButtons();
+  if(gmEnabled&&$("gmRecipe").value.trim())gmRebuild();
+}
+function gmParse(){
+  const value=JSON.parse($("gmRecipe").value);
+  const surface=value?.schema===GM_LIGHT?value.surface:value;
+  if(!GM_SURFACES.includes(surface?.schema)||!gmSchemas.includes(surface.schema)||
+     !surface.scene||!surface.surfaces||typeof surface.surfaces!=="object"||
+     Array.isArray(surface.surfaces))throw Error("Receita de superfícies incompatível.");
+  return value;
+}
+function gmSurface(r){return r.schema===GM_LIGHT?r.surface:r;}
+function gmDefaultLight(){
+  return {ambient:{rgb:[255,255,255],intensity:.25},
+    lights:[{kind:"directional",direction:[-.5,-.5,1],rgb:[255,245,230],intensity:.8}],
+    default_material:{roughness:.6,metallic:0,specular:.5},materials:{},exposure:0};
+}
+function gmSet(r){
+  $("gmRecipe").value=JSON.stringify(r,null,2);
+  gmInvalidate();gmMessage("Alterações pendentes. Renderize para revisar.");gmButtons();gmRebuild();
+}
+function gmEdit(fn){
+  try{const r=gmParse();fn(r);gmSet(r);}
+  catch(e){gmMessage(e.message);gmRebuild(false);}
+}
+function gmField(parent,label,value,min,max,step,change){
+  const l=document.createElement("label"),i=document.createElement("input");
+  l.textContent=label;i.type="number";i.min=min;i.max=max;i.step=step;i.value=value;
+  i.addEventListener("change",()=>{
+    const v=i.valueAsNumber;
+    if(!Number.isFinite(v)||v<min||v>max||(step===1&&!Number.isInteger(v))){
+      i.value=value;gmMessage("Valor inválido: "+label);return;
+    }
+    gmEdit(r=>change(r,v));
+  });
+  l.append(i);parent.append(l);
+}
+function gmColor(parent,label,value,change){
+  const l=document.createElement("label"),i=document.createElement("input");
+  l.textContent=label;i.type="color";
+  if(!Array.isArray(value)||value.length!==3||value.some(v=>!Number.isInteger(v)||v<0||v>255))
+    throw Error("RGB inválido no JSON.");
+  i.value="#"+value.map(v=>v.toString(16).padStart(2,"0")).join("");
+  i.addEventListener("change",()=>gmEdit(r=>change(r,[1,3,5].map(n=>parseInt(i.value.slice(n,n+2),16)))));
+  l.append(i);parent.append(l);
+}
+function gmGroup(parent,label){
+  const f=document.createElement("fieldset"),title=document.createElement("legend"),grid=document.createElement("div");
+  title.textContent=label;grid.className="fields";f.append(title,grid);parent.append(f);return grid;
+}
+function gmAddButton(parent,label,fn,disabled=false){
+  const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;
+  b.addEventListener("click",()=>gmEdit(fn));parent.append(b);
+}
+function gmRebuild(showError=true){
+  const node=$("gmControls");node.replaceChildren();
+  if(!gmEnabled||!$("gmRecipe").value.trim())return;
+  try{
+    const r=gmParse(),surface=gmSurface(r);
+    const grid=gmGroup(node,"Superfícies");
+    gmField(grid,"Resolução (px)",surface.scene.size,32,1024,1,(a,v)=>gmSurface(a).scene.size=v);
+    for(const [id,spec] of Object.entries(surface.surfaces)){
+      if(spec.texture){
+        const g=gmGroup(node,id+" · "+spec.material+" · pigmento");
+        gmField(g,"Intensidade",spec.texture.strength,0,1,.01,(a,v)=>gmSurface(a).surfaces[id].texture.strength=v);
+        gmColor(g,"Pigmento A",spec.texture.low_rgb,(a,v)=>gmSurface(a).surfaces[id].texture.low_rgb=v);
+        gmColor(g,"Pigmento B",spec.texture.high_rgb,(a,v)=>gmSurface(a).surfaces[id].texture.high_rgb=v);
+      }
+    }
+    if(r.schema!==GM_LIGHT){
+      const b=document.createElement("button");b.type="button";b.textContent="Adicionar iluminação de diagnóstico";
+      b.addEventListener("click",()=>{
+        try{gmSet({schema:GM_LIGHT,surface:gmParse(),lighting:gmDefaultLight()});}
+        catch(e){gmMessage(e.message);}
+      });node.append(b);
+      return;
+    }
+    const l=r.lighting;
+    if(!l||!Array.isArray(l.lights)||!l.ambient||!l.default_material||!l.materials)
+      throw Error("Configuração de iluminação incompleta.");
+    const ambient=gmGroup(node,"Ambiente e exposição");
+    gmColor(ambient,"Cor ambiente",l.ambient.rgb,(a,v)=>a.lighting.ambient.rgb=v);
+    gmField(ambient,"Intensidade ambiente",l.ambient.intensity,0,2,.01,(a,v)=>a.lighting.ambient.intensity=v);
+    gmField(ambient,"Exposição (EV)",l.exposure,-4,4,.1,(a,v)=>a.lighting.exposure=v);
+    l.lights.forEach((source,index)=>{
+      const g=gmGroup(node,"Luz "+(index+1)+" · "+source.kind);
+      gmColor(g,"Cor",source.rgb,(a,v)=>a.lighting.lights[index].rgb=v);
+      gmField(g,"Intensidade",source.intensity,0,8,.01,(a,v)=>a.lighting.lights[index].intensity=v);
+      const point=source.kind==="point",key=point?"position":"direction",limit=point?20:1;
+      if(!Array.isArray(source[key])||source[key].length!==3)throw Error("Vetor de luz inválido.");
+      for(let k=0;k<3;k++)gmField(g,["X","Y","Z"][k],source[key][k],-limit,limit,.01,
+        (a,v)=>a.lighting.lights[index][key][k]=v);
+      if(point)gmField(g,"Alcance",source.range,.01,40,.01,(a,v)=>a.lighting.lights[index].range=v);
+      gmAddButton(g,"Remover luz",a=>a.lighting.lights.splice(index,1));
+    });
+    gmAddButton(node,"Adicionar luz direcional",a=>a.lighting.lights.push(
+      {kind:"directional",rgb:[255,255,255],intensity:1,direction:[-.5,-.5,1]}),l.lights.length>=8);
+    gmAddButton(node,"Adicionar luz pontual",a=>a.lighting.lights.push(
+      {kind:"point",rgb:[255,255,255],intensity:1,position:[.5,.5,1.5],range:1.5}),l.lights.length>=8);
+    for(const name of [null,...new Set(Object.values(surface.surfaces).map(s=>s.material))]){
+      const override=name!==null&&Object.hasOwn(l.materials,name);
+      const spec=override?l.materials[name]:l.default_material;
+      const g=gmGroup(node,name===null?"Material padrão":name+(override?" · personalizado":" · padrão"));
+      for(const [key,label,min] of [["roughness","Rugosidade",.04],["metallic","Metalicidade",0],["specular","Especular",0]]){
+        gmField(g,label,spec[key],min,1,.01,(a,v)=>{
+          const settings=a.lighting;
+          if(name===null)settings.default_material[key]=v;
+          else {
+            const next={...(Object.hasOwn(settings.materials,name)?settings.materials[name]:settings.default_material),[key]:v};
+            Object.defineProperty(settings.materials,name,{value:next,enumerable:true,writable:true,configurable:true});
+          }
+        });
+      }
+      if(override)gmAddButton(g,"Restaurar material padrão",a=>delete a.lighting.materials[name]);
+    }
+  }catch(e){node.replaceChildren();if(showError)gmMessage(e.message);}
+}
+async function gmAction(fn){
+  if(!gmEnabled||gmBusy)return;
+  gmBusy=true;const revision=gmRevision,token=$("token").value;gmButtons();
+  try{await fn(()=>{if(revision!==gmRevision||token!==$("token").value)
+    throw Error("Receita ou conexão alterada; resultado descartado.");});}
+  catch(e){if(revision===gmRevision)gmMessage(e.message);}
+  finally{gmBusy=false;gmButtons();}
+}
+function gmShow(){
+  if(!gmResult)return;
+  for(const side of ["Left","Right"]){
+    const key=$("gm"+side).value,p=gmResult.images[key];
+    $("gm"+side+"Image").src="data:image/png;base64,"+p.png_base64;
+    $("gm"+side+"Info").textContent=(GM_LABELS[key]||key)+" · "+p.format+" · "+p.bytes+" bytes · "+p.sha256.slice(0,12);
+  }
+}
+function gmAccept(v,lit){
+  const manifest=lit?v.manifest.surface_manifest:v.manifest;
+  const report=v.manifest;
+  if(lit&&v.schema!=="A7_GRAPHICS_LIGHTING_INSPECTION_V1")throw Error("Contrato de inspeção incompatível.");
+  for(const m of [report,manifest])if(m.status!=="review_required"||m.art_approved!==false||
+      m.training_approved!==false||m.runtime_promotion!==false)throw Error("Recibo incompatível.");
+  const images={};
+  for(const [key,meta] of Object.entries(manifest.channels)){
+    if(meta.available){
+      const png=v.images[key]?.png_base64;
+      if(typeof png!=="string"||!png||!Number.isInteger(meta.bytes)||!meta.sha256)
+        throw Error("Canal incompleto: "+key);
+      images[key]={...meta,png_base64:png};
+    }
+  }
+  if(lit){
+    const p=v.images.lit;
+    if(!p?.png_base64||p.sha256!==report.image.sha256||p.bytes!==report.image.bytes)
+      throw Error("Prévia iluminada incompleta.");
+    images.lit={...p};
+  }
+  if(!images.beauty||!images.albedo)throw Error("Mapas essenciais ausentes.");
+  gmResult={images,manifest:report,recipe:v.recipe};
+  for(const side of ["Left","Right"]){
+    const select=$("gm"+side);
+    select.replaceChildren(...Object.keys(images).map(k=>new Option(GM_LABELS[k]||k,k)));
+    select.value=side==="Left"?"beauty":lit?"lit":"albedo";
+  }
+  $("gmUnavailable").textContent=Object.entries(manifest.channels).filter(([,m])=>!m.available)
+    .map(([k,m])=>(GM_LABELS[k]||k)+": indisponível ("+m.reason+")").join(" · ");
+  $("gmManifest").textContent=JSON.stringify(report,null,2);
+  $("gmResult").hidden=false;gmShow();
+  gmMessage("Prévia gerada pelo servidor · "+manifest.size.join(" × ")+" px · revisão necessária.");
+}
+$("gmRecipe").addEventListener("input",()=>{
+  gmInvalidate();$("gmControls").replaceChildren();gmMessage("JSON alterado; atualize os controles ou renderize.");gmButtons();
+});
+$("gmSync").addEventListener("click",()=>gmRebuild());
+$("token").addEventListener("input",()=>gmConfigure(null,null));
+bind("gmLoad",()=>gmAction(async check=>{
+  const endpoints={lighting:"graphics-lighting-example",surface:"graphics-surface-example",
+    relief:"graphics-relief-example",texture:"graphics-texture-example"};
+  const r=await api(endpoints[$("gmPreset").value]);check();gmSet(r);
+}));
+$("gmFile").addEventListener("change",()=>gmAction(async check=>{
+  const input=$("gmFile"),file=input.files[0];input.value="";
+  if(!file)return;if(file.size>1024*1024)throw Error("Arquivo excede 1 MiB.");
+  const r=JSON.parse(await file.text());check();gmSet(r);
+}));
+bind("gmRender",()=>{
+  gmInvalidate();
+  return gmAction(async check=>{
+    const r=gmParse(),lit=r.schema===GM_LIGHT;
+    gmMessage("Renderizando no servidor...");
+    const v=await api(lit?"graphics-lighting-inspect":"graphics-surface-passes-preview",r);
+    check();gmAccept(v,lit);
+  });
+});
+for(const side of ["Left","Right"]){
+  $("gm"+side).addEventListener("change",gmShow);
+  bind("gmDownload"+side,()=>{
+    if(!gmResult)return;
+    const key=$("gm"+side).value,p=gmResult.images[key];
+    downloadBlob(volumeArtifactBlob({...p,base64:p.png_base64,media_type:"image/png"}),"a7-"+key+".png");
+  });
+}
+bind("gmDownloadRecipe",()=>{if(gmResult)downloadBlob(jsonBlob(gmResult.recipe),"a7-surface-recipe.json");});
+bind("gmDownloadManifest",()=>{if(gmResult)downloadBlob(jsonBlob(gmResult.manifest),"a7-surface-manifest.json");});
