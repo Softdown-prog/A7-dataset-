@@ -598,3 +598,21 @@ chanfrada. Rascunhos e importação preservam os valores explícitos.
 Se o servidor não suporta chanfro importado, não descarta a configuração.
 A comparação de aparência mantém a geometria chanfrada nas duas variantes.
 Sem alteração do motor, CI, deploy ou treino. Validação funcional na VPS pendente.
+
+## Refinamento 4E.3 — transições curvas nas bordas
+
+bevel_segments opcional (inteiro 2..8, exige bevel) seleciona o
+perfil circular convexo amostrado; na receita nativa bevelSegments.
+A ausência preserva o chanfro de um segmento e seus hashes.
+Entre a tampa recuada e a seção externa, amostras de quarto de círculo
+interpolam o inset e a profundidade; o perfil é simétrico nas tampas.
+Nos cantos do contorno o inset continua mitrado, não é arredondamento
+de todas as arestas 3D. Normais continuam por face, sem suavização
+analítica. Para s segmentos e n vértices, 2(s+1)n vértices,
+4(s+1)n-4 triângulos e orçamento conservador 512(s+1)-4 por peça.
+Máximo 4604 por peça, respeitando o orçamento agregado existente.
+Valida orientação, volume real e domínio convexo sem reduzir parâmetros.
+Receitas importadas são preservadas no Flask, inclusive ao editar largura;
+remover bevel remove também bevel_segments. Controle de segmentos fica
+para 4E.4. Sem alterações no renderizador de materiais, CI ou deploy.
+Cinco testes Python preparados, execução pendente na VPS.

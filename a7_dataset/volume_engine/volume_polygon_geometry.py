@@ -88,14 +88,16 @@ def polygon_solid(points, thickness, offset=0):
     return vertices,result
 
 
-def beveled_polygon_solid(points, thickness, bevel, offset=0):
-    """Equal-width planar inset and 45-degree chamfers on both caps.
+def beveled_polygon_solid(points, thickness, bevel, offset=0, segments=1):
+    """Equal-width planar inset with straight or circular-profile cap transitions.
 
     Strict convexity and noncollapsed offset edges are required. The middle
     section retains every original vertex; no automatic width correction.
     """
     if type(bevel) not in (int,float) or not math.isfinite(bevel) or not 0 < bevel < thickness/2:
         raise ValueError("Bevel must be positive and smaller than half thickness")
+    if type(segments) is not int or not 1 <= segments <= 8:
+        raise ValueError("Bevel segments must be 1..8")
     # Reuse the legacy planarity, simplicity and triangulation checks.
     _, cap_faces = polygon_solid(points, thickness, offset)
     pts = [tuple(p) for p in points]
@@ -140,14 +142,28 @@ def beveled_polygon_solid(points, thickness, bevel, offset=0):
     inner = [tuple(origin[k]+span*(x*u[k]+y*v[k]) for k in range(3)) for x,y in inset]
     low = thickness*(offset-1)/2
     high = thickness*(offset+1)/2
+    lower = [(inner,low)]
+    upper = [(pts,high-bevel)]
+    # At the cap the tangent is in-plane, at the shoulder it is axial.
+    # Endpoints are exact, preserving the original one-segment chamfer.
+    for k in range(1,segments):
+        theta = math.pi*k/(2*segments)
+        f = math.sin(theta)
+        depth = bevel*(1-math.cos(theta))
+        ring = [tuple(a+(b-a)*f for a,b in zip(p,q)) for p,q in zip(inner,pts)]
+        lower.append((ring,low+depth))
+    lower.append((pts,low+bevel))
+    for ring,d in reversed(lower[1:-1]):
+        upper.append((ring,high-(d-low)))
+    upper.append((inner,high))
+    rings = lower+upper
     vertices = [tuple(x+d*m for x,m in zip(p,normal))
-                for ring,d in ((inner,low),(pts,low+bevel),(pts,high-bevel),(inner,high))
-                for p in ring]
-    if len(set(vertices)) != 4*n:
+                for ring,d in rings for p in ring]
+    if len(set(vertices)) != len(rings)*n:
         raise ValueError("Bevel vertices collapse at numeric precision")
     result = list(cap_faces[:n-2])
-    result.extend(tuple(i+2*n for i in face) for face in cap_faces[n-2:2*(n-2)])
-    for ring in range(3):
+    result.extend(tuple(i+(len(rings)-2)*n for i in face) for face in cap_faces[n-2:2*(n-2)])
+    for ring in range(len(rings)-1):
         for i in range(n):
             a,b = ring*n+i,ring*n+(i+1)%n
             result.extend(((a,b,b+n),(a,b+n,a+n)))

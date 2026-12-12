@@ -381,3 +381,11 @@ propriedades; vazio remove o chanfro. O valor deve ser positivo
 e menor que metade da espessura. O motor rejeita contornos não
 convexos e insets que colapsam. Não se aplica a regiões/booleanas.
 O pedido JSON conserva a largura. Nenhuma renderização automática.
+
+#### Bordas arredondadas (4E.3)
+
+A API aceita bevel_segments de 2 a 8 junto de bevel. O perfil
+circular é aproximado por faces; os cantos do contorno continuam
+mitrados e não há suavização de normais. Montagens importadas
+preservam o número de segmentos. O seletor visual será integrado
+em 4E.4. O chanfro anterior continua sendo o padrão sem segmentos.

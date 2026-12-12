@@ -1435,6 +1435,13 @@ function foundationBevelSupported(cap){
     b?.mode==="convex_equal_width_chamfer"&&b.widthUnits==="world"&&b.positive===true&&
     b.lessThanHalfThickness===true&&b.supportsRegions===false&&b.maxTriangles===1020;
 }
+function foundationRoundedBevelSupported(cap){
+  const b=cap?.geo?.roundedBevel;
+  return foundationBevelSupported(cap)&&cap.geo.optionalSourceFields.includes("bevel_segments")&&
+    b?.mode==="convex_circular_profile"&&Array.isArray(b.segmentsRange)&&
+    b.segmentsRange.length===2&&b.segmentsRange[0]===2&&b.segmentsRange[1]===8&&
+    b.maxTriangles===4604&&b.requiresBevel===true;
+}
 function foundationBevelEligible(source,cap){
   return !!source&&!source.region&&!source.shape_boolean&&foundationBevelSupported(cap);
 }
@@ -1446,17 +1453,20 @@ function foundationBevelRead(raw,thickness){
   return width;
 }
 function foundationBevelSet(source,width){
-  if(width===undefined)delete source.bevel;
+  if(width===undefined){delete source.bevel;delete source.bevel_segments;}
   else source.bevel=width;
   return source;
 }
 function foundationBevelReceipt(part,metrics,source){
-  if(part.bevel!==source.bevel||metrics?.bevel!==source.bevel)return false;
-  if(!Object.hasOwn(source,"bevel"))return true;
-  const n=metrics.boundary_vertices;
-  return part.kind==="polygonSolid"&&metrics.bevel_mode==="convex_equal_width_chamfer"&&
-    Number.isSafeInteger(n)&&n>=3&&n<=128&&metrics.vertices===4*n&&
-    metrics.triangles===8*n-4&&metrics.vertices-metrics.edges+metrics.triangles===2&&
+  if(part.bevel!==source.bevel||metrics?.bevel!==source.bevel||
+     part.bevelSegments!==source.bevel_segments||metrics?.bevel_segments!==source.bevel_segments)return false;
+  if(!Object.hasOwn(source,"bevel"))return !Object.hasOwn(source,"bevel_segments");
+  const n=metrics.boundary_vertices,segments=source.bevel_segments??1,rings=2*(segments+1);
+  const rounded=Object.hasOwn(source,"bevel_segments");
+  return part.kind==="polygonSolid"&&metrics.bevel_mode===(rounded?"convex_circular_profile":"convex_equal_width_chamfer")&&
+    (!rounded||(Number.isInteger(segments)&&segments>=2&&segments<=8&&metrics.bevel_profile_approximation===true))&&
+    Number.isSafeInteger(n)&&n>=3&&n<=128&&metrics.vertices===rings*n&&
+    metrics.triangles===2*rings*n-4&&metrics.vertices-metrics.edges+metrics.triangles===2&&
     Number.isFinite(metrics.section_area)&&metrics.section_area>0&&
     Number.isFinite(metrics.volume)&&metrics.volume>0&&metrics.volume<metrics.section_area*source.thickness;
 }
@@ -1635,10 +1645,12 @@ function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
     Object.keys(source).every(k=>cap.sourceFields.includes(k)||cap.optionalSourceFields.includes(k))&&
     (!source.shape_boolean||foundationExtrusionMeshResolutions(foundationExtrusionCaps).includes(source.mesh_resolution))&&
     (!Object.hasOwn(source,"bevel")||(foundationBevelEligible(source,foundationExtrusionCaps)&&
-      Number.isFinite(source.bevel)&&source.bevel>0&&source.bevel<source.thickness/2));
+      Number.isFinite(source.bevel)&&source.bevel>0&&source.bevel<source.thickness/2))&&
+    (!Object.hasOwn(source,"bevel_segments")||(Object.hasOwn(source,"bevel")&&foundationRoundedBevelSupported(foundationExtrusionCaps)&&
+      Number.isInteger(source.bevel_segments)&&source.bevel_segments>=2&&source.bevel_segments<=8));
 }
 function foundationAssemblyBudget(parts){
-  return parts.reduce((sum,p)=>sum+(p.source.shape_boolean?12*p.source.mesh_resolution**2:p.source.region?108:Object.hasOwn(p.source,"bevel")?1020:508),0);
+  return parts.reduce((sum,p)=>sum+(p.source.shape_boolean?12*p.source.mesh_resolution**2:p.source.region?108:Object.hasOwn(p.source,"bevel")?512*((p.source.bevel_segments??1)+1)-4:508),0);
 }
 function foundationAssemblyUpdate(){
   const cap=foundationAssemblyCaps,p=assemblySelected(),layer=foundationSelectedPart();
@@ -1690,7 +1702,8 @@ function foundationAssemblyList(){
   $("foundationAssemblyPartInfo").textContent=p?
     "Cópia: "+foundationNames[p.source.family]+(p.source.shape_boolean?" · grade "+p.source.mesh_resolution:
       p.source.curve_segments?" · "+p.source.curve_segments+" segmentos":"")+
-    (Object.hasOwn(p.source,"bevel")?" · chanfro "+p.source.bevel:""):"";
+    (Object.hasOwn(p.source,"bevel")?" · chanfro "+p.source.bevel:"")+
+    (Object.hasOwn(p.source,"bevel_segments")?" · arredondamento "+p.source.bevel_segments+" segmentos":""):"";
   assemblyAppearanceLoadProfile(p?.material_profile);
   foundationAssemblyUpdate();
 }

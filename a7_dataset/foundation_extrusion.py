@@ -32,7 +32,9 @@ def capabilities():
             "supportsHoles":False,"supportsBooleanRegions":False,
             "supportsExactRectangularRegions":True,"supportsSampledShapeBooleans":True,
             "booleanMeshResolutions":list(sampled.RESOLUTIONS),
-            "optionalSourceFields":["region","shape_boolean","mesh_resolution","bevel"],
+            "optionalSourceFields":["region","shape_boolean","mesh_resolution","bevel","bevel_segments"],
+            "roundedBevel":{"mode":"convex_circular_profile","segmentsRange":[2,8],
+                            "maxTriangles":4604,"requiresBevel":True},
             "bevel":{"mode":"convex_equal_width_chamfer","widthUnits":"world",
                      "positive":True,"lessThanHalfThickness":True,"supportsRegions":False,
                      "maxTriangles":1020},
@@ -63,7 +65,7 @@ def boundary(family,program,segments):
 
 def solve(source):
     raster.require(isinstance(source,dict) and set(SOURCE_FIELDS)<=source.keys() and
-                   not source.keys()-set(SOURCE_FIELDS)-{"region","shape_boolean","mesh_resolution","bevel"},"invalid extrusion fields")
+                   not source.keys()-set(SOURCE_FIELDS)-{"region","shape_boolean","mesh_resolution","bevel","bevel_segments"},"invalid extrusion fields")
     raster.require(not ("region" in source and "shape_boolean" in source) and
                    ("mesh_resolution" in source)==("shape_boolean" in source),
                    "incompatible region or mesh resolution fields")
@@ -78,6 +80,11 @@ def solve(source):
     thickness=number(source["thickness"])
     raster.require(0<thickness<=10,"thickness must be greater than 0 and at most 10")
     beveled="bevel" in source
+    rounded="bevel_segments" in source
+    segments=source.get("bevel_segments",1)
+    if rounded:
+        raster.require(beveled and type(segments) is int and 2<=segments<=8,
+                       "bevel_segments requires bevel and integer 2..8")
     if beveled:
         bevel=number(source["bevel"])
         raster.require("region" not in source and "shape_boolean" not in source,
@@ -114,6 +121,8 @@ def solve(source):
               "points":points,"thickness":thickness,"offset":0}
         if beveled:
             part["bevel"]=bevel
+            if rounded:
+                part["bevelSegments"]=segments
     color=source["color"]
     raster.require(isinstance(color,list) and len(color)==3 and
                    all(type(c) is int and 0<=c<=255 for c in color),"expected RGB8")
@@ -132,8 +141,9 @@ def solve(source):
             if beveled:
                 directed[(a,b)]+=1
     n=boundary_count
-    expected_vertices=(4 if beveled else 2)*n
-    expected_triangles=(8 if beveled else 4)*n-4
+    rings=2*(segments+1) if beveled else 2
+    expected_vertices=rings*n
+    expected_triangles=2*rings*n-4
     raster.require(all(count==2 for count in edges.values()) and
                    (sampled_boolean or cells is not None or
                     (len(vertices)==expected_vertices and len(triangles)==expected_triangles)),
@@ -158,7 +168,8 @@ def solve(source):
                        "triangles":len(triangles),"edges":len(edges),
                        "closed_edge_incidence":True,"section_area":area,
                        "volume":volume,
-                       **({"bevel":bevel,"bevel_mode":"convex_equal_width_chamfer"} if beveled else {}),
+                       **({"bevel":bevel,"bevel_mode":"convex_circular_profile" if rounded else "convex_equal_width_chamfer"} if beveled else {}),
+                       **({"bevel_segments":segments,"bevel_profile_approximation":True} if rounded else {}),
                        "curve_approximation":sampled_boolean or family in ("circle","ellipse"),
                        **({"mesh_resolution":source["mesh_resolution"],"section_approximation":True}
                           if sampled_boolean else {})},

@@ -91,7 +91,8 @@ def mesh(recipe):
         if part["kind"] == "polygonSolid":
             if "bevel" in part:
                 vertices, faces = beveled_polygon_solid(part["points"], part["thickness"],
-                                                        part["bevel"], part.get("offset", 0))
+                                                        part["bevel"], part.get("offset", 0),
+                                                        part.get("bevelSegments", 1))
             else:
                 vertices, faces = polygon_solid(part["points"], part["thickness"],
                                                 part.get("offset", 0))

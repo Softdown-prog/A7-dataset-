@@ -92,7 +92,7 @@ def validate_part(value: object, path: str, materials: dict) -> None:
         except ValueError as error:
             fail(path,str(error))
     elif kind == "polygonSolid":
-        fields(part, path, common | {"points", "thickness"}, {"offset", "center", "rotation", "bevel"})
+        fields(part, path, common | {"points", "thickness"}, {"offset", "center", "rotation", "bevel", "bevelSegments"})
     elif kind == "icosphere":
         fields(part, path, common | {"center", "radii", "subdivisions"}, {"rotation"})
     elif kind == "bezierTube":
@@ -143,6 +143,10 @@ def validate_part(value: object, path: str, materials: dict) -> None:
         if "bevel" in part:
             number(part["bevel"], path + ".bevel", 0, part["thickness"]/2,
                    exclusive_low=True, exclusive_high=True)
+        if "bevelSegments" in part:
+            if "bevel" not in part:
+                fail(path+".bevelSegments","Requires bevel width")
+            number(part["bevelSegments"],path+".bevelSegments",2,8,integer=True)
         number(part.get("offset", 0), path + ".offset", -1, 1)
         vector(part.get("center", [0, 0, 0]), path + ".center", -20, 20)
         vector(part.get("rotation", [0, 0, 0]), path + ".rotation")
@@ -270,7 +274,7 @@ def validate_recipe(value: object) -> VolumeRecipe:
             fail(p + ".id", "Duplicate part ID")
         ids.add(part["id"])
         if part["kind"] == "polygonSolid" and "bevel" in part:
-            new_triangles += 8*len(part["points"])-4
+            new_triangles += 4*(part.get("bevelSegments",1)+1)*len(part["points"])-4
         if part["kind"] == "icosphere":
             new_triangles += 20 * 4 ** (part["subdivisions"] - 1)
         elif part["kind"] == "bezierTube":
