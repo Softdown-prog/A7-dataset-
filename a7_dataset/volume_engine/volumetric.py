@@ -217,6 +217,7 @@ def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=
         profile=profiles.get(mat,{})
         a,b,c=map(project,verts)
         textured=profile.get("texture","plain")!="plain" and (profile.get("contrast",0)>0 or profile.get("mossCoverage",0)>0)
+        relief=profile.get("reliefStrength",0)>0
         constant=shade(rgb,profile,(0,0,0),n,light,toward,ambient,diffuse,specular,1)
         for x,y,u,v,w in samples(a,b,c,size):
             z=u*a[2]+v*b[2]+w*c[2]
@@ -225,8 +226,8 @@ def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=
                 depth[index]=z
                 if owners is not None:
                     owners[index] = part_codes[part]
-                if textured or shadows or corners is not None:
-                    point=tuple(u*i+v*j+w*k for i,j,k in zip(*verts)) if textured or shadows else (0,0,0)
+                if textured or shadows or relief or corners is not None:
+                    point=tuple(u*i+v*j+w*k for i,j,k in zip(*verts)) if textured or shadows or relief else (0,0,0)
                     # Shadow bias stays geometric, independent of shading normals.
                     visibility=shadow_map.visibility(point,n) if shadows else 1
                     shading_normal=interpolate(corners,u,v,w,flip) if corners is not None else n

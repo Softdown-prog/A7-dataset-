@@ -1748,11 +1748,12 @@ function foundationAssemblyUpdate(){
     p?.source?.bevel!==undefined?"Servidor sem suporte a este chanfro; configuração preservada.":"";
   $("foundationAssemblyRemove").disabled=!active||!p;
   $("foundationAssemblyClear").disabled=!active||!foundationAssemblyParts.length;
-  const appearanceCompatible=assemblyAppearanceSupported(cap)||!assemblyHasAppearance(foundationAssemblyParts,assemblyLighting);
+  const appearanceCompatible=assemblyAppearanceCompatible(cap,foundationAssemblyParts,assemblyLighting);
   $("foundationAssemblySaveLocal").disabled=!active||!foundationAssemblyParts.length||!appearanceCompatible;
   $("foundationAssemblySaveFile").disabled=!active||!foundationAssemblyParts.length||!appearanceCompatible;
   $("foundationAssemblyLightFields").disabled=!active||!assemblyAppearanceSupported(cap);
-  $("foundationAssemblyMaterialFields").disabled=!active||!p||!assemblyAppearanceSupported(cap);
+  $("foundationAssemblyMaterialFields").disabled=!active||!p||!assemblyAppearanceSupported(cap)||
+    (assemblyHasRelief(p?.material_profile)&&!assemblyReliefSupported(cap));
   $("foundationAssemblyRestore").disabled=!active;
   $("foundationAssemblyImport").disabled=!active;
   const count=foundationAssemblyParts.length,bound=foundationAssemblyBudget(foundationAssemblyParts);
@@ -1843,7 +1844,7 @@ function foundationAssemblyRequest(){
   const cap=foundationAssemblyCaps,read=id=>foundationNumber($(id));
   if(!cap||!foundationAssemblyParts.length||foundationAssemblyParts.length>cap.partCountRange[1]||
      !foundationAssemblyParts.every(p=>foundationAssemblySupports(p.source,cap)))throw Error("Montagem vazia ou incompatível.");
-  if(assemblyHasAppearance(foundationAssemblyParts,assemblyLighting)&&!assemblyAppearanceSupported(cap))
+  if(!assemblyAppearanceCompatible(cap,foundationAssemblyParts,assemblyLighting))
     throw Error("Servidor incompatível com a aparência aplicada; nenhuma configuração foi descartada.");
   if(foundationAssemblyBudget(foundationAssemblyParts)>cap.triangleUpperBoundBudget)throw Error("Orçamento de triângulos excedido.");
   const elevation=read("foundationAssemblyElevation"),span=read("foundationAssemblySpan"),
@@ -2001,7 +2002,7 @@ async function foundationAssemblyImport(restore=false){
     const raw=restore?localStorage.getItem(foundationAssemblyStorageKey()):$("foundationAssemblyImportText").value;
     if(restore&&raw===null)throw Error("Nenhuma cópia local salva.");
     const request=foundationAssemblyParse(raw);
-    if(assemblyHasAppearance(request.source.parts,request.source.lighting)&&!assemblyAppearanceSupported(cap))
+    if(!assemblyAppearanceCompatible(cap,request.source.parts,request.source.lighting))
       throw Error("Servidor sem suporte à aparência desta montagem.");
     foundationMessage("Validando montagem e gerando prévia antes de substituir...");
     const result=await api("foundation-assembly-preview",request);
@@ -2037,14 +2038,30 @@ const assemblyProfileSpec={roughness:[0,1],metallic:[0,1],emission:[0,1],
   texture:["plain","grain","weave","marble","stone"],frequency:[.1,100],contrast:[0,.5],
   saturation:[0,2],rimStrength:[0,1],rimPower:[1,8],shadowAmbient:[0,1],
   toneSteps:[2,16],mossCoverage:[0,1],mossColor:"RGB8"};
+const assemblyReliefSpec={reliefPattern:["grooves","hammered"],reliefStrength:[0,.5],reliefFrequency:[.1,100]};
+const assemblyExtendedProfileSpec={...assemblyProfileSpec,...assemblyReliefSpec};
+function assemblyReliefSupported(cap){
+  return assemblySame(cap?.appearance?.materialProfile,assemblyExtendedProfileSpec);
+}
+function assemblyProfileSpecFor(cap){
+  return assemblyReliefSupported(cap)?assemblyExtendedProfileSpec:assemblyProfileSpec;
+}
+function assemblyHasRelief(profile){
+  return !!profile&&Object.keys(assemblyReliefSpec).some(k=>Object.hasOwn(profile,k));
+}
+function assemblyAppearanceCompatible(cap,parts,lighting){
+  return (!assemblyHasAppearance(parts,lighting)||assemblyAppearanceSupported(cap))&&
+    (!parts.some(p=>assemblyHasRelief(p.material_profile))||assemblyReliefSupported(cap));
+}
 const assemblyAppearanceLabels={direction:"Direção X, Y, Z",ambient:"Luz ambiente",diffuse:"Luz difusa",
   specular:"Brilho especular",shadows:"Sombras projetadas",roughness:"Rugosidade",metallic:"Metalicidade",
   emission:"Emissão",texture:"Textura",frequency:"Frequência",contrast:"Contraste",saturation:"Saturação",
   rimStrength:"Luz de contorno",rimPower:"Potência do contorno",shadowAmbient:"Escurecimento em sombra",
-  toneSteps:"Níveis tonais",mossCoverage:"Cobertura de musgo",mossColor:"Cor do musgo (#RRGGBB)"};
+  toneSteps:"Níveis tonais",mossCoverage:"Cobertura de musgo",mossColor:"Cor do musgo (#RRGGBB)",
+  reliefPattern:"Padrão de microrrelevo",reliefStrength:"Intensidade do relevo (visual)",reliefFrequency:"Frequência do relevo"};
 function assemblyAppearanceSupported(cap){
   return !!cap&&cap.optionalAssemblyFields?.includes("lighting")&&cap.optionalPartFields?.includes("material_profile")&&
-    assemblySame(cap.appearance?.lighting,assemblyLightSpec)&&assemblySame(cap.appearance?.materialProfile,assemblyProfileSpec)&&
+    assemblySame(cap.appearance?.lighting,assemblyLightSpec)&&(assemblySame(cap.appearance?.materialProfile,assemblyProfileSpec)||assemblyReliefSupported(cap))&&
     cap.appearance?.opaqueSurfaces===true;
 }
 function assemblyHasAppearance(parts,lighting){
@@ -2067,8 +2084,8 @@ function assemblyAppearanceRead(raw,spec){
     }else if(domain==="RGB8"){
       if(!/^#[0-9a-fA-F]{6}$/.test(value))throw Error("Cor de musgo inválida.");
       out[key]=[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));
-    }else if(key==="texture"){
-      if(!domain.includes(value))throw Error("Textura inválida.");
+    }else if(key==="texture"||key==="reliefPattern"){
+      if(!domain.includes(value))throw Error("Padrão de superfície inválido.");
       out[key]=value;
     }else{
       const n=Number(value);
@@ -2080,6 +2097,8 @@ function assemblyAppearanceRead(raw,spec){
   if((Object.hasOwn(out,"mossCoverage")||Object.hasOwn(out,"mossColor"))&&
      (out.texture!=="stone"||!Object.hasOwn(out,"mossCoverage")||!Object.hasOwn(out,"mossColor")))
     throw Error("Musgo exige textura pedra, cobertura e cor.");
+  if(assemblyHasRelief(out)&&!Object.keys(assemblyReliefSpec).every(k=>Object.hasOwn(out,k)))
+    throw Error("Microrrelevo exige padrão, intensidade e frequência.");
   return out;
 }
 function assemblyAppearanceBuild(id,spec,value){
@@ -2088,11 +2107,12 @@ function assemblyAppearanceBuild(id,spec,value){
     const label=document.createElement("label");
     label.textContent=assemblyAppearanceLabels[key];
     let field;
-    if(key==="texture"||domain==="boolean"){
+    if(key==="texture"||key==="reliefPattern"||domain==="boolean"){
       field=document.createElement("select");
-      options(field,["",...(key==="texture"?domain:["true","false"])]);
+      options(field,["",...(domain==="boolean"?["true","false"]:domain)]);
       field.options[0].textContent="Padrão do motor";
       if(domain==="boolean"){field.options[1].textContent="Ativar";field.options[2].textContent="Desativar";}
+      if(key==="reliefPattern"){field.options[1].textContent="Sulcos";field.options[2].textContent="Martelado";}
     }else{
       field=document.createElement("input");
       if(key==="direction"||domain==="RGB8"){field.type="text";field.placeholder=key==="direction"?"-.45, -.55, .70":"#287023";}
@@ -2111,11 +2131,13 @@ function assemblyAppearanceLoadLighting(){
 }
 function assemblyAppearanceLoadProfile(profile){
   $("foundationAssemblyMaterialEnabled").checked=profile!==undefined;
-  assemblyAppearanceBuild("foundationAssemblyMaterialControls",assemblyProfileSpec,profile);
+  assemblyAppearanceBuild("foundationAssemblyMaterialControls",
+    assemblyHasRelief(profile)?assemblyExtendedProfileSpec:assemblyProfileSpecFor(foundationAssemblyCaps),profile);
 }
 function assemblyAppearanceReadForm(id,spec){
-  return assemblyAppearanceRead(Object.fromEntries(Array.from($(id).querySelectorAll("[data-appearance-key]"),
-    el=>[el.dataset.appearanceKey,el.value])),spec);
+  const fields=Array.from($(id).querySelectorAll("[data-appearance-key]"));
+  if(fields.some(el=>el.validity?.badInput))throw Error("Parâmetro de aparência inválido.");
+  return assemblyAppearanceRead(Object.fromEntries(fields.map(el=>[el.dataset.appearanceKey,el.value])),spec);
 }
 function assemblyAppearanceApply(lighting){
   if(foundationBusy||!assemblyAppearanceSupported(foundationAssemblyCaps))return;
@@ -2125,8 +2147,10 @@ function assemblyAppearanceApply(lighting){
     assemblyAppearanceLoadLighting();
   }else{
     const p=assemblySelected();if(!p)return;
+    if(assemblyHasRelief(p.material_profile)&&!assemblyReliefSupported(foundationAssemblyCaps))
+      throw Error("Servidor sem microrrelevo; perfil preservado.");
     const value=$("foundationAssemblyMaterialEnabled").checked?
-      assemblyAppearanceReadForm("foundationAssemblyMaterialControls",assemblyProfileSpec):undefined;
+      assemblyAppearanceReadForm("foundationAssemblyMaterialControls",assemblyProfileSpecFor(foundationAssemblyCaps)):undefined;
     if(value===undefined)delete p.material_profile;
     else p.material_profile=value;
     assemblyAppearanceLoadProfile(p.material_profile);
@@ -2217,7 +2241,7 @@ $("foundationAppearanceReport").addEventListener("click",()=>{
 function assemblyPresetOptions(cap,kind){
   if(!assemblyAppearanceSupported(cap)||cap.presets?.contract!=="A7_FOUNDATION_APPEARANCE_PRESETS_V1"||
      !["lighting","material"].includes(kind))return [];
-  const entries=cap.presets[kind],spec=kind==="lighting"?assemblyLightSpec:assemblyProfileSpec;
+  const entries=cap.presets[kind],spec=kind==="lighting"?assemblyLightSpec:assemblyProfileSpecFor(cap);
   if(!Array.isArray(entries)||!entries.length||entries.length>64)return [];
   const ids=new Set();
   try{
@@ -2275,7 +2299,11 @@ function assemblyPresetApplyValues(kind,values){
     assemblyAppearanceBuild("foundationAssemblyLightControls",assemblyLightSpec,values);
   }else{
     $("foundationAssemblyMaterialEnabled").checked=true;
-    assemblyAppearanceBuild("foundationAssemblyMaterialControls",assemblyProfileSpec,values);
+    if(assemblyHasRelief(assemblySelected()?.material_profile)&&!assemblyReliefSupported(foundationAssemblyCaps))
+      throw Error("Servidor sem microrrelevo; perfil preservado.");
+    if(assemblyHasRelief(values)&&!assemblyReliefSupported(foundationAssemblyCaps))
+      throw Error("Microrrelevo indisponível neste servidor.");
+    assemblyAppearanceBuild("foundationAssemblyMaterialControls",assemblyProfileSpecFor(foundationAssemblyCaps),values);
   }
   assemblyAppearanceApply(lighting);
 }

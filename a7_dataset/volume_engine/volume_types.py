@@ -28,6 +28,9 @@ class MaterialProfile(TypedDict, total=False):
     toneSteps: int
     mossCoverage: Number
     mossColor: RGB
+    reliefPattern: Literal["grooves", "hammered"]
+    reliefStrength: Number
+    reliefFrequency: Number
 
 
 class Lighting(TypedDict, total=False):

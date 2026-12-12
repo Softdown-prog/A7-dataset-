@@ -408,3 +408,12 @@ não altera a malha, apenas o sombreamento das transições curvas.
 Cantos mitrados e tampas planas permanecem definidos. A escolha
 é salva no JSON; desmarcar ou voltar ao perfil reto remove a opção.
 O custo por pixel pode aumentar; revisão visual necessária.
+
+#### Microrrelevo de material (4E.6)
+
+No perfil explícito de material, escolha Sulcos ou Martelado e preencha
+intensidade (0..0,5) e frequência (0,1..100). Aplique e renderize.
+Para desativar, use intensidade zero ou esvazie os três campos.
+O relevo é apenas visual: a silhueta e a malha permanecem iguais.
+Os valores ficam no rascunho JSON e podem ser salvos na biblioteca
+de acabamentos. Servidores antigos não oferecem os novos campos.

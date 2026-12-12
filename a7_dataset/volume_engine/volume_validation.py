@@ -216,6 +216,7 @@ def validate_metadata(value: object, path: str = "recipe", *, draft: bool = Fals
                exclusive_low=True, exclusive_high=True)
         number(cam["span"], p + ".span", 0, 40, exclusive_low=True)
         vector(cam["target"], p + ".target")
+    from .volume_relief import FIELDS as relief_fields, validate_relief
     profiles = obj(data.get("materialProfiles", {}), path + ".materialProfiles")
     bounds = {"roughness": (0, 1), "metallic": (0, 1), "emission": (0, 1),
               "frequency": (.1, 100), "contrast": (0, .5), "saturation": (0, 2),
@@ -224,7 +225,11 @@ def validate_metadata(value: object, path: str = "recipe", *, draft: bool = Fals
         p = f"{path}.materialProfiles.{name}"
         if name not in materials:
             fail(p, "Unknown material profile")
-        profile = fields(profile, p, set(), set(bounds) | {"texture", "toneSteps", "mossCoverage", "mossColor"})
+        profile = fields(profile, p, set(), set(bounds) | {"texture", "toneSteps", "mossCoverage", "mossColor"} | relief_fields)
+        try:
+            validate_relief(profile)
+        except ValueError as error:
+            fail(p,str(error))
         for key, (lo, hi) in bounds.items():
             if key in profile:
                 number(profile[key], p + "." + key, lo, hi)

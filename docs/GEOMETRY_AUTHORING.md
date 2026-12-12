@@ -653,3 +653,24 @@ não descarta configuração aplicada. Comparação de materiais preserva
 a escolha de normais nas duas variantes, pois compara iluminação e
 perfis, não suavização. Cinco testes Python preparados, validação VPS
 pendente. Sem CI, deploy, treino ou alteração de corpus.
+
+## Refinamento 4E.6 — microrrelevo procedural de superfície
+
+Perfil de material opcional: reliefPattern (grooves ou hammered),
+reliefStrength (0..0.5), reliefFrequency (0.1..100), os três juntos.
+O campo de altura analítico de fase fixa em coordenadas de mundo tem
+gradiente limitado a norma 1; sua projeção tangente perturba a normal
+de sombreamento, seguida de normalização. A intensidade limita a inclinação,
+a frequência controla a escala visual em radianos por unidade de mundo.
+Combina com normais curvas, texturas, materiais e iluminação existentes.
+Não desloca vértices, não cria cavidades físicas, não altera profundidade,
+alpha, colisão, mapa de sombras ou orçamento de triângulos. O viés de
+sombra continua geométrico. Intensidade zero conserva pixels anteriores;
+campos ausentes conservam receitas antigas. A textura de musgo pode
+reagir à normal perturbada. Não exporta bump para OBJ/MTL.
+Editor Flask anuncia campos pelo contrato de capacidades, aceita servidor
+legado para materiais antigos e bloqueia descarte de relevo aplicado.
+Biblioteca e presets usam valores expandidos; receitas e comparação
+existentes preservam parâmetros. O custo por pixel pode aumentar.
+Cinco testes Python preparados, execução pendente na VPS.
+Relevo geométrico real permanece uma etapa separada. Sem CI/deploy/treino.

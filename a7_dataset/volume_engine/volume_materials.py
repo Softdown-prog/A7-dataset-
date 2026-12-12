@@ -3,6 +3,7 @@ import math
 
 from .volume_geometry import cross, normalize, subtract
 from .volume_stone import surface, tint
+from .volume_relief import FIELDS as RELIEF_FIELDS, validate_relief, perturb
 
 
 def dot(a,b):
@@ -20,8 +21,9 @@ def settings(recipe):
     if set(profiles)-set(recipe["materials"]):
         raise ValueError("Unknown material profile")
     for name,p in profiles.items():
-        if set(p)-{"roughness","metallic","emission","texture","frequency","contrast","saturation","rimStrength","rimPower","shadowAmbient","toneSteps","mossCoverage","mossColor"}:
+        if set(p)-{"roughness","metallic","emission","texture","frequency","contrast","saturation","rimStrength","rimPower","shadowAmbient","toneSteps","mossCoverage","mossColor"}-RELIEF_FIELDS:
             raise ValueError("Unsupported material field")
+        validate_relief(p)
         for key,default,lo,hi in (("roughness",.8,0,1),("metallic",0,0,1),("emission",0,0,1),
                                   ("frequency",12,.1,100),("contrast",0,0,.5),("saturation",1,0,2),
                                   ("rimStrength",0,0,1),("rimPower",3,1,8),("shadowAmbient",0,0,1)):
@@ -71,6 +73,8 @@ def base_color(rgb, saturation=1):
 
 
 def shade(rgb,profile,point,n,light,view,ambient,diffuse,specular,visibility):
+    if profile.get("reliefStrength",0):
+        n=perturb(point,n,profile)
     f=profile.get("frequency",12)
     x,y,z=(v*f for v in point)
     pattern=profile.get("texture","plain")

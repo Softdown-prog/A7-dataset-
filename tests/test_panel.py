@@ -179,6 +179,8 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'foundationAssemblyCommitImport(request,result)',script.data)
             self.assertIn(b'function foundationAssemblyStorageKey()',script.data)
             self.assertIn(b'function assemblyAppearanceRead(raw,spec)',script.data)
+            self.assertIn(b'function assemblyReliefSupported(cap)',script.data)
+            self.assertIn(b'function assemblyAppearanceCompatible(cap,parts,lighting)',script.data)
             self.assertIn(b'request.source.lighting=foundationClone(assemblyLighting)',script.data)
             self.assertIn(b'else p.material_profile=value',script.data)
             self.assertIn(b'api("foundation-appearance-comparison",request)',script.data)
