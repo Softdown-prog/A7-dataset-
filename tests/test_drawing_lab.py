@@ -43,7 +43,14 @@ class DrawingLabTests(unittest.TestCase):
             self.assertIn(b"/forge/drawing-lab.js",page.data)
             self.assertNotIn(b"/forge/app.js",page.data)
             self.assertIn(b"/drawing-lab",client.get("/").data)
-            self.assertEqual(client.get("/drawing-lab.js").status_code,200)
+            for name, mime in (
+                ("app.js", "javascript"), ("style.css", "text/css"),
+                ("drawing-lab.js", "javascript"), ("drawing-lab.css", "text/css"),
+            ):
+                with self.subTest(asset=name), client.get("/"+name) as asset:
+                    self.assertEqual(asset.status_code,200)
+                    self.assertIn(mime,asset.mimetype)
+            self.assertEqual(client.get("/drawing-lab.txt").status_code,404)
             endpoint="/api/v1/drawing-lab/preview"
             self.assertEqual(client.post(endpoint,json={"scene":self.scene()}).status_code,401)
             headers={"Authorization":"Bearer "+token}

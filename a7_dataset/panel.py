@@ -275,7 +275,7 @@ def create_app(root=None,token=None):
     def drawing_lab_page():
         return render_template("drawing_lab.html",version=__version__)
 
-    @app.get("/<any(app.js,style.css,drawing-lab.js,drawing-lab.css):filename>")
+    @app.get("/<any(app.js,style.css,'drawing-lab.js','drawing-lab.css'):filename>")
     def asset_file(filename):
         return send_from_directory(STATIC,filename)
 
