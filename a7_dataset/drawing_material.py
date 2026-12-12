@@ -3,23 +3,30 @@ import copy
 import math
 import random
 
-from . import drawing_lab as dl
+from . import drawing_lab as dl, drawing_material_surface as surface
 
 SCHEMA = "A7_DRAWING_MATERIAL_V1"
 SCHEMA_V2 = "A7_DRAWING_MATERIAL_V2"
+SCHEMA_V3 = "A7_DRAWING_MATERIAL_V3"
 FAMILIES = ("wood", "stone", "metal", "leather", "fabric", "organic")
 FIELDS = {"schema", "source", "prefix", "family", "seed", "count", "strength"}
 
 
 def parameters(recipe):
-    if not isinstance(recipe, dict) or recipe.get("schema") not in (SCHEMA, SCHEMA_V2):
+    if not isinstance(recipe, dict) or recipe.get("schema") not in (SCHEMA, SCHEMA_V2, SCHEMA_V3):
         raise ValueError("invalid drawing material recipe")
-    expected = FIELDS if recipe["schema"] == SCHEMA else FIELDS | {"angle_deg", "detail_scale", "contrast", "relief", "light"}
+    expected = FIELDS
+    if recipe["schema"] != SCHEMA:
+        expected = FIELDS | {"detail_scale", "contrast", "relief", "light"}
+        expected |= {"angle_deg"} if recipe["schema"] == SCHEMA_V2 else {"axis", "radii"}
     if set(recipe) != expected:
         raise ValueError("invalid drawing material fields")
-    if recipe["schema"] == SCHEMA_V2:
-        if not -360 <= dl.number(recipe["angle_deg"]) <= 360:
-            raise ValueError("material angle outside -360 to 360 degrees")
+    if recipe["schema"] != SCHEMA:
+        if recipe["schema"] == SCHEMA_V2:
+            if not -360 <= dl.number(recipe["angle_deg"]) <= 360:
+                raise ValueError("material angle outside -360 to 360 degrees")
+        else:
+            surface.frame(recipe["axis"],recipe["radii"])
         if not .25 <= dl.number(recipe["detail_scale"]) <= 2:
             raise ValueError("detail scale outside 0.25 to 2")
         for key in ("contrast", "relief"):
@@ -167,20 +174,24 @@ def plan(scene, recipe):
     color = dl.rgb(source["fill"])
     family = recipe["family"]
     v2 = recipe["schema"] == SCHEMA_V2
+    v3 = recipe["schema"] == SCHEMA_V3
+    spec = surface.frame(recipe["axis"],recipe["radii"]) if v3 else None
     generated = []
     for i in range(count):
         pts = _shape(family,i,count,rng)
         light = i%3 == 0
         contrast = (.20 if family in ("fabric","leather") else .35) * rng.uniform(.65,1)
         # Preserve the exact V1 random draw sequence and output.
-        if v2:
+        if v2 or v3:
             contrast *= recipe["contrast"]
         layer = {"id":f'{recipe["prefix"]}_{i:02d}',"kind":"polygon","fill":tone(color,light,contrast),
                  "opacity":round(recipe["strength"]*rng.uniform(.55,.9),6),"visible":True,
                  "points":[[round(x0+(x1-x0)*x,6),round(y0+(y1-y0)*y,6)] for x,y in pts],
                  "clips":copy.deepcopy(clips)}
-        if v2:
-            if recipe["angle_deg"] % 360 != 0 or recipe["detail_scale"] != 1:
+        if v2 or v3:
+            if v3:
+                layer["points"] = surface.map_accent(pts,spec,recipe["detail_scale"])
+            elif recipe["angle_deg"] % 360 != 0 or recipe["detail_scale"] != 1:
                 layer["points"] = _oriented_points(pts,(x0,y0,x1,y1),recipe["angle_deg"],recipe["detail_scale"])
             gradient = _relief_gradient(layer["points"],layer["fill"],recipe["light"],recipe["relief"])
             if gradient is not None:

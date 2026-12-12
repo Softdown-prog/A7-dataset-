@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from PIL import Image
-from a7_dataset import drawing_lab as dl, drawing_sessions as ds, drawing_worker as dw, drawing_material as mat
+from a7_dataset import drawing_lab as dl, drawing_sessions as ds, drawing_worker as dw, drawing_material as mat, drawing_material_surface as surface
 
 
 class DrawingMaterialTests(unittest.TestCase):
@@ -117,4 +117,54 @@ class DrawingMaterialTests(unittest.TestCase):
             dw.enqueue(root,{"id":"material2","kind":"material_pass","payload":payload})
             dw.serve(root,once=True)
             self.assertEqual(dw.status(root,"material2")["status"],"completed")
+            self.assertEqual(ds.read(root,"staff")["scene"],self.apply(recipe))
+
+
+    def v3(self, **changes):
+        return {**self.recipe,"schema":mat.SCHEMA_V3,"axis":[[30,24],[55,40],[56,72]],
+                "radii":[9,6],"detail_scale":1,"contrast":1,"relief":.4,"light":[-1,-1],**changes}
+
+    def test_surface_projection_and_taper(self):
+        spec=surface.frame([[48,20],[48,40],[48,60]],[12,6])
+        self.assertEqual(surface.project(spec,.5,0),[48,20])
+        self.assertEqual(surface.project(spec,.5,1),[48,60])
+        self.assertEqual(surface.project(spec,0,0),[60,20])
+        self.assertEqual(surface.project(spec,1,1),[42,60])
+        self.assertLess(abs(surface.project(spec,.9,0)[0]-surface.project(spec,1,0)[0]),
+                        abs(surface.project(spec,.5,0)[0]-surface.project(spec,.6,0)[0]))
+        curved=surface.frame([[30,24],[55,40],[56,72]],[9,6])
+        self.assertNotEqual(surface.project(curved,.5,.5),[43,48])
+
+    def test_v3_all_families_and_render(self):
+        for family in mat.FAMILIES:
+            with self.subTest(family=family):
+                recipe=self.v3(family=family)
+                scene=self.apply(recipe)
+                self.assertEqual(scene,self.apply(recipe))
+                self.assertEqual(scene["layers"][0],self.scene["layers"][0])
+                self.assertEqual(scene["layers"][-1],self.scene["layers"][-1])
+                self.assertEqual(len(scene["layers"]),14)
+                self.assertTrue(all(3<=len(l["points"])<=64 for l in scene["layers"][1:-1]))
+                result=dl.preview({"scene":scene})
+                im=Image.open(io.BytesIO(base64.b64decode(result["image"]["png_base64"])))
+                self.assertEqual(im.getpixel((17,17))[3],0)
+                self.assertEqual(im.getpixel((48,48)),(255,0,0,255))
+                self.assertIn("createLinearGradient",result["typescript"])
+
+    def test_v3_invalid_axis_and_worker(self):
+        for changes in ({"axis":[[0,0],[10,10]]},{"axis":[[0,0],[0,10],[0,0]]},
+                        {"axis":[[10,10],[30,90],[50,10]],"radii":[20,20]},
+                        {"radii":[0,6]}):
+            with self.assertRaises(ValueError):
+                mat.plan(self.scene,self.v3(**changes))
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            ds.write(root,{"id":"staff","expected_revision":0,"scene":self.scene})
+            recipe=self.v3()
+            payload={"id":"staff","expected_revision":1,"recipe":recipe,"note":"surface review"}
+            dw.enqueue(root,{"id":"material3","kind":"material_pass","payload":payload})
+            first=dw.execute(root,"material3","material_pass",payload)
+            dw.serve(root,once=True)
+            self.assertEqual(dw.status(root,"material3")["status"],"completed")
+            self.assertEqual(dw.result(root,"material3")["result"],first)
             self.assertEqual(ds.read(root,"staff")["scene"],self.apply(recipe))

@@ -156,3 +156,16 @@ Exemplo de receita dentro de material_pass:
 ```
 
 É orientação planar global e relevo pintado, não mapeamento UV, deformação por curvatura, normal map, simulação de material ou sombras físicas. A cor de referência continua sendo fill da fonte, não amostra do gradiente subjacente; o resultado depende da composição e deve passar por revisão artística. Contagem de detalhes não aumenta com escala. Sem dependências, migrações ou alterações de efeitos reservados. Testes V1/V2, geometria, iluminação, recorte, exportação e worker preparados; homologação e benchmark pendentes.
+
+
+## Materiais sobre eixos curvos (etapa 15)
+
+A7_DRAWING_MATERIAL_V3 usa o mesmo job material_pass. Mantém os campos básicos V1 e os controles detail_scale, contrast, relief e light da V2, substituindo angle_deg por axis (três pontos de controle de Bézier quadrática) e radii (raios inicial/final em pixels). V1/V2 continuam com os mesmos caminhos de execução. A coordenada longitudinal segue o parâmetro da curva, não comprimento de arco; a transversal é projetada por seno na normal local, comprimindo detalhes nas bordas para sugerir uma seção circular. O raio varia suavemente. Polígonos são recortados ao domínio UV e subdivididos antes da projeção (até 64 vértices). A silhueta e os recortes originais da fonte ainda limitam o desenho. A iluminação de relevo continua sendo gradiente pintado em espaço de cena.
+
+Exemplo de receita:
+
+```json
+{"schema":"A7_DRAWING_MATERIAL_V3","source":"arm","prefix":"skin","family":"organic","seed":42,"count":12,"strength":0.6,"axis":[[30,24],[55,40],[56,72]],"radii":[9,6],"detail_scale":1,"contrast":0.9,"relief":0.4,"light":[-1,-1]}
+```
+
+A origem e o fim do eixo devem ser distintos; distância entre eles de pelo menos o maior raio e no máximo 1024 px. Controle intermediário deve projetar entre 10% e 90% da corda; raio 1–128 px; curvatura máxima vezes raio deve ser menor que 0,8 para evitar dobras locais. A geometria de referência é fornecida explicitamente pela IA, não inferida da silhueta. Não é UV 3D, não cria a forma base, não cobre automaticamente as tampas, não garante cobertura integral nem ausência de interseções globais. Detalhes podem ser ocultados pelo recorte; não se recalcula após edição isolada da fonte. Não ativa efeitos reservados nem altera fila, limites de cena ou dependências. Testes de projeção, validação, render, persistência e compatibilidade adicionados; homologação visual pendente.
