@@ -108,3 +108,16 @@ Criar primeiro as fontes; para remover uma fonte, retirar antes todas as referê
 ## Gradientes radiais e alpha variável (etapa 11)
 
 O campo gradient aceita também a forma concêntrica {"center":[48,48],"radius":24,"stops":[{"offset":0,"color":"#aaddff","alpha":1},{"offset":1,"color":"#3377dd","alpha":0}]}. Raio 0,001–1024 px, centro em coordenadas de cena; fora do raio vale a última parada. Cada parada dos dois tipos (linear ou radial) aceita alpha opcional entre 0 e 1, padrão 1. A opacidade da camada multiplica o alpha de preenchimento. Contorno conserva sua opacidade original; recortes geométricos continuam aplicáveis. CPU interpola canais RGB e alpha separadamente e compõe com Pillow; Canvas usa gradiente nativo RGBA. Diferenças de interpolação, rasterização e antialias devem ser avaliadas, não se promete paridade pixel a pixel. Gradientes radiais acompanham centro e raio em transformações de grupo. O resumo indica tipo e presença de alpha variável. Compatível com cenas anteriores; não introduz dependências. Edição por JSON/API e workers existentes; não é máscara alpha independente, iluminação física, blur ou emissão real. Famílias de efeitos permanecem planejadas, sem jobs novos habilitados.
+
+## Sombras projetadas e reflexos pintados (etapa 12)
+
+Dois jobs tipados, com payload id, expected_revision, recipe e note. projected_shadow aceita receita A7_PROJECTED_SHADOW_V1: source, layer_id, color, opacity (0 < opacity <= 1), offset [dx,dy] de 0,5 a 128 px e receiver (ID de camada visível abaixo da fonte, ou null). Copia apenas a silhueta original, desloca e insere abaixo da fonte; receiver recorta a sombra à sua geometria. Não reproduz contornos, não aceita fonte com recortes ou alpha de preenchimento variável, nem receptor recortado. Sombra rígida estilizada, não ray tracing, mapa de profundidade ou penumbra. A fonte original não é alterada.
+
+specular_spot aceita receita A7_SPECULAR_SPOT_V1: source, layer_id, color, opacity, center [x,y] e radius (1–128 px). Insere uma elipse com gradiente radial de alpha, recortada pela geometria da fonte e seus recortes (até três na fonte), imediatamente acima dela. Fonte com preenchimento opaco; não calcula reflexão física nem iluminação de outras superfícies. Camadas geradas herdam grupo da fonte quando houver; são independentes, sem recalcular automaticamente após mudanças na fonte. Limites de cena e IDs únicos continuam válidos.
+
+Exemplo de job:
+```json
+{"id":"armor-shine-001","kind":"specular_spot","payload":{"id":"orc-001","expected_revision":5,"recipe":{"schema":"A7_SPECULAR_SPOT_V1","source":"armor","layer_id":"armor_glint","color":"#fff0d0","opacity":0.65,"center":[42,38],"radius":9},"note":"Revisar brilho da armadura"}}
+```
+
+Os jobs produzem operações comuns add/move, transacionais e idempotentes, com histórico e exportação PNG/TS existentes. Não ativam famílias de efeitos dinâmicos nem dependem de GPU. Homologação e paridade visual entre renderizadores pendentes.
