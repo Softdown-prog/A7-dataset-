@@ -122,3 +122,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core: inspetor Flask de superfícies e iluminação, comparação de canais, controles de pigmento/luz/material, download nativo PNG e JSON. [Uso](GRAPHICS_LIGHTING.md). Sem CI, deploy, treino ou homologação. Próximo: exportação ZIP e atlas alinhados, transformação de superfícies e testes de execução.
 
 - Graphics Core: ZIP estático de revisão com mapas nativos, receita, iluminação e inventário SHA256; recusa divergência da prévia. [Contrato](GRAPHICS_BUNDLE.md). Sem CI, treino, deploy ou homologação. Próximo: atlas por canal para animações volumétricas e verificação de execução.
+
+- Render passes animados: atlas físico sincronizado por canal, paginação de 4096 px, preservação de PNG16 e hashes de origem, CLI sem rerender. [Contrato](VOLUME_PASS_ATLAS.md). Sem CI, treino, deploy ou homologação. Próximo: ZIP animado e validação de execução.

@@ -43,3 +43,7 @@ Escopo opaco, sem supersampling, sem UI/ZIP ou aprovação automática. Testes d
 ## Backend vetorial Skia
 
 [A7_GRAPHICS_SURFACES_V1](GRAPHICS_SURFACES.md): metadados explícitos de pigmento, altura planar, emissão e grupos de camadas; exportação A7_RENDER_PASSES_V1 com cobertura antialias e IDs discretos. Camera_depth ausente por não haver projeção volumétrica. API de prévia e exemplo originais. Sem homologação, relevo curvo, UI ou ZIP nesta etapa.
+
+## Atlas físico por canal
+
+[A7_VOLUME_PASS_ATLAS_V1](VOLUME_PASS_ATLAS.md) monta as sequências volumétricas existentes em páginas sincronizadas, preservando formatos PNG8/16 e coordenadas de todos os quadros. CLI independente sem rerender. ZIP animado e homologação pendentes.

@@ -76,3 +76,7 @@ MAP-08 parcial: seção de edição de receitas e controles de luz/material, com
 ## Exportação ZIP estática
 
 MAP-08 parcial: pacote verificável A7_GRAPHICS_REVIEW_BUNDLE_V1 para superfícies Skia V1/V2/V3 e iluminação V1; preserva bytes, receitas, manifestos e hashes da prévia. MAP-09: testes escritos, não executados. [Contrato](GRAPHICS_BUNDLE.md). Atlas físico animado, exportação dos demais backends e homologação pendentes.
+
+## Atlas volumétrico
+
+MAP-08 parcial: atlas físico paginado por canal, verificação de hashes dos frames e cópia sem redimensionamento, com PNG16 nativo. MAP-09: testes escritos, não executados. [Contrato](VOLUME_PASS_ATLAS.md). ZIP animado, interface, transformação de superfícies vetoriais e homologação pendentes.
