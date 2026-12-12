@@ -50,3 +50,15 @@ O snapshot é JSON, não PNG nem TypeScript duplicado. Não há expurgo automát
 
 ## Estilo de camada (etapa 5)
 Campos opcionais e retrocompatíveis: gradient {"start":[0,0],"end":[0,96],"stops":[{"offset":0,"color":"#ffee99"},{"offset":1,"color":"#553322"}]} e stroke {"color":"#222222","width":1.5}. Coordenadas do gradiente em pixels da cena; 2–16 paradas crescentes, extremos 0 e 1. Contorno centrado com junções arredondadas, largura entre 1/3 e 64 px. null desativa o efeito. A operação update pode incluir esses campos mesmo quando ausentes anteriormente. O resumo indica presença de cada efeito; a geometria continua consultável individualmente. Renderização CPU recorta gradientes à forma; exportação TypeScript usa CanvasGradient e stroke. Sem promessa de igualdade raster entre Pillow e Canvas. Gradiente permite iluminação pintada, não simulação física ou sombra projetada. Campos antigos continuam válidos. Edição pelo JSON e pela API; controles visuais específicos, máscaras e transformações ainda pendentes.
+
+## Workers persistentes e extrusão 2.5D (etapa 6)
+
+Fila SQLite separada drawing-jobs.sqlite3. API autenticada POST /api/v1/drawing-lab/jobs com id único, kind e payload; GET /jobs (últimos 50), /jobs/{id} (status compacto), /jobs/{id}/result (resultado). Os caminhos são relativos a /api/v1/drawing-lab. Reenvio do mesmo ID e payload não duplica execução; ID com payload divergente é rejeitado. Tipos fechados: apply_operations (mesmo corpo da API de operações), render_preview (id da sessão, revision explícita), extrude_layer (id, expected_revision, layer_id, offset [dx,dy], light [lx,ly], prefix, note). Exemplo:
+
+```json
+{"id":"armor-volume-001","kind":"extrude_layer","payload":{"id":"orc-001","expected_revision":3,"layer_id":"armor","offset":[6,8],"light":[-1,-1],"prefix":"armor_side","note":"Volume da armadura; revisar"}}
+```
+
+Extrusão paralela 2.5D de retângulos ou polígonos estritamente convexos opacos (até 32 vértices); cria faces laterais visíveis atrás da face frontal, com cor calculada pela normal planar e luz. Preserva a face original e gera camadas comuns editáveis, exportáveis em TS e PNG. Não é render 3D, nem volume orgânico, nem sombra projetada. IDs de faces únicos e limite existente de camadas continuam válidos. O worker não interpreta texto livre nem inventa geometria de personagens; precisa de operações/forma base válidas.
+
+Executar na VPS Linux em processo separado do Flask: python -m a7_dataset.drawing_worker --root /caminho/persistente (mesma raiz do painel); --once para smoke. Um supervisor por raiz, lock flock; se o cliente desconectar, não cancela a fila. Após reinício do supervisor, jobs running retornam a queued; recibo idempotente gravado na mesma transação do desenho evita repetir mutação já efetivada. Render usa versão imutável; resultado JSON fica no SQLite da fila. Não há pool paralelo, heartbeat, cancelamento, retry de falhas ou implantação automática. Configurar supervisor externo/restart e volume persistente antes de uso na VPS. Não usar NFS sem validar locks. Monitorar tamanho do banco e backups. Não há promoção, treino, shell livre ou chamada a modelo.

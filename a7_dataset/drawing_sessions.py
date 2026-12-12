@@ -199,7 +199,7 @@ def _apply(scene, op):
     drawing_lab.validate(scene)
 
 
-def apply_operations(root, data):
+def apply_operations(root, data, *, job_id=None):
     if not isinstance(data,dict) or set(data)!={"id","expected_revision","operations","note"}:
         raise ValueError("expected id, expected_revision, operations and note")
     ident = checked_id(data["id"])
@@ -208,12 +208,21 @@ def apply_operations(root, data):
         raise ValueError("invalid expected revision")
     if not isinstance(note,str) or len(note)>2000 or not isinstance(ops,list) or len(ops)>64 or (not ops and not note.strip()):
         raise ValueError("invalid operations or note")
+    request_hash = hashlib.sha256(json.dumps(data,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
     path = db_path(root)
     if not path.is_file():
         raise SessionMissing(ident)
     with closing(sqlite3.connect(path,timeout=5)) as db:
         with db:
             db.execute("BEGIN IMMEDIATE")
+            if job_id is not None:
+                checked_id(job_id)
+                db.execute("CREATE TABLE IF NOT EXISTS drawing_worker_receipts (id TEXT PRIMARY KEY, request_hash TEXT NOT NULL, result TEXT NOT NULL)")
+                previous = db.execute("SELECT request_hash,result FROM drawing_worker_receipts WHERE id=?",(job_id,)).fetchone()
+                if previous:
+                    if previous[0]!=request_hash:
+                        raise ValueError("job identity mismatch")
+                    return json.loads(previous[1])
             if not _has_table(db,"drawing_sessions"):
                 raise SessionMissing(ident)
             row = db.execute("SELECT revision,scene FROM drawing_sessions WHERE id=?", (ident,)).fetchone()
@@ -230,9 +239,13 @@ def apply_operations(root, data):
             revision = current + 1
             db.execute("UPDATE drawing_sessions SET revision=?,scene=? WHERE id=?", (revision,payload,ident))
             _record(db,ident,revision,ops,note,payload)
-    return {"id":ident,"revision":revision,"operations_applied":len(ops),
-            "scene_sha256":hashlib.sha256(payload.encode()).hexdigest(),
-            "art_approved":False,"training_approved":False}
+            result = {"id":ident,"revision":revision,"operations_applied":len(ops),
+                      "scene_sha256":hashlib.sha256(payload.encode()).hexdigest(),
+                      "art_approved":False,"training_approved":False}
+            if job_id is not None:
+                db.execute("INSERT INTO drawing_worker_receipts VALUES(?,?,?)",
+                           (job_id,request_hash,json.dumps(result,sort_keys=True)))
+    return result
 
 
 def _archive(db, ident, revision, raw):

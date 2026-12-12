@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from . import __version__, manager, job_queue, anatomy, drawing_lab, drawing_sessions
+from . import __version__, manager, job_queue, anatomy, drawing_lab, drawing_sessions, drawing_worker
 from .batch import recipe_for, digest, json_bytes
 from .commands import encode, decode
 from .geometry import PROFILES as GEOMETRY_PROFILES
@@ -136,6 +136,15 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path=="/api/v1/drawing-lab/jobs":
+            return drawing_worker.listing(root)
+        if path.startswith("/api/v1/drawing-lab/jobs/"):
+            parts=path.removeprefix("/api/v1/drawing-lab/jobs/").split("/")
+            if len(parts)==1:
+                return drawing_worker.status(root,parts[0])
+            if len(parts)==2 and parts[1]=="result":
+                return drawing_worker.result(root,parts[0])
+            raise UnknownEndpoint("unknown drawing job endpoint")
         if path=="/api/v1/drawing-lab/sessions":
             return drawing_sessions.list_sessions(root)
         if path.startswith("/api/v1/drawing-lab/sessions/"):
@@ -162,6 +171,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/drawing-lab/jobs":
+            return drawing_worker.enqueue(root,data)
         if path=="/api/v1/drawing-lab/restore":
             return drawing_sessions.restore(root,data)
         if path=="/api/v1/drawing-lab/operations":
@@ -288,6 +299,8 @@ def create_app(root=None,token=None):
             return response(route(root,request.method,"/api/v1/"+endpoint,data))
         except drawing_sessions.RevisionConflict as exc:
             return response({"error":"revision conflict","current_revision":exc.current},409)
+        except drawing_worker.MissingJob:
+            return response({"error":"drawing job not found"},404)
         except drawing_sessions.SessionMissing:
             return response({"error":"drawing session not found"},404)
         except UnknownEndpoint as exc:
