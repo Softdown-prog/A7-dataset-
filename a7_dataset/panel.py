@@ -136,8 +136,17 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path=="/api/v1/drawing-lab/sessions":
+            return drawing_sessions.list_sessions(root)
         if path.startswith("/api/v1/drawing-lab/sessions/"):
-            return drawing_sessions.read(root,path.removeprefix("/api/v1/drawing-lab/sessions/"))
+            parts=path.removeprefix("/api/v1/drawing-lab/sessions/").split("/")
+            if len(parts)==1:
+                return drawing_sessions.read(root,parts[0])
+            if len(parts)==2 and parts[1] in ("summary","observe","steps"):
+                return {"summary":drawing_sessions.summary,"observe":drawing_sessions.observe,"steps":drawing_sessions.steps}[parts[1]](root,parts[0])
+            if len(parts)==3 and parts[1]=="layers":
+                return drawing_sessions.get_layer(root,parts[0],parts[2])
+            raise UnknownEndpoint("unknown drawing endpoint")
         if path=="/api/v1/capabilities":
             return capabilities()
         if path=="/api/v1/catalog":
@@ -147,6 +156,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/drawing-lab/operations":
+            return drawing_sessions.apply_operations(root,data)
         if path=="/api/v1/drawing-lab/sessions":
             return drawing_sessions.write(root,data)
         if path=="/api/v1/drawing-lab/preview":

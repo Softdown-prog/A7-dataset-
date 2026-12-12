@@ -12,7 +12,7 @@ Ordem do fundo para frente. Coordenadas X direita, Y baixo. Limites locais do pr
 
 Resposta: cena, hash, PNG RGBA base64 com SHA-256, função TypeScript drawAsset(ctx), flags de revisão. O servidor e o TS usam a mesma aproximação poligonal; antialias e composição podem variar por renderizador. O Canvas de edição usa curvas nativas. Não alegar paridade pixel a pixel. O TS não depende de Paper.js nem de Phaser e pode ser usado com um contexto Canvas 2D.
 
-A edição local continua volátil, com desfazer/refazer e exportação JSON explícita. A API de preview continua stateless. Sessões compartilhadas são opcionais e persistentes, conforme abaixo. Integração MCP, histórico de operações para corpus, gradientes, máscaras e Paper.js permanecem pendentes. Não aprova arte, não cria datasets, não inicia treino, não modifica VPS.
+A edição local continua volátil, com desfazer/refazer e exportação JSON explícita. A API de preview continua stateless. Sessões compartilhadas são opcionais e persistentes, conforme abaixo. Integração MCP, exportação de histórico para corpus, gradientes, máscaras e Paper.js permanecem pendentes. Não aprova arte, não cria datasets, não inicia treino, não modifica VPS.
 
 ## Validação
 python -m unittest tests.test_drawing_lab (ou discover -s tests -p test_drawing_lab.py).
@@ -23,5 +23,17 @@ Revisar no navegador: adicionar/ocultar/reordenar camada, editar receita, desfaz
 - GET /api/v1/drawing-lab/sessions/{id}: consulta o snapshot atual; 404 se inexistente, sem criar banco.
 - POST /api/v1/drawing-lab/sessions: corpo {"id":"slime-001","expected_revision":0,"scene":{...}}. Revisão zero cria; atualização exige a revisão atual. Conflito retorna HTTP 409 e current_revision. Resposta A7_DRAWING_SESSION_V1 com id, revision, scene e flags de não aprovação.
 - O navegador consulta a cada 1,5 s enquanto visível, aceita alterações remotas apenas se não houver edição local pendente; conexão inicial exige carregar explicitamente uma sessão existente. Publicação sempre explícita. Desconectar não apaga o desenho local. O carregamento remoto confirmado substitui o histórico local. Exporte JSON antes de descartar trabalho.
-- SQLite separado em drawing-lab.sqlite3 sob a raiz configurada, criado somente em escrita explícita. Transação BEGIN IMMEDIATE evita sobrescritas concorrentes. Guarda somente último snapshot, não histórico de treinamento. Mesmo Bearer token existente, escopo compartilhado entre operadores autorizados; não há ACL por sessão. Não expor publicamente nem usar como canal de execução arbitrária.
+- SQLite separado em drawing-lab.sqlite3 sob a raiz configurada, criado somente em escrita explícita. Transação BEGIN IMMEDIATE evita sobrescritas concorrentes. Guarda o último snapshot e, desde a etapa 3, um diário de alterações. Não constitui corpus de treinamento. Mesmo Bearer token existente, escopo compartilhado entre operadores autorizados; não há ACL por sessão. Não expor publicamente nem usar como canal de execução arbitrária.
 - Para agente autorizado: consultar, editar cena, publicar com expected_revision e repetir; renderizar pela API de preview quando necessário. O navegador acompanha a cena, não o PNG CPU automaticamente. O MCP ainda não foi conectado.
+
+## Caderno de trabalho para agentes (etapa 3)
+
+Com o Bearer token existente, listar GET /api/v1/drawing-lab/sessions e criar uma cena vazia com POST /api/v1/drawing-lab/sessions. Para retomar sem ler o TypeScript:
+
+- GET /api/v1/drawing-lab/sessions/{id}/summary: revisão, dimensões, IDs das camadas em ordem, aparência básica e última nota de retomada. Sem geometria integral. A nota informa sua revisão e se ainda corresponde à revisão atual.
+- GET /api/v1/drawing-lab/sessions/{id}/layers/{layer_id}: geometria somente da camada escolhida.
+- GET /api/v1/drawing-lab/sessions/{id}/observe: PNG CPU, hash e revisão; sem código nem receita completa. A interpretação visual requer cliente multimodal.
+- POST /api/v1/drawing-lab/operations: {"id":"orc-001","expected_revision":1,"operations":[{"op":"update","id":"cape","changes":{"fill":"#884433"}}],"note":"Capa ajustada; próximo: mãos"}. Operações add (layer completo), update (id, changes), remove (id), move (id,index, zero-based). Identidade e tipo de camada não mudam por update. Lista vazia com nota não vazia permite checkpoint textual. Validação por operação; lote inteiro atômico e protegido por revisão. Retorna recibo compacto, não código.
+- GET /api/v1/drawing-lab/sessions/{id}/steps: últimas 20 revisões registradas, operações, notas e hashes; revisões antigas anteriores à etapa 3 não são retroativamente registradas. Substituição integral é registrada como replace_scene, sem snapshot antigo; diário não é replay completo nem desfazer persistente.
+
+A sessão não depende da memória do agente nem do navegador. O disco da VPS precisa montar a raiz do painel em volume persistente. Nenhum deploy foi executado; MCP ainda pendente. Não publicar automaticamente no jogo ou treino.
