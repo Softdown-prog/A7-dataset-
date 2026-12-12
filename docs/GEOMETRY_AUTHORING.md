@@ -581,3 +581,20 @@ API existente, compatibilidade de importação/recibo e rascunho mantida.
 O editor preserva e identifica bevel importado, mas o controle visual
 de largura fica para 4E.2. Não altera iluminação ou geometria antiga.
 Cinco testes escritos; execução pendente na VPS. Sem CI/deploy/treino.
+
+## Refinamento 4E.2 — chanfros no editor
+
+Campos de largura opcionais na extrusão e na peça da montagem.
+Vazio omite bevel (ou remove o parâmetro ao aplicar propriedades da peça).
+Largura positiva, estritamente menor que metade da espessura, em unidades
+de mundo após transformação. O controle exige capacidade anunciada
+convex_equal_width_chamfer e não aparece para regiões/booleanas.
+O servidor ainda verifica convexidade e colapso do inset; não reduz largura
+automaticamente. Copiar a camada inclui a largura da extrusão, editar
+uma peça afeta apenas sua cópia e conserva o perfil de material.
+O recibo verifica largura, modo, topologia e volume menor que o prisma
+original; a montagem conserva o orçamento de 1020 triângulos por peça
+chanfrada. Rascunhos e importação preservam os valores explícitos.
+Se o servidor não suporta chanfro importado, não descarta a configuração.
+A comparação de aparência mantém a geometria chanfrada nas duas variantes.
+Sem alteração do motor, CI, deploy ou treino. Validação funcional na VPS pendente.

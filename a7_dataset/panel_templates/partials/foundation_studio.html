@@ -97,6 +97,7 @@
           <output id="foundationExtrusionRegion" aria-live="polite"></output>
           <div class="fields">
             <label>Profundidade <input id="foundationExtrusionDepth" type="number" min="0" max="10" step="any" value=".2"></label>
+            <label id="foundationExtrusionBevelField" hidden>Chanfro (unidades de mundo) <input id="foundationExtrusionBevel" type="number" min="0" max="5" step="any" placeholder="Sem chanfro" disabled></label>
             <label>Segmentos da curva <input id="foundationExtrusionSegments" type="number" min="8" max="128" step="1" value="32"></label>
             <label id="foundationExtrusionMeshField" hidden>Grade da malha <select id="foundationExtrusionMeshResolution" disabled></select></label>
             <label>Cor sólida <input id="foundationExtrusionColor" type="color" value="#418cd2"></label>
@@ -108,6 +109,7 @@
             <label>Quadro (px) <input id="foundationExtrusionSize" type="number" min="32" max="1024" step="1" value="96"></label>
             <label>Suavização <select id="foundationExtrusionSS"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></label>
           </div>
+          <p id="foundationExtrusionBevelHelp" aria-live="polite"></p>
           <p>Extruda apenas a forma selecionada, com matriz e deslocamento aplicados. Cor opaca explícita; não incorpora contorno, transparência ou outras camadas. Recortes retangulares exatos atravessam a profundidade inteira quando o servidor oferece suporte. Booleanas fechadas usam grade de malha independente da resolução do PNG; cavidades atravessam toda a profundidade. Regiões vazias e contatos somente por vértice são rejeitados. Para várias peças, use a montagem volumétrica abaixo.</p>
           <button id="foundationExtrusionRender" type="button" disabled>Renderizar quatro direções</button>
         </fieldset>
@@ -155,8 +157,10 @@
         <label>ID <input id="foundationAssemblyId" maxlength="64"></label>
         <label>Centro de profundidade Y <input id="foundationAssemblyDepthCenter" type="number" min="-20" max="20" step="any" value="0"></label>
         <label>Espessura <input id="foundationAssemblyThickness" type="number" min="0" max="10" step="any" value=".2"></label>
+        <label id="foundationAssemblyBevelField" hidden>Chanfro (unidades de mundo) <input id="foundationAssemblyBevel" type="number" min="0" max="5" step="any" placeholder="Sem chanfro" disabled></label>
         <label>Cor sólida <input id="foundationAssemblyColor" type="color" value="#418cd2"></label>
       </div>
+      <p id="foundationAssemblyBevelHelp" aria-live="polite"></p>
       <button id="foundationAssemblyApply" type="button">Aplicar propriedades</button>
       <details>
         <summary>Material e acabamento da peça</summary>

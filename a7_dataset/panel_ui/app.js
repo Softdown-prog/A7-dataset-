@@ -1368,7 +1368,7 @@ $("foundationBooleanReset").addEventListener("click",()=>{
 
 // Native volume preview is independent of the 2D composition result.
 const foundationExtrusionOrder=["south","east","north","west"];
-const foundationExtrusionControlIds=["foundationExtrusionDepth","foundationExtrusionSegments","foundationExtrusionColor",
+const foundationExtrusionControlIds=["foundationExtrusionDepth","foundationExtrusionBevel","foundationExtrusionSegments","foundationExtrusionColor",
   "foundationExtrusionElevation","foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY",
   "foundationExtrusionTZ","foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionMeshResolution"];
 let foundationExtrusionCaps=null,foundationExtrusionData=null;
@@ -1429,6 +1429,37 @@ function foundationExtrusionEligible(p,cap){
     Object.hasOwn(foundationRegionLabels,p.shape_boolean.operation);
   return !p.region||(p.family==="rectangle"&&foundationExtrusionSupportsRegion(cap));
 }
+function foundationBevelSupported(cap){
+  const geo=cap?.geo,b=geo?.bevel;
+  return geo?.optionalSourceFields?.includes("bevel")===true&&
+    b?.mode==="convex_equal_width_chamfer"&&b.widthUnits==="world"&&b.positive===true&&
+    b.lessThanHalfThickness===true&&b.supportsRegions===false&&b.maxTriangles===1020;
+}
+function foundationBevelEligible(source,cap){
+  return !!source&&!source.region&&!source.shape_boolean&&foundationBevelSupported(cap);
+}
+function foundationBevelRead(raw,thickness){
+  if(raw==="")return undefined;
+  const width=Number(raw);
+  if(!raw.trim()||!Number.isFinite(width)||width<=0||width>=thickness/2)
+    throw Error("Chanfro deve ser positivo e menor que metade da espessura.");
+  return width;
+}
+function foundationBevelSet(source,width){
+  if(width===undefined)delete source.bevel;
+  else source.bevel=width;
+  return source;
+}
+function foundationBevelReceipt(part,metrics,source){
+  if(part.bevel!==source.bevel||metrics?.bevel!==source.bevel)return false;
+  if(!Object.hasOwn(source,"bevel"))return true;
+  const n=metrics.boundary_vertices;
+  return part.kind==="polygonSolid"&&metrics.bevel_mode==="convex_equal_width_chamfer"&&
+    Number.isSafeInteger(n)&&n>=3&&n<=128&&metrics.vertices===4*n&&
+    metrics.triangles===8*n-4&&metrics.vertices-metrics.edges+metrics.triangles===2&&
+    Number.isFinite(metrics.section_area)&&metrics.section_area>0&&
+    Number.isFinite(metrics.volume)&&metrics.volume>0&&metrics.volume<metrics.section_area*source.thickness;
+}
 function foundationExtrusionUpdate(){
   const p=foundationSelectedPart(),cap=foundationExtrusionCaps;
   const active=foundationExtrusionEligible(p,cap)&&!foundationBusy;
@@ -1437,6 +1468,12 @@ function foundationExtrusionUpdate(){
   $("foundationExtrusionSegments").disabled=!active||!!p?.shape_boolean||!["circle","ellipse"].includes(p?.family);
   $("foundationExtrusionMeshResolution").disabled=!active||!p?.shape_boolean;
   $("foundationExtrusionMeshField").hidden=!p?.shape_boolean;
+  const bevelEligible=foundationBevelEligible(p,cap),bevel=$("foundationExtrusionBevel");
+  $("foundationExtrusionBevelField").hidden=!bevelEligible;
+  bevel.disabled=!active||!bevelEligible;
+  if(!bevelEligible)bevel.value="";
+  $("foundationExtrusionBevelHelp").textContent=bevelEligible?
+    "Chanfro opcional: contorno convexo, largura menor que metade da profundidade. O servidor verifica o inset.":"";
   $("foundationExtrusionHelp").textContent=!cap?"Servidor sem prévia volumétrica compatível.":
     p?.shape_boolean&&!foundationExtrusionEligible(p,cap)?"Servidor sem suporte à extrusão desta booleana.":
     p?.region&&!foundationExtrusionEligible(p,cap)?"Servidor sem suporte à extrusão desta região.":
@@ -1469,6 +1506,11 @@ function foundationExtrusionSource(p){
     source.shape_boolean=foundationClone(p.shape_boolean);
     source.mesh_resolution=resolution;
   }
+  if(foundationBevelEligible(p,foundationExtrusionCaps)){
+    const field=$("foundationExtrusionBevel");
+    if(!field.checkValidity())throw Error("Largura do chanfro inválida.");
+    foundationBevelSet(source,foundationBevelRead(field.value,thickness));
+  }
   return source;
 }
 function foundationExtrusionRequest(p){
@@ -1498,6 +1540,7 @@ async function foundationExtrusionRender(){
        !/^[a-f0-9]{64}$/.test(e.recipe_sha256||"")||e.metrics?.closed_edge_incidence!==true||
        !Array.isArray(e.recipe.parts)||e.recipe.parts.length!==1||
        e.recipe.parts[0].kind!==(request.source.shape_boolean?"booleanPrism":request.source.region?"regionPrism":"polygonSolid")||
+       !foundationBevelReceipt(e.recipe.parts[0],e.metrics,request.source)||
        (request.source.shape_boolean&&(e.metrics.section_approximation!==true||
          e.metrics.mesh_resolution!==request.source.mesh_resolution||
          e.recipe.parts[0].meshResolution!==request.source.mesh_resolution||
@@ -1520,7 +1563,7 @@ async function foundationExtrusionRender(){
     const warnings=result.views.filter(v=>!v.alpha_bbox||v.touches_frame).map(v=>v.direction);
     $("foundationExtrusionSummary").textContent=(request.source.shape_boolean?
       "Seção aproximada · grade "+request.source.mesh_resolution+" × "+request.source.mesh_resolution+" · ":
-      request.source.region?"Região exata · ":"Forma simples · ")+
+      request.source.region?"Região exata · ":request.source.bevel!==undefined?"Forma chanfrada · largura "+request.source.bevel+" · ":"Forma simples · ")+
       e.metrics.vertices+" vértices · "+e.metrics.triangles+
       " triângulos · área "+e.metrics.section_area.toPrecision(5)+" · volume "+e.metrics.volume.toPrecision(5)+
       (warnings.length?" · revise enquadramento: "+warnings.join(", "):" · revisão visual necessária");
@@ -1591,7 +1634,7 @@ function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
     cap.sourceFields.every(k=>Object.hasOwn(source,k))&&
     Object.keys(source).every(k=>cap.sourceFields.includes(k)||cap.optionalSourceFields.includes(k))&&
     (!source.shape_boolean||foundationExtrusionMeshResolutions(foundationExtrusionCaps).includes(source.mesh_resolution))&&
-    (!Object.hasOwn(source,"bevel")||(!source.region&&!source.shape_boolean&&
+    (!Object.hasOwn(source,"bevel")||(foundationBevelEligible(source,foundationExtrusionCaps)&&
       Number.isFinite(source.bevel)&&source.bevel>0&&source.bevel<source.thickness/2));
 }
 function foundationAssemblyBudget(parts){
@@ -1605,6 +1648,12 @@ function foundationAssemblyUpdate(){
   $("foundationAssemblyAdd").disabled=!capture||foundationAssemblyParts.length>=(cap?.partCountRange[1]??0);
   $("foundationAssemblyReplace").disabled=!capture||!p;
   $("foundationAssemblyPartFields").disabled=!active||!p;
+  const bevelEligible=!!p&&foundationBevelEligible(p.source,foundationExtrusionCaps)&&cap?.optionalSourceFields?.includes("bevel");
+  $("foundationAssemblyBevelField").hidden=!bevelEligible&&!Object.hasOwn(p?.source??{},"bevel");
+  $("foundationAssemblyBevel").disabled=!active||!bevelEligible;
+  $("foundationAssemblyBevelHelp").textContent=bevelEligible?
+    "Vazio remove o chanfro; aplique as propriedades para confirmar.":
+    p?.source?.bevel!==undefined?"Servidor sem suporte a este chanfro; configuração preservada.":"";
   $("foundationAssemblyRemove").disabled=!active||!p;
   $("foundationAssemblyClear").disabled=!active||!foundationAssemblyParts.length;
   const appearanceCompatible=assemblyAppearanceSupported(cap)||!assemblyHasAppearance(foundationAssemblyParts,assemblyLighting);
@@ -1636,6 +1685,7 @@ function foundationAssemblyList(){
   $("foundationAssemblyId").value=p?.id??"";
   $("foundationAssemblyDepthCenter").value=String(p?.depth_center??0);
   $("foundationAssemblyThickness").value=String(p?.source.thickness??.2);
+  $("foundationAssemblyBevel").value=p?.source.bevel===undefined?"":String(p.source.bevel);
   $("foundationAssemblyColor").value="#"+(p?.source.color??[65,140,210]).map(v=>v.toString(16).padStart(2,"0")).join("");
   $("foundationAssemblyPartInfo").textContent=p?
     "Cópia: "+foundationNames[p.source.family]+(p.source.shape_boolean?" · grade "+p.source.mesh_resolution:
@@ -1669,11 +1719,17 @@ function foundationAssemblyApply(){
   if(!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(id)||foundationAssemblyParts.some(x=>x!==p&&x.id===id))
     throw Error("ID inválido ou repetido.");
   if(thickness<=0||thickness>10||Math.abs(depth)+thickness/2>20)throw Error("Extensão de profundidade inválida.");
-  if(Object.hasOwn(p.source,"bevel")&&p.source.bevel>=thickness/2)
-    throw Error("Espessura precisa ser maior que duas vezes o chanfro.");
   const hex=$("foundationAssemblyColor").value;
-  foundationAssemblyParts[foundationAssemblyParts.indexOf(p)]={...p,id,depth_center:depth,
-    source:{...foundationClone(p.source),thickness,color:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}};
+  const source={...foundationClone(p.source),thickness,color:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))};
+  if(foundationBevelEligible(source,foundationExtrusionCaps)&&foundationAssemblyCaps.optionalSourceFields.includes("bevel")){
+    const field=$("foundationAssemblyBevel");
+    if(!field.checkValidity())throw Error("Largura do chanfro inválida.");
+    foundationBevelSet(source,foundationBevelRead(field.value,thickness));
+  }else if(Object.hasOwn(source,"bevel")){
+    throw Error("Servidor incompatível com o chanfro da peça; configuração preservada.");
+  }
+  if(!foundationAssemblySupports(source))throw Error("Propriedades incompatíveis com a montagem.");
+  foundationAssemblyParts[foundationAssemblyParts.indexOf(p)]={...p,id,depth_center:depth,source};
   foundationAssemblySelected=id;foundationAssemblyClear();foundationAssemblyList();
   foundationMessage("Propriedades da peça aplicadas.");
 }
@@ -1728,7 +1784,7 @@ function foundationAssemblyValidate(result,request,cap){
     const depth=kind==="polygonSolid"?(n.center?.[1]??0):(n.depthCenter??0);
     if(r.id!==p.id||n.id!==p.id||r.kind!==kind||n.kind!==kind||n.material!=="surface_"+i||
        r.depth_center!==p.depth_center||depth!==p.depth_center||n.thickness!==s.thickness||
-       n.bevel!==s.bevel||r.metrics?.bevel!==s.bevel||
+       !foundationBevelReceipt(n,r.metrics,s)||
        r.metrics?.closed_edge_incidence!==true||!Number.isSafeInteger(r.metrics.triangles)||r.metrics.triangles<=0||
        !assemblySame(e.recipe.materials?.[n.material],s.color))
       throw Error("Recibo incompatível para peça "+p.id+".");

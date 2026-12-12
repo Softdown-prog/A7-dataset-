@@ -114,6 +114,7 @@ class PanelTests(unittest.TestCase):
                         "foundationBooleanNew","foundationBooleanFamily","foundationBooleanParams",
                         "foundationBooleanApply","foundationBooleanReset","foundationBooleanHelp","foundationBooleanInfo",
                         "foundationExtrusionFields","foundationExtrusionRender","foundationExtrusionDepth",
+                        "foundationExtrusionBevelField","foundationExtrusionBevel","foundationExtrusionBevelHelp",
                         "foundationExtrusionSegments","foundationExtrusionColor","foundationExtrusionElevation",
                         "foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ",
                         "foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionImage",
@@ -121,6 +122,7 @@ class PanelTests(unittest.TestCase):
                         "foundationExtrusionRegion","foundationExtrusionMeshField","foundationExtrusionMeshResolution",
                         "foundationAssemblyFields","foundationAssemblyParts","foundationAssemblyAdd",
                         "foundationAssemblyReplace","foundationAssemblyDepthCenter","foundationAssemblyThickness",
+                        "foundationAssemblyBevelField","foundationAssemblyBevel","foundationAssemblyBevelHelp",
                         "foundationAssemblyColor","foundationAssemblyApply","foundationAssemblyRemove",
                         "foundationAssemblyClear","foundationAssemblyRender","foundationAssemblyImage",
                         "foundationAssemblyPNG","foundationAssemblyJSON","foundationAssemblyReplay",
@@ -163,6 +165,9 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'api("foundation-assembly-preview",request)',script.data)
             self.assertIn(b'parts:foundationClone(foundationAssemblyParts)',script.data)
             self.assertIn(b'function foundationAssemblyBudget(parts)',script.data)
+            self.assertIn(b'function foundationBevelRead(raw,thickness)',script.data)
+            self.assertIn(b'foundationBevelReceipt(n,r.metrics,s)',script.data)
+            self.assertIn(b'foundationBevelSet(source,foundationBevelRead(field.value,thickness))',script.data)
             self.assertIn(b'localStorage.setItem(key,raw)',script.data)
             self.assertIn(b'foundationAssemblyCommitImport(request,result)',script.data)
             self.assertIn(b'function foundationAssemblyStorageKey()',script.data)

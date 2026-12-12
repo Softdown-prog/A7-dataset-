@@ -372,3 +372,12 @@ unidades de mundo deve ser positiva e menor que metade da espessura;
 o motor rejeita também insets colapsados. Montagem preserva pedidos
 importados com bevel e mostra a largura. O controle visual de criação
 será integrado em 4E.2. Não suporta chanfro de regiões ou booleanas.
+
+#### Ajustar chanfro (4E.2)
+
+Na extrusão simples, informe a largura do chanfro e renderize.
+Na montagem, escolha uma peça, altere a largura e clique Aplicar
+propriedades; vazio remove o chanfro. O valor deve ser positivo
+e menor que metade da espessura. O motor rejeita contornos não
+convexos e insets que colapsam. Não se aplica a regiões/booleanas.
+O pedido JSON conserva a largura. Nenhuma renderização automática.
