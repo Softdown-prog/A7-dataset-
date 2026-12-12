@@ -86,3 +86,73 @@ def polygon_solid(points, thickness, offset=0):
         j = (i+1)%n
         result.extend(((i,j,j+n),(i,j+n,i+n)))
     return vertices,result
+
+
+def beveled_polygon_solid(points, thickness, bevel, offset=0):
+    """Equal-width planar inset and 45-degree chamfers on both caps.
+
+    Strict convexity and noncollapsed offset edges are required. The middle
+    section retains every original vertex; no automatic width correction.
+    """
+    if type(bevel) not in (int,float) or not math.isfinite(bevel) or not 0 < bevel < thickness/2:
+        raise ValueError("Bevel must be positive and smaller than half thickness")
+    # Reuse the legacy planarity, simplicity and triangulation checks.
+    _, cap_faces = polygon_solid(points, thickness, offset)
+    pts = [tuple(p) for p in points]
+    n = len(pts)
+    origin = pts[0]
+    rel = [subtract(p,origin) for p in pts]
+    span = max(math.hypot(*p) for p in rel)
+    rel = [tuple(x/span for x in p) for p in rel]
+    normal = normalize(tuple(sum(cross(a,b)[i] for a,b in zip(rel,rel[1:]+rel[:1]))
+                             for i in range(3)))
+    u = normalize(rel[1])
+    v = cross(normal,u)
+    plane = [(dot(p,u),dot(p,v)) for p in rel]
+    eps = 1e-12
+    if any(turn(plane[i-1],plane[i],plane[(i+1)%n]) <= eps for i in range(n)):
+        raise ValueError("Bevel requires a strictly convex polygon")
+    inward = []
+    for a,b in zip(plane,plane[1:]+plane[:1]):
+        dx,dy = b[0]-a[0],b[1]-a[1]
+        length = math.hypot(dx,dy)
+        inward.append((-dy/length,dx/length))
+    width = bevel/span
+    inset = []
+    for i,p in enumerate(plane):
+        a,b = inward[i-1],inward[i]
+        denom = 1+dot(a,b)
+        if denom <= eps:
+            raise ValueError("Bevel offset is ill conditioned")
+        inset.append(tuple(p[k]+width*(a[k]+b[k])/denom for k in range(2)))
+    # Every corner must remain inside all shifted half-planes. Adjacent
+    # edges must keep their orientation and a nonzero length.
+    for i,p in enumerate(inset):
+        if any(dot(subtract(p,q),m) < width-1e-10 for q,m in zip(plane,inward)):
+            raise ValueError("Bevel exceeds the convex inset domain")
+        edge = subtract(inset[(i+1)%n],p)
+        original_edge = subtract(plane[(i+1)%n],plane[i])
+        if dot(edge,original_edge) <= 1e-8*math.hypot(*original_edge):
+            raise ValueError("Bevel collapses or reverses an edge")
+        if turn(inset[i-1],p,inset[(i+1)%n]) <= eps:
+            raise ValueError("Bevel collapses a corner")
+    # Original cap triangulation remains valid on the corresponding convex inset.
+    inner = [tuple(origin[k]+span*(x*u[k]+y*v[k]) for k in range(3)) for x,y in inset]
+    low = thickness*(offset-1)/2
+    high = thickness*(offset+1)/2
+    vertices = [tuple(x+d*m for x,m in zip(p,normal))
+                for ring,d in ((inner,low),(pts,low+bevel),(pts,high-bevel),(inner,high))
+                for p in ring]
+    if len(set(vertices)) != 4*n:
+        raise ValueError("Bevel vertices collapse at numeric precision")
+    result = list(cap_faces[:n-2])
+    result.extend(tuple(i+2*n for i in face) for face in cap_faces[n-2:2*(n-2)])
+    for ring in range(3):
+        for i in range(n):
+            a,b = ring*n+i,ring*n+(i+1)%n
+            result.extend(((a,b,b+n),(a,b+n,a+n)))
+    for a,b,c in result:
+        e,f=subtract(vertices[b],vertices[a]),subtract(vertices[c],vertices[a])
+        if math.hypot(*cross(e,f)) <= 0:
+            raise ValueError("Degenerate bevel face")
+    return vertices,result

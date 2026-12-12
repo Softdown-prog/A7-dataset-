@@ -561,3 +561,23 @@ valida toda a biblioteca antes de substituir com confirmação, com limite de
 mesmo verificador de presets; a API nativa revalida a aparência ao renderizar.
 Erros de leitura não reinicializam silenciosamente dados locais.
 Sem alteração do motor, CI, deploy ou treinamento.
+
+## Refinamento 4E.1 — chanfro geométrico convexo
+
+Extrusão e montagem aceitam bevel opcional (largura em unidades de mundo,
+após transformação afim, maior que zero e menor que metade da espessura).
+polygonSolid preserva o caminho anterior quando ausente. Para contorno
+estritamente convexo, as duas tampas recebem um inset de largura uniforme
+por interseção dos semiplanos deslocados. Quatro anéis formam duas bordas
+a 45 graus e uma faixa central com contorno original. Rejeita contorno
+côncavo, colinearidade, colapso de inset ou largura excessiva, sem reparo
+ou redução automática. Não suporta regionPrism/booleanPrism nesta etapa.
+Malha de n vértices de contorno: 4n vértices, 8n-4 triângulos,
+incidência fechada e orientação oposta por aresta. section_area é a
+seção externa; volume é soma assinada de tetraedros da malha, não volume
+do prisma envolvente. Orçamento conservador: 1020 triângulos por peça
+chanfrada, respeitando 300 mil totais da montagem e o orçamento nativo.
+API existente, compatibilidade de importação/recibo e rascunho mantida.
+O editor preserva e identifica bevel importado, mas o controle visual
+de largura fica para 4E.2. Não altera iluminação ou geometria antiga.
+Cinco testes escritos; execução pendente na VPS. Sem CI/deploy/treino.

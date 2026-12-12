@@ -142,6 +142,7 @@ class PolygonPart(TypedDict):
     offset: NotRequired[Number]
     center: NotRequired[Vec3]
     rotation: NotRequired[Vec3]
+    bevel: NotRequired[Number]
 
 
 class RegionPrismPart(TypedDict):

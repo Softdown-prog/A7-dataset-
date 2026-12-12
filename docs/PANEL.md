@@ -364,3 +364,11 @@ A biblioteca local não guarda a cor base ou a geometria. Exporte JSON
 para outro dispositivo; a importação valida e substitui a biblioteca
 somente com confirmação. Excluir não altera montagens que já usam os
 valores expandidos. Não sincroniza com a VPS.
+
+#### Chanfro de extrusão (4E.1)
+
+A API aceita bevel opcional em extrusão simples convexa. A largura em
+unidades de mundo deve ser positiva e menor que metade da espessura;
+o motor rejeita também insets colapsados. Montagem preserva pedidos
+importados com bevel e mostra a largura. O controle visual de criação
+será integrado em 4E.2. Não suporta chanfro de regiões ou booleanas.

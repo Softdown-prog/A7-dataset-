@@ -8,7 +8,7 @@ from PIL import Image
 
 from .volume_geometry import rotate_xyz, tube, torus, frustum
 from .volume_curved_geometry import icosphere, bezier_tube
-from .volume_polygon_geometry import polygon_solid
+from .volume_polygon_geometry import polygon_solid, beveled_polygon_solid
 from .volume_region_prism import region_prism
 from .volume_boolean_prism import boolean_prism
 from .volume_faceted import faceted
@@ -89,8 +89,12 @@ def mesh(recipe):
             triangles.extend((name,mat,tuple(vertices[i] for i in face)) for face in faces)
             continue
         if part["kind"] == "polygonSolid":
-            vertices, faces = polygon_solid(part["points"], part["thickness"],
-                                            part.get("offset", 0))
+            if "bevel" in part:
+                vertices, faces = beveled_polygon_solid(part["points"], part["thickness"],
+                                                        part["bevel"], part.get("offset", 0))
+            else:
+                vertices, faces = polygon_solid(part["points"], part["thickness"],
+                                                part.get("offset", 0))
             angles = part.get("rotation", [0, 0, 0])
             center = part.get("center", [0, 0, 0])
             vertices = [tuple(c+t for c,t in zip(center,rotate_xyz(v,angles)))

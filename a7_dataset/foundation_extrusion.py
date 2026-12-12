@@ -14,6 +14,7 @@ from .volume_engine.volume_region_prism import section_area, partition
 from .volume_engine import volume_boolean_prism as sampled
 from .canvas_geometry import fields, number, vector, apply
 from .volume_engine.volumetric import mesh
+from .volume_engine.volume_geometry import cross, subtract
 
 FAMILIES = tuple(f for f in foundation.FAMILIES if f not in raster.OPEN)
 CONTRACT = "A7_FOUNDATION_EXTRUSION_V1"
@@ -31,7 +32,10 @@ def capabilities():
             "supportsHoles":False,"supportsBooleanRegions":False,
             "supportsExactRectangularRegions":True,"supportsSampledShapeBooleans":True,
             "booleanMeshResolutions":list(sampled.RESOLUTIONS),
-            "optionalSourceFields":["region","shape_boolean","mesh_resolution"],
+            "optionalSourceFields":["region","shape_boolean","mesh_resolution","bevel"],
+            "bevel":{"mode":"convex_equal_width_chamfer","widthUnits":"world",
+                     "positive":True,"lessThanHalfThickness":True,"supportsRegions":False,
+                     "maxTriangles":1020},
             "colorFormat":"RGB8","raster":False}
 
 
@@ -59,7 +63,7 @@ def boundary(family,program,segments):
 
 def solve(source):
     raster.require(isinstance(source,dict) and set(SOURCE_FIELDS)<=source.keys() and
-                   not source.keys()-set(SOURCE_FIELDS)-{"region","shape_boolean","mesh_resolution"},"invalid extrusion fields")
+                   not source.keys()-set(SOURCE_FIELDS)-{"region","shape_boolean","mesh_resolution","bevel"},"invalid extrusion fields")
     raster.require(not ("region" in source and "shape_boolean" in source) and
                    ("mesh_resolution" in source)==("shape_boolean" in source),
                    "incompatible region or mesh resolution fields")
@@ -73,6 +77,12 @@ def solve(source):
     raster.require(-1<=dx<=1 and -1<=dy<=1,"offset outside layer domain")
     thickness=number(source["thickness"])
     raster.require(0<thickness<=10,"thickness must be greater than 0 and at most 10")
+    beveled="bevel" in source
+    if beveled:
+        bevel=number(source["bevel"])
+        raster.require("region" not in source and "shape_boolean" not in source,
+                       "bevel is not supported for region or boolean prisms")
+        raster.require(0<bevel<thickness/2,"bevel must be positive and smaller than half thickness")
     points=[]
     cells=None
     sampled_boolean="shape_boolean" in source
@@ -102,6 +112,8 @@ def solve(source):
         area=abs(sum(a[0]*b[2]-b[0]*a[2] for a,b in zip(points,points[1:]+points[:1])))/2
         part={"id":"extruded","kind":"polygonSolid","material":"surface",
               "points":points,"thickness":thickness,"offset":0}
+        if beveled:
+            part["bevel"]=bevel
     color=source["color"]
     raster.require(isinstance(color,list) and len(color)==3 and
                    all(type(c) is int and 0<=c<=255 for c in color),"expected RGB8")
@@ -111,16 +123,33 @@ def solve(source):
     # Native mesh() validates the camera, coordinates, triangulation and bounds.
     triangles=mesh(recipe)
     edges=Counter()
+    directed=Counter()
     vertices=set()
     for _,_,face in triangles:
         vertices.update(face)
         for a,b in zip(face,face[1:]+face[:1]):
             edges[tuple(sorted((a,b)))]+=1
+            if beveled:
+                directed[(a,b)]+=1
     n=boundary_count
+    expected_vertices=(4 if beveled else 2)*n
+    expected_triangles=(8 if beveled else 4)*n-4
     raster.require(all(count==2 for count in edges.values()) and
-                   (sampled_boolean or cells is not None or (len(vertices)==2*n and len(triangles)==4*n-4)),
+                   (sampled_boolean or cells is not None or
+                    (len(vertices)==expected_vertices and len(triangles)==expected_triangles)),
                    "extrusion did not produce a closed manifold")
     raster.require(area>0,"degenerate extruded area")
+    volume=area*thickness
+    if beveled:
+        raster.require(all(directed[(b,a)]==count==1 for (a,b),count in directed.items()),
+                       "bevel winding is not closed")
+        origin=points[0]
+        # Signed tetrahedra relative to a local origin, not the enclosing prism.
+        def tetra(face):
+            a,b,c=(subtract(p,origin) for p in face)
+            return sum(x*y for x,y in zip(a,cross(b,c)))/6
+        volume=math.fsum(tetra(face) for _,_,face in triangles)
+        raster.require(0<volume<area*thickness,"invalid bevel volume")
     return {"contract":CONTRACT,"recipe":recipe,
             "source_sha256":foundation.digest(foundation.canonical(source)),
             "program_sha256":foundation.digest(foundation.canonical(program)),
@@ -128,7 +157,8 @@ def solve(source):
             "metrics":{"boundary_vertices":n,"vertices":len(vertices),
                        "triangles":len(triangles),"edges":len(edges),
                        "closed_edge_incidence":True,"section_area":area,
-                       "volume":area*thickness,
+                       "volume":volume,
+                       **({"bevel":bevel,"bevel_mode":"convex_equal_width_chamfer"} if beveled else {}),
                        "curve_approximation":sampled_boolean or family in ("circle","ellipse"),
                        **({"mesh_resolution":source["mesh_resolution"],"section_approximation":True}
                           if sampled_boolean else {})},

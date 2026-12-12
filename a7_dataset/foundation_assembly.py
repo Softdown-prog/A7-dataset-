@@ -58,7 +58,7 @@ def _preflight(data):
     ids=set()
     bound=0
     required=set(extrusion.SOURCE_FIELDS)-{"camera"}
-    optional={"region","shape_boolean","mesh_resolution"}
+    optional={"region","shape_boolean","mesh_resolution","bevel"}
     for i,part in enumerate(parts):
         require(isinstance(part,dict) and set(PART_FIELDS)<=part.keys() and
                 not part.keys()-set(PART_FIELDS)-{"material_profile"},"invalid assembly part fields")
@@ -80,7 +80,11 @@ def _preflight(data):
         thickness=number(source["thickness"])
         require(0<thickness<=10 and abs(depth)+thickness/2<=20,
                 "assembly depth extent exceeds native bounds")
-        if "shape_boolean" in source:
+        if "bevel" in source:
+            require("region" not in source and "shape_boolean" not in source and
+                    0<number(source["bevel"])<thickness/2,"invalid assembly bevel")
+            bound+=1020
+        elif "shape_boolean" in source:
             n=source["mesh_resolution"]
             require(type(n) is int and n in RESOLUTIONS,"invalid boolean mesh resolution")
             bound+=12*n*n

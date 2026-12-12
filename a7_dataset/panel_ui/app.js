@@ -1590,10 +1590,12 @@ function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
   return !!cap&&foundationExtrusionEligible(source,foundationExtrusionCaps)&&
     cap.sourceFields.every(k=>Object.hasOwn(source,k))&&
     Object.keys(source).every(k=>cap.sourceFields.includes(k)||cap.optionalSourceFields.includes(k))&&
-    (!source.shape_boolean||foundationExtrusionMeshResolutions(foundationExtrusionCaps).includes(source.mesh_resolution));
+    (!source.shape_boolean||foundationExtrusionMeshResolutions(foundationExtrusionCaps).includes(source.mesh_resolution))&&
+    (!Object.hasOwn(source,"bevel")||(!source.region&&!source.shape_boolean&&
+      Number.isFinite(source.bevel)&&source.bevel>0&&source.bevel<source.thickness/2));
 }
 function foundationAssemblyBudget(parts){
-  return parts.reduce((sum,p)=>sum+(p.source.shape_boolean?12*p.source.mesh_resolution**2:p.source.region?108:508),0);
+  return parts.reduce((sum,p)=>sum+(p.source.shape_boolean?12*p.source.mesh_resolution**2:p.source.region?108:Object.hasOwn(p.source,"bevel")?1020:508),0);
 }
 function foundationAssemblyUpdate(){
   const cap=foundationAssemblyCaps,p=assemblySelected(),layer=foundationSelectedPart();
@@ -1637,7 +1639,8 @@ function foundationAssemblyList(){
   $("foundationAssemblyColor").value="#"+(p?.source.color??[65,140,210]).map(v=>v.toString(16).padStart(2,"0")).join("");
   $("foundationAssemblyPartInfo").textContent=p?
     "Cópia: "+foundationNames[p.source.family]+(p.source.shape_boolean?" · grade "+p.source.mesh_resolution:
-      p.source.curve_segments?" · "+p.source.curve_segments+" segmentos":""):"";
+      p.source.curve_segments?" · "+p.source.curve_segments+" segmentos":"")+
+    (Object.hasOwn(p.source,"bevel")?" · chanfro "+p.source.bevel:""):"";
   assemblyAppearanceLoadProfile(p?.material_profile);
   foundationAssemblyUpdate();
 }
@@ -1666,6 +1669,8 @@ function foundationAssemblyApply(){
   if(!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(id)||foundationAssemblyParts.some(x=>x!==p&&x.id===id))
     throw Error("ID inválido ou repetido.");
   if(thickness<=0||thickness>10||Math.abs(depth)+thickness/2>20)throw Error("Extensão de profundidade inválida.");
+  if(Object.hasOwn(p.source,"bevel")&&p.source.bevel>=thickness/2)
+    throw Error("Espessura precisa ser maior que duas vezes o chanfro.");
   const hex=$("foundationAssemblyColor").value;
   foundationAssemblyParts[foundationAssemblyParts.indexOf(p)]={...p,id,depth_center:depth,
     source:{...foundationClone(p.source),thickness,color:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}};
@@ -1723,6 +1728,7 @@ function foundationAssemblyValidate(result,request,cap){
     const depth=kind==="polygonSolid"?(n.center?.[1]??0):(n.depthCenter??0);
     if(r.id!==p.id||n.id!==p.id||r.kind!==kind||n.kind!==kind||n.material!=="surface_"+i||
        r.depth_center!==p.depth_center||depth!==p.depth_center||n.thickness!==s.thickness||
+       n.bevel!==s.bevel||r.metrics?.bevel!==s.bevel||
        r.metrics?.closed_edge_incidence!==true||!Number.isSafeInteger(r.metrics.triangles)||r.metrics.triangles<=0||
        !assemblySame(e.recipe.materials?.[n.material],s.color))
       throw Error("Recibo incompatível para peça "+p.id+".");
