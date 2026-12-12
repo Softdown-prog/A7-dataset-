@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from . import __version__, manager, job_queue, anatomy, drawing_lab, drawing_sessions, drawing_worker
+from . import __version__, manager, job_queue, anatomy, drawing_lab, drawing_sessions, drawing_worker, drawing_effects
 from .batch import recipe_for, digest, json_bytes
 from .commands import encode, decode
 from .geometry import PROFILES as GEOMETRY_PROFILES
@@ -136,6 +136,8 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path=="/api/v1/drawing-lab/effects/catalog":
+            return drawing_effects.catalog()
         if path=="/api/v1/drawing-lab/jobs":
             return drawing_worker.listing(root)
         if path.startswith("/api/v1/drawing-lab/jobs/"):
