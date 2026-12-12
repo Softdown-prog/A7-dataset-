@@ -114,3 +114,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core: contrato opt-in de superfícies vetoriais opacas com pigmento explícito, relevo planar, emissão e máscaras semânticas, API de passes Skia. [Documentação](GRAPHICS_SURFACES.md). Sem CI, treino ou deploy; relevo curvo, UI/ZIP, atlas e homologação pendentes.
 
 - Graphics Core V2: relevo curvo analítico, dobras e ondulações locais por camada, derivadas exatas para normal maps e exemplo de túnica. [Contrato](GRAPHICS_SURFACES.md). V1 preservado, sem CI, treino, deploy ou homologação. Próximo: texturas intrínsecas de materiais e iluminação diagnóstica.
+
+- Graphics Core V3: pigmentos procedurais de tecido, madeira, couro, metal escovado, pedra, cristal e gosma opaca, com albedo independente e receita determinística. [Contrato](GRAPHICS_SURFACES.md). V1/V2 preservados; sem CI, treino, deploy ou homologação. Próximo: iluminação diagnóstica e propriedades de material.

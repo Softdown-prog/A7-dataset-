@@ -16,11 +16,13 @@ from .. import __version__
 from ..batch import digest, json_bytes
 from ..maps import encode
 from ..render_passes import SCHEMA as PASS_SCHEMA, CHANNELS
-from . import scene as contract, skia_backend, surface_relief
+from . import scene as contract, skia_backend, surface_relief, surface_texture
 
 SCHEMA = "A7_GRAPHICS_SURFACES_V1"
 RELIEF_SCHEMA = "A7_GRAPHICS_SURFACES_V2"
 RELIEF_BACKEND = "skia-authored-surface-v2"
+TEXTURE_SCHEMA = "A7_GRAPHICS_SURFACES_V3"
+TEXTURE_BACKEND = "skia-authored-surface-v3"
 BACKEND = "skia-authored-surface-v1"
 GROUPS = ("regions", "clothing", "equipment")
 
@@ -35,7 +37,9 @@ def capabilities():
             "exampleEndpoint": "/api/v1/graphics-surface-example",
             "available": version is not None, "skiaVersion": version,
             "sizeRange": [32,1024], "heightModel": "plane",
-            "supportedSchemas": [SCHEMA,RELIEF_SCHEMA],
+            "supportedSchemas": [SCHEMA,RELIEF_SCHEMA,TEXTURE_SCHEMA],
+            "textureExampleEndpoint": "/api/v1/graphics-texture-example",
+            "textureModels": list(surface_texture.KINDS),
             "reliefExampleEndpoint": "/api/v1/graphics-relief-example",
             "reliefModels": list(surface_relief.KINDS), "maxReliefTerms": surface_relief.MAX_TERMS,
             "unavailable": ["camera_depth"], "persistent": False, "training": False}
@@ -59,7 +63,7 @@ def _rgb(value):
 
 def validate(request):
     contract.fields(request,("schema","scene","height_range","surfaces"))
-    contract.require(request["schema"] in (SCHEMA,RELIEF_SCHEMA),"invalid surface contract")
+    contract.require(request["schema"] in (SCHEMA,RELIEF_SCHEMA,TEXTURE_SCHEMA),"invalid surface contract")
     scene = contract.validate(request["scene"])
     interval = request["height_range"]
     contract.require(isinstance(interval,list) and len(interval)==2,"expected height_range")
@@ -72,7 +76,12 @@ def validate(request):
         contract.require(layer["kind"]=="path" and layer["opacity"] in (0,1),
                          "only opaque path layers supported")
         spec = surfaces[layer["id"]]
-        contract.fields(spec,("material","albedo_fill","albedo_stroke","height","emission"),("groups",))
+        required = ("material","albedo_fill","albedo_stroke","height","emission")
+        if request["schema"] == TEXTURE_SCHEMA:
+            required += ("texture",)
+        contract.fields(spec,required,("groups",))
+        if request["schema"] == TEXTURE_SCHEMA:
+            surface_texture.validate(spec["texture"])
         _name(spec["material"])
         for original,pigment in ((layer["fill"],spec["albedo_fill"]),
                                  (None if layer["stroke"] is None else layer["stroke"]["paint"],
@@ -82,7 +91,7 @@ def validate(request):
                 _opaque(original)
                 _opaque(pigment)
         height = spec["height"]
-        if request["schema"] == RELIEF_SCHEMA:
+        if request["schema"] in (RELIEF_SCHEMA,TEXTURE_SCHEMA):
             surface_relief.validate(height,(lo,hi))
         else:
             contract.fields(height,("offset","gradient"))
@@ -115,7 +124,8 @@ def build(request):
     validate(request)
     scene,surfaces = request["scene"],request["surfaces"]
     size = scene["size"]
-    curved = request["schema"] == RELIEF_SCHEMA
+    textured = request["schema"] == TEXTURE_SCHEMA
+    curved = request["schema"] in (RELIEF_SCHEMA,TEXTURE_SCHEMA)
     lo,hi = request["height_range"]
     skia = skia_backend.load()
     beauty = Image.new("RGBA",(size,size))
@@ -147,7 +157,11 @@ def build(request):
             if not np.array_equal(alpha,np.array(color.getchannel("A"))):
                 raise ValueError("beauty and albedo coverage mismatch")
             beauty.alpha_composite(image)
-            albedo.alpha_composite(color)
+            if textured and spec["texture"] is not None and spec["texture"]["strength"]:
+                with Image.fromarray(surface_texture.apply(np.asarray(color),spec["texture"])) as pigmented:
+                    albedo.alpha_composite(pigmented)
+            else:
+                albedo.alpha_composite(color)
             with Image.new("RGBA",(size,size),(*_emission(spec["emission"]),255)) as glow:
                 glow.putalpha(image.getchannel("A"))
                 emission.alpha_composite(glow)
@@ -189,7 +203,7 @@ def build(request):
     payloads = {key:encode(value) for key,value in arrays.items()}
     for image in (beauty,albedo,emission):
         image.close()
-    manifest = {"schema":PASS_SCHEMA,"backend":RELIEF_BACKEND if curved else BACKEND,
+    manifest = {"schema":PASS_SCHEMA,"backend":TEXTURE_BACKEND if textured else RELIEF_BACKEND if curved else BACKEND,
                 "environment":{"generator":__version__,"python":platform.python_version(),
                                "numpy":np.__version__,"pillow":PIL.__version__,"skia":skia.__version__},
                 "recipe_sha256":digest(json_bytes(request)),
@@ -208,8 +222,15 @@ def build(request):
                 "mask_groups":groups,"status":"review_required","art_approved":False,
                 "training_approved":False,"runtime_promotion":False,"channels":{}}
     if curved:
-        manifest["surface_schema"] = RELIEF_SCHEMA
+        manifest["surface_schema"] = request["schema"]
         manifest["height"]["model"] = "plane_plus_compact_relief"
+    if textured:
+        manifest["texture"] = {"model":"original_seeded_pigment_v1",
+                               "sampling":"four_subpixel_samples_with_approximate_detail_attenuation",
+                               "blend":"linear_rgb_before_source_over",
+                               "layers":{ident:{"kind":spec["texture"]["kind"],
+                                                "detail_weight":surface_texture.detail_weight(spec["texture"],size)}
+                                         for ident,spec in surfaces.items() if spec["texture"] is not None}}
     for key,(fmt,space) in CHANNELS.items():
         entry = {"available":key in payloads,"format":fmt,"color_space":space}
         if key in payloads:
@@ -288,3 +309,27 @@ def relief_example():
                 "clasp":surface("metal",[177,132,58],.60,[
                     term("dome",[.5,.59],[.06,.06],0,.09),
                     term("ripple",[.5,.59],[.05,.05],0,.008,2)],{"equipment":"clasp"})}}
+
+
+def texture_example():
+    """Seven original material swatches, not a validated game asset."""
+    from .examples import layer,solid
+    layers,surfaces = [],{}
+    for i,kind in enumerate(surface_texture.KINDS):
+        x = .04+(i%4)*.24
+        y = .08+(i//4)*.44
+        w,h,r = .20,.35,.025
+        path = [["M",x+r,y],["L",x+w-r,y],["Q",x+w,y,x+w,y+r],
+                ["L",x+w,y+h-r],["Q",x+w,y+h,x+w-r,y+h],
+                ["L",x+r,y+h],["Q",x,y+h,x,y+h-r],["L",x,y+r],
+                ["Q",x,y,x+r,y],["Z"]]
+        texture = surface_texture.preset(kind,729+i)
+        texture["origin"] = [x,y]
+        rgb = [round((a+b)/2) for a,b in zip(texture["low_rgb"],texture["high_rgb"])]
+        layers.append(layer(kind,path,solid(*rgb)))
+        surfaces[kind] = {"material":kind,"albedo_fill":solid(*rgb),"albedo_stroke":None,
+                         "height":{"offset":.2,"gradient":[0,0],"relief":[]},
+                         "emission":{"rgb":[0,0,0],"strength":0},
+                         "texture":texture}
+    return {"schema":TEXTURE_SCHEMA,"scene":{"schema":contract.SCHEMA,"size":512,"layers":layers},
+            "height_range":[0,1],"surfaces":surfaces}

@@ -60,3 +60,7 @@ MAP-02/03/05/06/07: implementação inicial opt-in do Graphics Core, com declara
 ## Relevo vetorial V2
 
 MAP-03/07: modelos analíticos de domo, dobra orientada e ondulação radial, componíveis com planos, normais por derivada e faixa de altura conservadora. Exemplo original de túnica. MAP-09: testes escritos, não executados. [Contrato V2](GRAPHICS_SURFACES.md). Texturas de pigmento, transformações, UI, iluminação e exportação ainda pendentes.
+
+## Pigmentos procedurais V3
+
+MAP-02/07: sete famílias de textura original, parametrizadas por seed, escala, orientação, intensidade e pigmentos. Filtragem aproximada declarada no manifesto; preserva os demais passes. MAP-09: testes escritos, não executados. [Contrato](GRAPHICS_SURFACES.md). Próximo: iluminação diagnóstica com albedo/normal/emission e depois transformação de superfícies, UI e ZIP.
