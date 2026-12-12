@@ -13,7 +13,7 @@ from .volume_region_prism import region_prism
 from .volume_boolean_prism import boolean_prism
 from .volume_faceted import faceted
 from .volume_validation import validate_recipe
-from .volume_materials import settings, shade, ShadowMap, samples, base_color, surface_attributes
+from .volume_materials import settings, shade, ShadowMap, samples, base_color, surface_attributes, shade_attributes
 from .volume_bevel_normals import rounded_corner_normals, interpolate
 
 CONTRACT = "A7_VOLUMETRIC_V1"
@@ -218,7 +218,9 @@ def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=
         a,b,c=map(project,verts)
         textured=profile.get("texture","plain")!="plain" and (profile.get("contrast",0)>0 or profile.get("mossCoverage",0)>0)
         relief=profile.get("reliefStrength",0)>0
-        constant=shade(rgb,profile,(0,0,0),n,light,toward,ambient,diffuse,specular,1)
+        constant_attributes=surface_attributes(rgb,profile,(0,0,0),n) if capture is not None else None
+        constant=(shade_attributes(constant_attributes,profile,light,toward,ambient,diffuse,specular,1)
+                  if capture is not None else shade(rgb,profile,(0,0,0),n,light,toward,ambient,diffuse,specular,1))
         for x,y,u,v,w in samples(a,b,c,size):
             z=u*a[2]+v*b[2]+w*c[2]
             index=y*size+x
@@ -231,13 +233,16 @@ def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=
                     # Shadow bias stays geometric, independent of shading normals.
                     visibility=shadow_map.visibility(point,n) if shadows else 1
                     shading_normal=interpolate(corners,u,v,w,flip) if corners is not None else n
-                    pixels[index]=shade(rgb,profile,point,shading_normal,light,toward,ambient,diffuse,specular,visibility)
+                    if capture is not None:
+                        attributes=surface_attributes(rgb,profile,point,shading_normal)
+                        pixels[index]=shade_attributes(attributes,profile,light,toward,ambient,diffuse,specular,visibility)
+                    else:
+                        pixels[index]=shade(rgb,profile,point,shading_normal,light,toward,ambient,diffuse,specular,visibility)
                 else:
                     pixels[index]=constant
-                    point=(0,0,0)
-                    shading_normal=n
+                    attributes=constant_attributes
                 if capture is not None:
-                    pigment, final_normal, modulation = surface_attributes(rgb,profile,point,shading_normal)
+                    pigment, final_normal, modulation = attributes
                     capture.write(index,z,part,mat,pigment,final_normal,modulation,
                                   profile.get("emission",0),right,up,toward)
     image=Image.new("RGBA",(size,size))

@@ -46,6 +46,40 @@ class AnimationBundleTests(unittest.TestCase):
                             with Image.open(BytesIO(raw)) as im:
                                 self.assertEqual(im.size,tuple(p["size"]))
                 self.assertEqual(json.loads(z.read("atlas.json")),a)
+            # Simulate internally rehashed archives: cryptographic integrity
+            # alone must not let contradictory frame layout or timing pass.
+            with ZipFile(out) as z:
+                original={name:z.read(name) for name in z.namelist()}
+            for change in ("rect","duplicate","timing","source_direction","depth"):
+                payloads=dict(original)
+                altered=json.loads(payloads["atlas.json"])
+                source=json.loads(payloads["source-animation.json"])
+                if change=="rect":
+                    altered["frames"][0]["rect"][0]+=1
+                elif change=="duplicate":
+                    altered["frames"][0]=altered["frames"][1]
+                elif change=="timing":
+                    source["frame_duration_ms"]+=10
+                elif change=="source_direction":
+                    source["directions"]["extra"]=[]
+                else:
+                    source["depth_range"]=[0,0]
+                    altered["shared"]["camera_depth"]["range"]=[0,0]
+                payloads["source-animation.json"]=json_bytes(source)
+                altered["source_sha256"]=digest(payloads["source-animation.json"])
+                payloads["atlas.json"]=json_bytes(altered)
+                receipt=json.loads(payloads["bundle.json"])
+                for name in ("atlas.json","source-animation.json"):
+                    receipt["files"][name]=bundle.receipt(payloads[name])
+                receipt["atlas_sha256"]=digest(payloads["atlas.json"])
+                receipt["source_sha256"]=digest(payloads["source-animation.json"])
+                payloads["bundle.json"]=json_bytes(receipt)
+                bad=root/(change+".zip")
+                with ZipFile(bad,"w") as z:
+                    for name,raw in payloads.items():
+                        z.writestr(name,raw)
+                with self.subTest(change=change),self.assertRaises(ValueError):
+                    bundle.verify(bad)
             other=root/"repeat.zip"
             bundle.export(src,other)
             self.assertEqual(out.read_bytes(),other.read_bytes())

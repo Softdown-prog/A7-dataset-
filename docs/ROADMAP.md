@@ -126,3 +126,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Render passes animados: atlas físico sincronizado por canal, paginação de 4096 px, preservação de PNG16 e hashes de origem, CLI sem rerender. [Contrato](VOLUME_PASS_ATLAS.md). Sem CI, treino, deploy ou homologação. Próximo: ZIP animado e validação de execução.
 
 - Render passes animados: ZIP de revisão a partir do atlas existente, streaming, rig/clip/receitas, verificação de integridade sem extração e publicação sem sobrescrever. [Contrato](VOLUME_ANIMATION_BUNDLE.md). Sem CI, treino, deploy ou homologação. Próximo: validação de execução, UI animada e transformação de superfícies.
+
+- Consolidação dos render passes: verificador ZIP animado compartilha validação semântica com exportador; testes de metadados contraditórios com hashes recalculados. Render volumétrico reutiliza a amostra intrínseca de material entre beauty e captura, sem mudar a fórmula do shader. Homologação do repositório integral ainda pendente; sem CI, treino ou deploy.

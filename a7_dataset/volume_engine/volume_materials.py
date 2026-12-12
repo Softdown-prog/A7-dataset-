@@ -96,7 +96,12 @@ def surface_attributes(rgb,profile,point,n):
 
 
 def shade(rgb,profile,point,n,light,view,ambient,diffuse,specular,visibility):
-    rgb,n,modulation=surface_attributes(rgb,profile,point,n)
+    return shade_attributes(surface_attributes(rgb,profile,point,n),profile,light,view,ambient,diffuse,specular,visibility)
+
+
+def shade_attributes(attributes,profile,light,view,ambient,diffuse,specular,visibility):
+    """Use the same intrinsic sample for beauty and optional render passes."""
+    rgb,n,modulation=attributes
     ndl=max(0,dot(n,light))
     rough=profile.get("roughness",.8)
     metal=profile.get("metallic",0)

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -49,7 +50,12 @@ def png_header(raw, fmt, size):
 
 def inventory(root):
     """Build a fixed path allowlist from the existing atlas and source receipt."""
-    raw=atlas.read(root,"atlas.json",limit=MAX_JSON)
+    return _inventory(lambda name, expected=None: atlas.read(root,name,expected,limit=MAX_JSON))
+
+
+def _inventory(read_metadata):
+    """Shared semantic checks for directory export and independent ZIP verification."""
+    raw=read_metadata("atlas.json")
     m=json.loads(raw)
     atlas.review(m)
     require(m["schema"]==atlas.SCHEMA and m["channels"]==atlas.FORMATS
@@ -62,7 +68,7 @@ def inventory(root):
     layout=atlas.layout(size,count,m["max_page_edge"])
     require(len(m["pages"])==len(layout),"incomplete atlas pages")
     require(sha(m["source_sha256"]),"invalid source receipt hash")
-    original=atlas.read(root,"source-animation.json",m["source_sha256"],limit=MAX_JSON)
+    original=read_metadata("source-animation.json",m["source_sha256"])
     source=json.loads(original)
     atlas.review(source)
     require(source["schema"]==atlas.sequence.SCHEMA and source["atlas_layout_only"] is True,
@@ -72,12 +78,20 @@ def inventory(root):
     require(source["size"]==[size,size] and source["atlas_size"]==[size*count,4*size]
             and m["shared"]["camera_depth"]["range"]==source["depth_range"],
             "source layout or depth mismatch")
+    depth=source["depth_range"]
+    require(isinstance(depth,list) and len(depth)==2 and
+            all(type(v) in (int,float) and math.isfinite(v) for v in depth)
+            and depth[0]<depth[1] and math.isfinite(depth[1]-depth[0]),"invalid shared depth range")
+    require(type(source["frame_duration_ms"]) is int and 20<=source["frame_duration_ms"]<=1000
+            and source["frame_duration_ms"]%10==0 and type(source["loop"]) is bool,
+            "invalid clip timing")
+    require(set(source["directions"])==set(m["row_order"]),"unexpected source directions")
     hashes=m["input_sha256"]
     require(set(hashes) in (INPUTS,INPUTS|OPTIONAL),"unexpected input inventory")
     small={"atlas.json":raw,"source-animation.json":original}
     for name,value in hashes.items():
         require(sha(value),"invalid input hash")
-        small[name]=atlas.read(root,name,value,limit=MAX_JSON)
+        small[name]=read_metadata(name,value)
     recipe,clip,request=(json.loads(small[k]) for k in ("recipe.json","clip.json","request.json"))
     require(isinstance(recipe.get("rig"),dict) and recipe["camera"]==m["camera"]
             and clip["id"]==m["clip_id"] and clip["frameCount"]==count
@@ -190,34 +204,18 @@ def verify(path):
                 while block:=source.read(CHUNK):
                     h.update(block)
             require(h.hexdigest()==entry["sha256"],"member hash mismatch: "+name)
-        a=json.loads(archive.read("atlas.json"))
-        atlas.review(a)
-        require(a["schema"]==atlas.SCHEMA and a["channels"]==atlas.FORMATS and m["channels"]==atlas.FORMATS
-                and m["atlas_sha256"]==files["atlas.json"]["sha256"]
-                and m["source_sha256"]==files["source-animation.json"]["sha256"]==a["source_sha256"]
-                and m["page_count"]==len(a["pages"]) and m["clip_id"]==a["clip_id"]
-                and m["frame_count"]==a["frame_count"] and m["frame_size"]==a["frame_size"]
-                and m["row_order"]==a["row_order"] and m["source_frames_included"] is False,
-                "atlas and bundle receipt mismatch")
-        expected=set(META-OPTIONAL)|set(a["input_sha256"])
-        require(set(a["input_sha256"]) in (INPUTS,INPUTS|OPTIONAL),"invalid input inventory")
-        for name,value in a["input_sha256"].items():
-            require(name in files and files[name]["sha256"]==value,"input hash mismatch")
-        for page,p in enumerate(a["pages"]):
-            require(set(p["images"])==set(atlas.FORMATS),"incomplete page channels")
-            for key,fmt in atlas.FORMATS.items():
-                name=f"page-{page:02d}/{key}.png"
-                entry=p["images"][key]
-                require(name in files and entry["path"]==name and entry["format"]==fmt
-                        and files[name]=={"bytes":entry["bytes"],"sha256":entry["sha256"]},
-                        "page receipt mismatch")
-                with archive.open(name) as image:
-                    png_header(image.read(33),fmt,p["size"])
-                expected.add(name)
-        require(set(files)==expected,"unexpected files in bundle")
-        recipe=json.loads(archive.read("recipe.json"))
-        require(isinstance(recipe.get("rig"),dict)
-                and archive.read("rig.json")==json_bytes(recipe["rig"]),"rig copy mismatch")
+        def read_metadata(name,expected=None):
+            require(name in files and name in META and files[name]["bytes"]<=MAX_JSON,
+                    "missing or invalid metadata: "+name)
+            raw=archive.read(name)
+            require(expected is None or digest(raw)==expected,"metadata hash mismatch: "+name)
+            return raw
+        canonical,small,pages=_inventory(read_metadata)
+        require(m==canonical,"bundle and reconstructed inventory mismatch")
+        require(read_metadata("rig.json")==small["rig.json"],"rig copy mismatch")
+        for name,entry in pages.items():
+            with archive.open(name) as image:
+                png_header(image.read(33),entry["format"],entry["size"])
         return m
 
 

@@ -110,7 +110,7 @@ class Capture:
 
 
 def build(recipe, direction, size, *, depth_range=None, mask_spec=None):
-    if not isinstance(recipe,dict) or direction not in volume.DIRECTIONS:
+    if not isinstance(recipe,dict) or not isinstance(direction,str) or direction not in volume.DIRECTIONS:
         raise ValueError("expected volume recipe and supported direction")
     if type(size) is not int or not 32 <= size <= volume.MAX_FRAME_SIZE:
         raise ValueError("invalid size")

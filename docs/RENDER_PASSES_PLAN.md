@@ -84,3 +84,7 @@ MAP-08 parcial: atlas físico paginado por canal, verificação de hashes dos fr
 ## ZIP de animações
 
 MAP-08 parcial: CLI de pacote e verificador em fluxo, reutiliza atlas, preserva PNG16 e entradas, registra hashes, não aprova arte. MAP-09: testes escritos, não executados. [Contrato](VOLUME_ANIMATION_BUNDLE.md). UI de animações, integração vetorial e homologação pendentes.
+
+## Consolidação 1 — revisão de integração
+
+Verificação ZIP independente repete inventário semântico do exportador, incluindo posicionamento e unicidade de quadros e coerência com inputs. Captura volumétrica reutiliza atributos de superfície calculados para beauty, evitando amostragem duplicada. Regressões adicionadas; paridade completa, benchmarks e execução dos backends reais ainda pendentes.
