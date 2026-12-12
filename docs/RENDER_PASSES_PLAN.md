@@ -88,3 +88,7 @@ MAP-08 parcial: CLI de pacote e verificador em fluxo, reutiliza atlas, preserva 
 ## Consolidação 1 — revisão de integração
 
 Verificação ZIP independente repete inventário semântico do exportador, incluindo posicionamento e unicidade de quadros e coerência com inputs. Captura volumétrica reutiliza atributos de superfície calculados para beauty, evitando amostragem duplicada. Regressões adicionadas; paridade completa, benchmarks e execução dos backends reais ainda pendentes.
+
+## Consolidação 2
+
+[Relatório de revisão isolada](GRAPHICS_CONSOLIDATION.md): preservação exata de RGBA em 105 casos de textura, otimização de detalhe zero e verificações sintéticas de iluminação/formatos nativos. MAP-09 permanece aberto até homologação integral com dependências pinadas.

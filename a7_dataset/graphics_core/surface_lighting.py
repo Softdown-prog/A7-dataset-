@@ -104,6 +104,14 @@ def _read(raw):
         return np.array(im)
 
 
+def _read_pass(raw, fmt):
+    expected = {"RGBA8": (8,6), "L8": (8,0), "L16": (16,0)}[fmt]
+    if (len(raw)<33 or raw[:8]!=b"\x89PNG\r\n\x1a\n"
+            or raw[8:16]!=b"\x00\x00\x00\rIHDR" or tuple(raw[24:26])!=expected):
+        raise ValueError("unexpected native PNG format: "+fmt)
+    return _read(raw)
+
+
 def shade(manifest, maps, settings):
     """Consume native aligned maps from surface_passes.build (trusted internal producer).
 
@@ -112,7 +120,8 @@ def shade(manifest, maps, settings):
     """
     size = manifest["size"][0]
     albedo, normal, emission, coverage, height, ids = (
-        _read(maps[key]) for key in ("albedo","normal","emissive","coverage","height","material_ids"))
+        _read_pass(maps[key],fmt) for key,fmt in (("albedo","RGBA8"),("normal","RGBA8"),
+            ("emissive","RGBA8"),("coverage","L8"),("height","L16"),("material_ids","L8")))
     for a in (albedo,normal,emission):
         if a.shape!=(size,size,4) or a.dtype!=np.uint8 or not np.array_equal(a[...,3],coverage):
             raise ValueError("unaligned RGBA pass")
@@ -120,11 +129,15 @@ def shade(manifest, maps, settings):
             or not np.array_equal(ids>0,coverage>0)):
         raise ValueError("unaligned surface ownership")
     lo,hi = manifest["height"]["range"]
+    if not (math.isfinite(lo) and math.isfinite(hi) and lo<hi and math.isfinite(hi-lo)):
+        raise ValueError("invalid height range")
     lut = np.zeros((256,3),dtype=np.float64)
     known = np.zeros(256,dtype=bool)
     for material in manifest["materials"]:
         p = settings["materials"].get(material["name"],settings["default_material"])
         code = material["code"]
+        if type(code) is not int or not 1<=code<=255 or known[code]:
+            raise ValueError("invalid or duplicate material code")
         lut[code] = [p["roughness"],p["metallic"],p["specular"]]
         known[code] = True
     result = np.zeros_like(albedo)

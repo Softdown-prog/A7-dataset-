@@ -47,6 +47,25 @@ class PigmentTextureTests(unittest.TestCase):
         with patch.object(texture,"CHUNK",17):
             np.testing.assert_array_equal(a,texture.apply(rgba,spec))
 
+    def test_zero_detail_skips_noise_with_exact_pixel_parity(self):
+        from unittest.mock import patch
+        rng=np.random.default_rng(729)
+        rgba=rng.integers(0,256,(96,96,4),dtype=np.uint8)
+        rgba[:24,:,3]=0
+        def previous(spec,x,y,size):
+            d=.25/size
+            p=sum(texture.pattern(spec,x+dx,y+dy) for dx in (-d,d) for dy in (-d,d))*.25
+            return p*texture.detail_weight(spec,size)
+        for kind in texture.KINDS:
+            spec=dict(texture.preset(kind),frequency=[64,64])
+            self.assertEqual(texture.detail_weight(spec,96),0)
+            with patch.object(texture,"sampled_pattern",side_effect=previous):
+                expected=texture.apply(rgba,spec)
+            with patch.object(texture,"pattern",side_effect=AssertionError("unneeded noise")):
+                actual=texture.apply(rgba,spec)
+            np.testing.assert_array_equal(actual,expected)
+            np.testing.assert_array_equal(actual[...,3],rgba[...,3])
+
     def test_filter_and_strict_contract(self):
         spec=texture.preset("weave")
         self.assertLess(texture.detail_weight(spec,32),texture.detail_weight(spec,256))

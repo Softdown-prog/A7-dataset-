@@ -73,6 +73,22 @@ class LightingTests(unittest.TestCase):
         with patch.object(light,"CHUNK",17):
             np.testing.assert_array_equal(broad,light.shade(m,maps,s))
 
+    def test_reject_native_format_and_legend_mismatch(self):
+        m,maps,s=fixture()
+        alpha=light._read(maps["coverage"])
+        for name,invalid in (("height",np.zeros((32,32),dtype=np.uint8)),
+                             ("material_ids",(alpha>0).astype(np.uint16)),
+                             ("coverage",alpha.astype(np.uint16))):
+            bad=dict(maps)
+            bad[name]=encode(invalid)
+            with self.subTest(name=name),self.assertRaises(ValueError):
+                light.shade(m,bad,s)
+        for bad in (dict(m,height={"range":[1,0]}),
+                    dict(m,materials=m["materials"]*2),
+                    dict(m,materials=[{"name":"metal","code":256}])):
+            with self.assertRaises(ValueError):
+                light.shade(bad,maps,s)
+
     def test_contract_and_discovery(self):
         r=light.example()
         light.validate(r)

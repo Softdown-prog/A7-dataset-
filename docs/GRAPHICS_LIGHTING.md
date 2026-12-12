@@ -17,3 +17,5 @@ Seção Estúdio de materiais e iluminação: carrega os quatro estudos originai
 POST /api/v1/graphics-lighting-inspect é aditivo e separado de graphics-lighting-preview: A7_GRAPHICS_LIGHTING_INSPECTION_V1 retorna todos os oito PNGs nativos do build e lit.png, com bytes/hashes e manifesto, em uma chamada. Para superfícies sem luz usa o endpoint de passes existente. Não quantiza mapas de altura para download; visualização do browser não é medição de 16 bits. Resposta JSON base64 de um único quadro; tamanho e tempo ainda não medidos. Não gera ZIP, atlas, prévia contínua, shaders WebGL ou sombras nesta etapa. Testes de contrato/autenticação/template escritos, não executados; navegador e Skia ainda precisam homologação.
 
 O inspetor agora oferece [pacote ZIP de revisão](GRAPHICS_BUNDLE.md) com receitas e mapas nativos, verificados contra os hashes da prévia. Sem alterar o endpoint de inspeção.
+
+A entrada do shader valida o formato PNG nativo, intervalo de altura e legenda de materiais, recusando canais incompatíveis em vez de converter. [Evidências de revisão isolada](GRAPHICS_CONSOLIDATION.md).

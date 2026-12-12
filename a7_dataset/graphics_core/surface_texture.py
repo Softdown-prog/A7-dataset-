@@ -106,9 +106,12 @@ def detail_weight(spec, size):
 
 def sampled_pattern(spec, x, y, size):
     """Four subpixel samples and documented resolution-dependent contrast."""
+    weight = detail_weight(spec,size)
+    if weight == 0:
+        return np.zeros(np.broadcast_shapes(np.shape(x),np.shape(y)),dtype=np.float64)
     d = .25/size
     p = sum(pattern(spec,x+dx,y+dy) for dx in (-d,d) for dy in (-d,d))*.25
-    return p*detail_weight(spec,size)
+    return p*weight
 
 
 def _linear(rgb):

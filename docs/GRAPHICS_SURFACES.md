@@ -33,3 +33,5 @@ API GET /api/v1/graphics-texture-example: sete amostras originais com receitas e
 ## Iluminação diagnóstica separada
 
 [A7_GRAPHICS_LIGHTING_V1](GRAPHICS_LIGHTING.md) combina os passes de V1/V2/V3 em uma prévia lit.png independente, com luz direcional/pontual, rugosidade, metalicidade e especular por material. Beauty e mapas não são alterados. Sem sombras projetadas ou PBR físico; UI pendente.
+
+O filtro de textura evita amostragem quando o peso de detalhe é zero, preservando o pigmento médio. [Revisão isolada e evidências](GRAPHICS_CONSOLIDATION.md).
