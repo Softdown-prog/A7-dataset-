@@ -119,8 +119,15 @@ def build(recipe, direction, size, *, depth_range=None, mask_spec=None):
         raise ValueError("empty mesh")
     interval, source = _interval(recipe,triangles,depth_range)
     groups = mask_groups(recipe,mask_spec) if mask_spec is not None else {}
+    return build_posed(recipe,triangles,direction,size,interval,source,groups,
+                       mask_spec=mask_spec)
+
+
+def build_posed(recipe, triangles, direction, size, interval, source, groups,
+                *, mask_spec=None, shadow_map=None, frame=0, clip=None):
+    """Internal adapter for validated, already posed geometry and shared range."""
     capture = Capture(recipe,size,interval)
-    beauty = volume.render(recipe,triangles,direction,size,capture=capture)
+    beauty = volume.render(recipe,triangles,direction,size,capture=capture,shadow_map=shadow_map)
     arrays = capture.arrays(beauty)
     if not np.array_equal(arrays["beauty"][...,3],arrays["coverage"]):
         raise ValueError("render pass coverage mismatch")
@@ -132,7 +139,7 @@ def build(recipe, direction, size, *, depth_range=None, mask_spec=None):
                         "numpy": np.__version__, "pillow": PIL.__version__},
         "recipe_sha256": digest(json_bytes(recipe)), "assetId": recipe.get("assetId"),
         "size": [size,size], "origin": "top_left", "pivot": None,
-        "camera": recipe["camera"], "direction": direction, "frame": 0,
+        "camera": recipe["camera"], "direction": direction, "frame": frame,
         "crop": [0,0,size,size], "alpha_bbox": list(bbox) if bbox else None,
         "coverage": "binary_opaque", "ownership": "nearest_z_strict_greater_first_tie",
         "normal": {"space": "projected_canvas", "axes": ["right","down","toward_camera"],
@@ -153,6 +160,10 @@ def build(recipe, direction, size, *, depth_range=None, mask_spec=None):
         "status": "review_required", "art_approved": False,
         "training_approved": False, "runtime_promotion": False, "channels": {},
     }
+    if clip is not None:
+        manifest["clip"] = {"id": clip["id"], "sha256": digest(json_bytes(clip)),
+                            "time": frame / (clip["frameCount"] if clip["loop"] else clip["frameCount"]-1),
+                            "frame_duration_ms": clip["frameDurationMs"]}
     for key,(fmt,space) in CHANNELS.items():
         if key in ("part_ids","material_ids"):
             fmt = "L16"

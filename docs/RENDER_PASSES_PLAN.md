@@ -48,3 +48,7 @@ Uma imagem de 1024² requer aproximadamente 4 MiB por RGBA8, 2 MiB por depth16 e
 ## Adaptador volumétrico estático
 
 MAP-02/03/04/05/06/07: implementação inicial do backend volume-zbuffer-v1 com albedo, normal final, emissão não nula, profundidade de câmera PNG16 e IDs/grupos visíveis no mesmo passe de oclusão. Escopo estático opaco, sem supersampling e sem clips. MAP-09: testes escritos, não executados. [Contrato atualizado](RENDER_PASSES_V1.md). Integração vetorial, UI, ZIP e homologação continuam abertas.
+
+## Passes animados
+
+MAP-04/06/07: adaptação inicial para clips volumétricos com intervalo compartilhado entre quadros/direções e IDs de partes constantes. CLI por sequência de PNGs e API de prévia individual; atlas físico, UI, ZIP, transparência e homologação ainda pendentes. Testes escritos, não executados. [Contrato](RENDER_PASSES_V1.md).
