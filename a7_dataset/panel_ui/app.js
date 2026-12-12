@@ -78,7 +78,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview,caps.foundation_assembly);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");graphicsConfigure(caps.graphics_core);volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview,caps.foundation_assembly);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -2469,4 +2469,59 @@ $("foundationAssemblyLibraryImport").addEventListener("change",()=>foundationCal
 }));
 window.addEventListener("storage",event=>{
   if(event.key===assemblyLibraryStorageKey()&&!foundationBusy)assemblyLibraryRefresh();
+});
+
+/* Graphics Core: UI only; rendering and validation are server-side. */
+let graphicsResult=null, graphicsBusy=false, graphicsEnabled=false, graphicsRevision=0;
+function graphicsControls(){
+  $("graphicsExample").disabled=graphicsBusy||!graphicsEnabled;
+  $("graphicsRender").disabled=graphicsBusy||!graphicsEnabled;
+  $("graphicsDownload").disabled=graphicsBusy||!graphicsResult;
+}
+function graphicsInvalidate(){
+  graphicsRevision++;
+  graphicsResult=null;
+  $("graphicsImage").hidden=true;
+  $("graphicsImage").removeAttribute("src");
+  graphicsControls();
+}
+function graphicsConfigure(value){
+  graphicsInvalidate();
+  graphicsEnabled=Boolean(value?.pathBackendAvailable);
+  $("graphicsStatus").textContent=graphicsEnabled?"Skia CPU disponível · "+value.skiaVersion:
+    "Backend opcional indisponível. Consulte docs/GRAPHICS_CORE.md.";
+  graphicsControls();
+}
+$("graphicsRecipe").addEventListener("input",graphicsInvalidate);
+$("token").addEventListener("input",()=>graphicsConfigure(null));
+async function graphicsAction(fn){
+  if(graphicsBusy||!graphicsEnabled)return;
+  graphicsBusy=true;
+  const revision=graphicsRevision, token=$("token").value;
+  graphicsControls();
+  try{
+    await fn(()=>{if(revision!==graphicsRevision||token!==$("token").value)
+      throw Error("Receita ou conexão alterada durante a operação.");});
+  }catch(e){$("graphicsStatus").textContent=e.message;}
+  finally{graphicsBusy=false;graphicsControls();}
+}
+bind("graphicsExample",()=>graphicsAction(async check=>{
+  const value=await api("graphics-example");check();
+  graphicsInvalidate();
+  $("graphicsRecipe").value=JSON.stringify(value,null,2);
+  $("graphicsStatus").textContent="Estudo original carregado; renderize para revisar.";
+}));
+bind("graphicsRender",()=>graphicsAction(async check=>{
+  graphicsResult=null;$("graphicsImage").hidden=true;graphicsControls();
+  const value=await api("graphics-preview",JSON.parse($("graphicsRecipe").value));check();
+  graphicsResult=value;
+  $("graphicsImage").src="data:image/png;base64,"+value.image.png_base64;
+  $("graphicsImage").hidden=false;
+  $("graphicsStatus").textContent="Prévia gerada · revisão artística necessária · "+value.image.sha256;
+}));
+bind("graphicsDownload",async()=>{
+  if(!graphicsResult)return;
+  const a=document.createElement("a");
+  a.href="data:image/png;base64,"+graphicsResult.image.png_base64;
+  a.download="a7-graphics-preview.png";a.click();
 });

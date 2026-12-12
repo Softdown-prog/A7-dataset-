@@ -1,5 +1,7 @@
 # A7 Dataset Forge
 
+[Graphics Core experimental (Python/Skia CPU)](docs/GRAPHICS_CORE.md): caminhos vetoriais, gradientes e composição de cenas no painel Flask, sem modificar os renderizadores anteriores.
+
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
 [Dataset de decisões geométricas de cajados](docs/STAFF_EDIT_DATASET.md): perguntas e edições geradas automaticamente em blocos, sem PNG.

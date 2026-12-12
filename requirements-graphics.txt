@@ -1,0 +1,3 @@
+# Optional CPU authoring backend; existing generator dependencies stay unchanged.
+-r requirements.txt
+skia-python==138.0
