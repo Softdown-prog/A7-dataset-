@@ -1,0 +1,29 @@
+{
+  "schema": "A7_SHARD_PLAN_V1",
+  "generator": "staff_edits",
+  "shard_size": 1000,
+  "request": {
+    "schema": "A7_STAFF_EDIT_REQUEST_V1",
+    "train_seeds": [
+      31001,
+      31002,
+      31003,
+      31004,
+      31005,
+      31006,
+      31007,
+      31008
+    ],
+    "validation_seeds": [
+      31901,
+      31902,
+      31903
+    ],
+    "test_seeds": [
+      31951,
+      31952,
+      31953
+    ],
+    "per_family_per_seed": 1000
+  }
+}

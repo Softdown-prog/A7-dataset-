@@ -8,8 +8,8 @@ import tempfile
 class CatalogTests(unittest.TestCase):
     def test_catalog_and_foundation_contract(self):
         c=s.catalog()
-        self.assertEqual(len(c["generators"]),18)
-        self.assertEqual(sum(len(g["families"]) for g in c["generators"]),186)
+        self.assertEqual(len(c["generators"]),19)
+        self.assertEqual(sum(len(g["families"]) for g in c["generators"]),201)
         q={"schema":s.SCHEMA,"generator":"foundations","shard_size":2,
            "request":{"schema":b.REQUEST,"train_seeds":[1001],"validation_seeds":[1901],
                       "per_family_per_seed":2}}

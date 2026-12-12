@@ -17,6 +17,7 @@ SCHEMA="A7_SHARD_PLAN_V1"
 RECEIPT="A7_SHARD_RECEIPT_V1"
 AUDIT="A7_SHARD_AUDIT_V1"
 REGISTRY={"foundations":"foundation_geometry","transforms":"geometry_transforms","relations":"geometry_relations","volume":"geometry_volume","assemblies":"geometry_assemblies","articulation":"geometry_articulation","contours":"geometry_contours","vegetation":"geometry_vegetation","relief":"geometry_relief","composition":"geometry_composition","union_contours":"geometry_union_contours","offsets":"geometry_offsets","bezier_contacts":"geometry_bezier_contacts","curved_cutouts":"geometry_curved_cutouts","smoothing":"geometry_smoothing","fantasy_bows":"geometry_fantasy_bows","inventory_icons":"geometry_inventory_icons","fantasy_staffs":"geometry_fantasy_staffs"}
+REGISTRY["staff_edits"]="geometry_staff_edits"
 MAX_SHARD=10000
 MAX_SHARDS=1000000
 
@@ -24,13 +25,19 @@ def module_for(name):
     require(isinstance(name,str) and name in REGISTRY,"unknown generator")
     return importlib.import_module("."+REGISTRY[name],__package__)
 
+def splits_for(m):
+    return getattr(m,"SHARD_SPLITS",SPLITS)
+
+def families_for(m,split):
+    return m.shard_families(split) if hasattr(m,"shard_families") else m.FAMILIES
+
 def checked(spec):
     require(isinstance(spec,dict) and set(spec)=={"schema","generator","request","shard_size"}
             and spec["schema"]==SCHEMA,"invalid shard plan")
     m=module_for(spec["generator"]);q=m.config(spec["request"])
     size=spec["shard_size"]
     require(type(size) is int and 1<=size<=MAX_SHARD,"invalid shard size")
-    total=sum(len(q[s+"_seeds"]) for s in SPLITS)*len(m.FAMILIES)*(
+    total=sum(len(q[s+"_seeds"])*len(families_for(m,s)) for s in splits_for(m))*(
         (q["per_family_per_seed"]+size-1)//size)
     require(total<=MAX_SHARDS,"too many shards")
     return m
@@ -46,11 +53,11 @@ def identity(spec):
 
 def descriptors(spec,split=None):
     m=checked(spec);q=spec["request"];n=q["per_family_per_seed"];size=spec["shard_size"]
-    require(split is None or split in SPLITS,"invalid split")
-    for s in SPLITS:
+    require(split is None or split in splits_for(m),"invalid split")
+    for s in splits_for(m):
         if split is not None and s!=split: continue
         for g in q[s+"_seeds"]:
-            for family in m.FAMILIES:
+            for family in families_for(m,s):
                 for start in range(0,n,size):
                     d={"split":s,"seed_group":g,"family":family,
                        "start":start,"stop":min(start+size,n)}
@@ -99,12 +106,13 @@ def catalog():
     return {"schema":"A7_RECIPE_CATALOG_V1","generators":[
         {"generator":name,"request_schema":module_for(name).REQUEST,
          "families":list(module_for(name).FAMILIES),
-         "protocol":"seed_group_in_domain","validated":False}
+         "protocol":("crown_topology_holdout" if name=="staff_edits" else "seed_group_in_domain"),
+         "validated":False}
         for name in REGISTRY]}
 
 def sample(spec,split,family,group,index):
     m=checked(spec);q=spec["request"]
-    require(split in SPLITS and family in m.FAMILIES and type(group) is int
+    require(split in splits_for(m) and family in families_for(m,split) and type(group) is int
             and group in q[split+"_seeds"] and type(index) is int
             and 0<=index<q["per_family_per_seed"],"sample outside plan")
     row,_=row_bytes(m,{"family":family,"seed_group":group,"split":split},index)
@@ -168,9 +176,9 @@ def generate(root,spec,limit):
 def audit(root,spec,split=None):
     root=Path(root);ident=identity(spec);m=checked(spec)
     require(root.is_dir() and not root.is_symlink(),"unsafe audit root")
-    require(split is None or split in SPLITS,"invalid split")
+    require(split is None or split in splits_for(m),"invalid split")
     require(json.loads(path_for(root,"plan.json").read_bytes())==ident,"plan or generator changed")
-    counts={s:0 for s in SPLITS if split is None or s==split};length=0;shards=0
+    counts={s:0 for s in splits_for(m) if split is None or s==split};length=0;shards=0
     # Disposable SQLite index, on disk, not an in-memory set of all IDs.
     with tempfile.TemporaryDirectory(prefix=".a7-audit-",dir=root) as tmp:
         db=sqlite3.connect(Path(tmp)/"identities.sqlite")
@@ -200,7 +208,7 @@ def main():
     p.add_argument("--index",type=int)
     p.add_argument("--output",type=Path)
     p.add_argument("--limit",type=int,default=1)
-    p.add_argument("--split",choices=SPLITS)
+    p.add_argument("--split",choices=(*SPLITS,"test"))
     a=p.parse_args()
     try:
         if a.command=="catalog":
@@ -210,7 +218,7 @@ def main():
         if a.command=="sample":
             out=sample(spec,a.split,a.family,a.seed,a.index)
         elif a.command=="plan":
-            counts={s:len(spec["request"][s+"_seeds"])*len(m.FAMILIES)*spec["request"]["per_family_per_seed"] for s in SPLITS}
+            counts={s:len(spec["request"][s+"_seeds"])*len(families_for(m,s))*spec["request"]["per_family_per_seed"] for s in splits_for(m)}
             out={"identity":identity(spec),"counts":counts,"count":sum(counts.values()),
                  "shards":sum(1 for _ in descriptors(spec))}
         else:

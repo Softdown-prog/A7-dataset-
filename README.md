@@ -2,6 +2,8 @@
 
 Gerador independente de dados sintéticos originais para o A7 Asset Forge 2D. O objetivo é ensinar autoria procedural de assets de jogos com geometria, profundidade, materiais e, posteriormente, composição e animação. Não é um gerador SVG nem um treinador neural.
 
+[Dataset de decisões geométricas de cajados](docs/STAFF_EDIT_DATASET.md): perguntas e edições geradas automaticamente em blocos, sem PNG.
+
 ## Piloto v0.7.6
 
 - Python 3.11+, NumPy e Pillow, CPU, sem APIs de IA ou datasets externos.
