@@ -29,3 +29,7 @@ Texture: kind, seed (uint32), origin [x,y] normalizado, frequency [fx,fy] de 1..
 Amostragem em quatro subpixels por centro de pixel e atenuação aproximada de detalhe não resolvido: nominal = max(frequency)*multiplicador (2 weave, 3 outros); peso = clamp((size/nominal-1)/3,0,1). Atenua contraste do padrão em torno do pigmento médio, não muda frequência nem resolução. Peso efetivo por camada no manifesto; não é filtro antialias exato. Avaliação em blocos de até 65536 pixels cobertos; sem alocar campos para todas as camadas. Reprodutibilidade esperada no mesmo ambiente.
 
 API GET /api/v1/graphics-texture-example: sete amostras originais com receitas editáveis. POST /api/v1/graphics-surface-passes-preview aceita V3; descoberta lista famílias e esquemas. Texture altera exclusivamente albedo: beauty pintado, relevo, normal, emissão, cobertura e IDs continuam independentes. O consumidor precisará de iluminação separada para visualizar albedo texturizado com relevo. Não introduz roughness/metallic maps, microrelevo correlacionado, transparência, brilho físico, nem efeitos de água/gosma. Testes de determinismo, limites, invariância, chunking, compatibilidade e render opcional Skia escritos; não executados. Sem homologação artística.
+
+## Iluminação diagnóstica separada
+
+[A7_GRAPHICS_LIGHTING_V1](GRAPHICS_LIGHTING.md) combina os passes de V1/V2/V3 em uma prévia lit.png independente, com luz direcional/pontual, rugosidade, metalicidade e especular por material. Beauty e mapas não são alterados. Sem sombras projetadas ou PBR físico; UI pendente.

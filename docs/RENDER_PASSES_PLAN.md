@@ -64,3 +64,7 @@ MAP-03/07: modelos analíticos de domo, dobra orientada e ondulação radial, co
 ## Pigmentos procedurais V3
 
 MAP-02/07: sete famílias de textura original, parametrizadas por seed, escala, orientação, intensidade e pigmentos. Filtragem aproximada declarada no manifesto; preserva os demais passes. MAP-09: testes escritos, não executados. [Contrato](GRAPHICS_SURFACES.md). Próximo: iluminação diagnóstica com albedo/normal/emission e depois transformação de superfícies, UI e ZIP.
+
+## Iluminação diagnóstica
+
+MAP-08 parcial: endpoint de prévia relit independente com albedo/normal/height/emissive/material IDs, luz direcional/pontual, rugosidade e metalicidade por material. MAP-09: testes escritos, não executados. [Contrato](GRAPHICS_LIGHTING.md). UI, ZIP, atlas e validação pendentes; não é PBR físico.

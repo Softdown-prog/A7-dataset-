@@ -80,3 +80,5 @@ Primeiro adaptador de passes disponível no motor analítico legado: [A7_RENDER_
 O contrato A7_GRAPHICS_SURFACES_V2 adiciona relevos analíticos locais (domo, dobra e ondulação), com normais por derivadas e exemplo de túnica; ver [superfícies](GRAPHICS_SURFACES.md). V1 continua disponível.
 
 A7_GRAPHICS_SURFACES_V3 acrescenta sete padrões de pigmento determinísticos e editáveis ao albedo, preservando V1/V2 e a imagem beauty. [Contrato](GRAPHICS_SURFACES.md). Iluminação diagnóstica e propriedades físicas ficam separadas.
+
+[Iluminação diagnóstica V1](GRAPHICS_LIGHTING.md): prévia CPU derivada dos mapas, luz direcional e pontual e propriedades por material. Não altera o beauty nem os contratos de superfície.
