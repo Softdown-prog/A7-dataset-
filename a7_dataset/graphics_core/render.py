@@ -16,6 +16,7 @@ def capabilities():
         available, version = False, None
     return {"schema": contract.SCHEMA, "endpoint": "/api/v1/graphics-preview",
             "exampleEndpoint": "/api/v1/graphics-example",
+            "attachmentEndpoint": "/api/v1/graphics-attachment-preview",
             "pathBackend": "skia-cpu", "pathBackendAvailable": available,
             "skiaVersion": version, "layerKinds": ["path", "foundation"],
             "paints": ["solid", "linear", "radial"],

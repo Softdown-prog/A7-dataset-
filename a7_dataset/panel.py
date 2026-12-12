@@ -181,6 +181,9 @@ def route(root,method,path,data=None):
     elif method=="POST":
         if path=="/api/v1/graphics-preview":
             return graphics_core.preview(data)
+        if path=="/api/v1/graphics-attachment-preview":
+            from .graphics_core.attachment import attachment_preview
+            return attachment_preview(data)
         if path=="/api/v1/drawing-lab/jobs":
             return drawing_worker.enqueue(root,data)
         if path=="/api/v1/drawing-lab/restore":

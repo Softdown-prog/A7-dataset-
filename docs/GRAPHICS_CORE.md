@@ -24,3 +24,28 @@ Hash SHA-256 da cena JSON canônica e bytes PNG. Reprodutibilidade esperada apen
 3. Materiais e acabamento: tecido, cristal, metal, madeira, superfícies viscosas.
 4. Adaptador do motor volumétrico com identidade e alinhamento de mapas; não inventar profundidade a partir de gradiente.
 5. Estudos originais de escudo, túnica, cajado e criaturas; comparar revisões e validar visualmente antes de gerar corpus.
+
+## Encaixe rígido de peças
+
+POST autenticado `/api/v1/graphics-attachment-preview` recebe um pedido
+`A7_GRAPHICS_ATTACHMENT_V1` com:
+
+- `scene`: a cena vetorial original.
+- `parent_layers`: IDs das camadas da mão/antebraço. Pode incluir palma
+  atrás e dedos na frente.
+- `child_layers`: IDs das camadas da ferramenta. Os conjuntos devem ser
+  disjuntos, não vazios e conter apenas camadas vetoriais `path`.
+- `socket` e `plug`: coordenadas normalizadas do encaixe na mão e no cabo.
+  O cabo é transladado até alinhar seu ponto à mão.
+- `pose`: `{"rotation_deg":-12,"translation":[0.012,-0.008],"pivot":[0.24,0.48]}`.
+  Rotação positiva é horária; o pivô é opcional (padrão: `socket`).
+  A mesma rotação e translação movem os dois conjuntos.
+
+A resposta tem o mesmo contrato de prévia do Studio, com a receita
+transformada, PNG e o ponto final em `attachment.anchor`. A ordem de
+pintura, os IDs, o orçamento e as camadas não selecionadas são preservados.
+Contornos, recortes e gradientes acompanham a peça; não se rasteriza nem se
+achata a ferramenta para encaixá-la. Reaplique cada pose à cena-base para
+evitar acumular transformações. A API não altera ou salva a cena original.
+Não é um rig, não detecta mãos ou pontos automaticamente e não expõe novo
+controle visual, migração, deploy ou aprovação.
