@@ -120,3 +120,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core: iluminação diagnóstica V1 em CPU, combinação dos mapas originais com luz ambiente/direcional/pontual, rugosidade, metalicidade e especular por material. [Contrato](GRAPHICS_LIGHTING.md). Sem CI, treino, deploy ou homologação. Próximo: controles visuais no Flask, exportação e validação.
 
 - Graphics Core: inspetor Flask de superfícies e iluminação, comparação de canais, controles de pigmento/luz/material, download nativo PNG e JSON. [Uso](GRAPHICS_LIGHTING.md). Sem CI, deploy, treino ou homologação. Próximo: exportação ZIP e atlas alinhados, transformação de superfícies e testes de execução.
+
+- Graphics Core: ZIP estático de revisão com mapas nativos, receita, iluminação e inventário SHA256; recusa divergência da prévia. [Contrato](GRAPHICS_BUNDLE.md). Sem CI, treino, deploy ou homologação. Próximo: atlas por canal para animações volumétricas e verificação de execução.

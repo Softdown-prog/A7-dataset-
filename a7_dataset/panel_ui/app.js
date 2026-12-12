@@ -78,7 +78,7 @@ async function refresh(){
     for(const r of records){const a=document.createElement("article");a.textContent=r.id+" · "+(r.kind||"")+" · "+(r.status||r.reason||"");if(r.splits)a.textContent+=" · "+Object.entries(r.splits).map(([k,v])=>k+": "+v.count).join(" / ");$("catalog").append(a);}
   }
 }
-bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");graphicsConfigure(caps.graphics_core);gmConfigure(caps.graphics_surface_passes,caps.graphics_lighting);volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview,caps.foundation_assembly);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
+bind("connect",async()=>{const connectionToken=$("token").value;caps=await api("capabilities");if(connectionToken!==$("token").value)throw Error("Token alterado durante a conexão; conecte novamente.");graphicsConfigure(caps.graphics_core);gmConfigure(caps.graphics_surface_passes,caps.graphics_lighting,caps.graphics_bundle);volumeConfigure(caps.volume_animation);compareConfigure(caps.volume_comparison);foundationConfigure(caps.geometry_authoring,caps.foundation_composition,caps.foundation_extrusion_preview,caps.foundation_assembly);options($("profile"),Object.keys(caps.profiles));options($("generationProfile"),Object.keys(caps.generation_profiles));options($("appearanceStyle"),caps.appearance_styles);options($("directionFamily"),caps.directional_preview_families);familyOptions();await refresh();msg("Conectado · "+caps.version);});
 $("profile").addEventListener("change",()=>{if(caps)familyOptions();});
 $("part").addEventListener("change",()=>{try{controls();}catch(e){msg(e.message);}});
 $("map").addEventListener("change",showPreview);
@@ -2618,18 +2618,21 @@ const GM_LIGHT="A7_GRAPHICS_LIGHTING_V1";
 const GM_LABELS={beauty:"Beauty original",lit:"Iluminação de diagnóstico",albedo:"Albedo",
   normal:"Normais",height:"Altura (16 bits)",emissive:"Emissão",coverage:"Cobertura",
   part_ids:"IDs de partes",material_ids:"IDs de materiais",camera_depth:"Profundidade de câmera"};
-let gmEnabled=false,gmBusy=false,gmRevision=0,gmResult=null,gmSchemas=[];
+let gmEnabled=false,gmBusy=false,gmRevision=0,gmResult=null,gmSchemas=[],gmBundleEnabled=false;
 const gmMessage=s=>{$("gmStatus").textContent=s;};
 function gmInvalidate(){
   gmRevision++;gmResult=null;$("gmResult").hidden=true;
   for(const id of ["gmLeftImage","gmRightImage"])$(id).removeAttribute("src");
   $("gmManifest").textContent="";
+  $("gmDownloadBundle").disabled=true;
 }
 function gmButtons(){
   $("gmInputs").disabled=!gmEnabled||gmBusy;
   $("gmRender").disabled=!gmEnabled||gmBusy||!$("gmRecipe").value.trim();
+  $("gmDownloadBundle").disabled=!gmEnabled||gmBusy||!gmBundleEnabled||!gmResult;
 }
-function gmConfigure(surface,lighting){
+function gmConfigure(surface,lighting,bundle){
+  gmBundleEnabled=bundle?.available===true&&bundle.schema==="A7_GRAPHICS_REVIEW_BUNDLE_V1"&&bundle.requiresPreviewHashes===true;
   gmInvalidate();
   gmEnabled=surface?.available===true&&lighting?.available===true&&
     lighting.inspectionSchema==="A7_GRAPHICS_LIGHTING_INSPECTION_V1";
@@ -2801,7 +2804,7 @@ function gmAccept(v,lit){
   $("gmUnavailable").textContent=Object.entries(manifest.channels).filter(([,m])=>!m.available)
     .map(([k,m])=>(GM_LABELS[k]||k)+": indisponível ("+m.reason+")").join(" · ");
   $("gmManifest").textContent=JSON.stringify(report,null,2);
-  $("gmResult").hidden=false;gmShow();
+  $("gmResult").hidden=false;gmShow();gmButtons();
   gmMessage("Prévia gerada pelo servidor · "+manifest.size.join(" × ")+" px · revisão necessária.");
 }
 $("gmRecipe").addEventListener("input",()=>{
@@ -2838,3 +2841,32 @@ for(const side of ["Left","Right"]){
 }
 bind("gmDownloadRecipe",()=>{if(gmResult)downloadBlob(jsonBlob(gmResult.recipe),"a7-surface-recipe.json");});
 bind("gmDownloadManifest",()=>{if(gmResult)downloadBlob(jsonBlob(gmResult.manifest),"a7-surface-manifest.json");});
+
+
+bind("gmDownloadBundle",()=>gmAction(async check=>{
+  if(!gmBundleEnabled||!gmResult)return;
+  const snapshot=gmResult;
+  const expected={recipe_sha256:snapshot.manifest.recipe_sha256,
+    channels:Object.fromEntries(Object.entries(snapshot.images).map(([key,p])=>[key,p.sha256]))};
+  gmMessage("Preparando ZIP e conferindo os hashes da prévia...");
+  const v=await api("graphics-bundle",{recipe:snapshot.recipe,expected});check();
+  const m=v.manifest,p=v.archive;
+  if(m?.schema!=="A7_GRAPHICS_REVIEW_BUNDLE_V1"||m.recipe_sha256!==expected.recipe_sha256||
+     m.status!=="review_required"||m.art_approved!==false||m.training_approved!==false||
+     m.runtime_promotion!==false||p?.media_type!=="application/zip"||
+     !Number.isInteger(p.bytes)||p.bytes<=0||p.bytes>32*1024*1024||
+     !/^[0-9a-f]{64}$/.test(p.sha256)||p.name!=="a7-review-"+expected.recipe_sha256.slice(0,12)+".zip")
+    throw Error("Recibo ZIP incompatível.");
+  for(const [key,sha] of Object.entries(expected.channels))
+    if(m.files?.[key+".png"]?.sha256!==sha)throw Error("Canal diverge da prévia: "+key);
+  const blob=volumeArtifactBlob(p);
+  // Web Crypto is optional in a local non-secure browser context. The server
+  // always verifies channel hashes and the decoder always checks byte count.
+  if(globalThis.crypto?.subtle){
+    const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer()));
+    const sha=Array.from(bytes,n=>n.toString(16).padStart(2,"0")).join("");
+    check();if(sha!==p.sha256)throw Error("Hash do ZIP não corresponde ao recibo.");
+  }
+  check();downloadBlob(blob,p.name);
+  gmMessage("ZIP preparado · "+p.bytes+" bytes · revisão necessária · "+p.sha256.slice(0,12));
+}));

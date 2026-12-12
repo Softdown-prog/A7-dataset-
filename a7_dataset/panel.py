@@ -59,6 +59,10 @@ def graphics_lighting_capabilities():
     from .graphics_core.surface_lighting import capabilities
     return capabilities()
 
+def graphics_bundle_capabilities():
+    from .graphics_core.surface_bundle import capabilities
+    return capabilities()
+
 def capabilities():
     families={p:[{"family":f,"index":i} for i,(f,s) in enumerate(
         (anatomy.FAMILIES if p=="anatomy-v1" else GEOMETRY_PROFILES[p]).items()) if s=="train"] for p in PROFILES}
@@ -81,6 +85,7 @@ def capabilities():
             "graphics_core":graphics_core.capabilities(),
             "graphics_surface_passes":graphics_surface_capabilities(),
             "graphics_lighting":graphics_lighting_capabilities(),
+            "graphics_bundle":graphics_bundle_capabilities(),
             "render_passes":render_passes.capabilities(),
             "volume_render_passes":volume_pass_capabilities(),
             "volume_animation_passes":animation_pass_capabilities()}
@@ -220,6 +225,9 @@ def route(root,method,path,data=None):
             return volume_pass_preview(data)
         if path=="/api/v1/render-passes-preview":
             return render_passes.preview(data)
+        if path=="/api/v1/graphics-bundle":
+            from .graphics_core.surface_bundle import preview as bundle_preview
+            return bundle_preview(data)
         if path=="/api/v1/graphics-lighting-inspect":
             from .graphics_core.surface_lighting import inspect as lighting_inspect
             return lighting_inspect(data)

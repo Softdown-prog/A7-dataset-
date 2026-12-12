@@ -84,3 +84,5 @@ A7_GRAPHICS_SURFACES_V3 acrescenta sete padrões de pigmento determinísticos e 
 [Iluminação diagnóstica V1](GRAPHICS_LIGHTING.md): prévia CPU derivada dos mapas, luz direcional e pontual e propriedades por material. Não altera o beauty nem os contratos de superfície.
 
 O painel inclui um inspetor de superfícies/iluminação com controles de material, seleção de canais e downloads nativos. [Uso e API](GRAPHICS_LIGHTING.md#inspetor-no-painel-flask). Sem homologação de execução.
+
+[Pacote ZIP estático de revisão](GRAPHICS_BUNDLE.md): exportação verificável dos passes e iluminação pelo Studio, sem persistência ou promoção.

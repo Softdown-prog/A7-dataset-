@@ -72,3 +72,7 @@ MAP-08 parcial: endpoint de prévia relit independente com albedo/normal/height/
 ## Inspetor Flask
 
 MAP-08 parcial: seção de edição de receitas e controles de luz/material, comparação de dois canais e downloads PNG/JSON; endpoint de inspeção retorna todos os passes e lit em uma chamada. MAP-09: testes de contrato e template escritos, sem execução. ZIP, atlas, outros backends na UI e homologação pendentes.
+
+## Exportação ZIP estática
+
+MAP-08 parcial: pacote verificável A7_GRAPHICS_REVIEW_BUNDLE_V1 para superfícies Skia V1/V2/V3 e iluminação V1; preserva bytes, receitas, manifestos e hashes da prévia. MAP-09: testes escritos, não executados. [Contrato](GRAPHICS_BUNDLE.md). Atlas físico animado, exportação dos demais backends e homologação pendentes.
