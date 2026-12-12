@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Drawing Lab · A7 Dataset Forge{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="{{ url_for('asset_file', filename='drawing-lab.css') }}">
+<script src="{{ url_for('asset_file', filename='drawing-lab.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<section id="drawingLab">
+  <h2>A7 Drawing Lab · Experimental</h2>
+  <p>Estúdio separado para compor formas e revisar a arte procedural. Nenhuma prévia é publicada ou usada para treino.</p>
+  <label>Token do painel <input id="dlToken" type="password" autocomplete="off"></label>
+  <div class="studio">
+    <div>
+      <canvas id="dlCanvas" width="96" height="96" aria-label="Prévia local"></canvas>
+      <p>Prévia local instantânea; a revisão da API usa renderização CPU.</p>
+      <button id="dlSample" type="button">Exemplo: slime</button>
+      <button id="dlUndo" type="button">Desfazer</button><button id="dlRedo" type="button">Refazer</button>
+      <label>Camada <select id="dlLayer"></select></label>
+      <button id="dlAdd" type="button">Adicionar elipse</button>
+      <button id="dlHide" type="button">Mostrar / ocultar</button>
+      <button id="dlDelete" type="button">Excluir camada</button>
+      <button id="dlUp" type="button">Subir na ordem</button>
+    </div>
+    <div>
+      <label>Receita editável (JSON)<textarea id="dlScene" rows="20" spellcheck="false"></textarea></label>
+      <button id="dlApply" type="button">Aplicar edição</button>
+      <button id="dlReview" type="button">Revisar / gerar saídas na API</button>
+      <output id="dlStatus" role="status"></output>
+    </div>
+  </div>
+  <div class="studio">
+    <div><h3>PNG da API</h3><img id="dlServerImage" alt="Prévia revisada pela API" hidden></div>
+    <div><h3>TypeScript procedural</h3><textarea id="dlCode" rows="10" readonly></textarea></div>
+  </div>
+  <button id="dlJson" type="button">Baixar JSON</button>
+  <button id="dlTs" type="button" disabled>Baixar TypeScript</button>
+  <button id="dlPng" type="button" disabled>Baixar PNG</button>
+</section>
+{% endblock %}

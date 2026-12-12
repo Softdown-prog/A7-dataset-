@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from . import __version__, manager, job_queue, anatomy
+from . import __version__, manager, job_queue, anatomy, drawing_lab
 from .batch import recipe_for, digest, json_bytes
 from .commands import encode, decode
 from .geometry import PROFILES as GEOMETRY_PROFILES
@@ -145,6 +145,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/drawing-lab/preview":
+            return drawing_lab.preview(data)
         if path=="/api/v1/volume-animation-compare":
             return panel_volume.animation_compare(data)
         if path=="/api/v1/volume-animation-preview":
@@ -225,7 +227,11 @@ def create_app(root=None,token=None):
     def index():
         return render_template("index.html",version=__version__)
 
-    @app.get("/<any(app.js,style.css):filename>")
+    @app.get("/drawing-lab")
+    def drawing_lab_page():
+        return render_template("drawing_lab.html",version=__version__)
+
+    @app.get("/<any(app.js,style.css,drawing-lab.js,drawing-lab.css):filename>")
     def asset_file(filename):
         return send_from_directory(STATIC,filename)
 
