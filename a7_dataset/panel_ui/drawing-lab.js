@@ -21,7 +21,10 @@
       const g=l.gradient, st=l.stroke;
       if(l.clips!=null&&(!Array.isArray(l.clips)||l.clips.length>4||!l.clips.every(c=>exact(c,["id","mode"])&&typeof c.id==="string"&&/^[a-zA-Z0-9_-]{1,48}$/.test(c.id)&&c.id!==l.id&&["intersect","subtract"].includes(c.mode))))throw Error("Recorte inválido.");
       if(g!=null){
-        if(!exact(g,["start","end","stops"])||!pair(g.start)||!pair(g.end)||Math.hypot(g.end[0]-g.start[0],g.end[1]-g.start[1])<0.001||!Array.isArray(g.stops)||g.stops.length<2||g.stops.length>16||!g.stops.every((s,i)=>exact(s,["offset","color"])&&n(s.offset)&&color(s.color)&&(!i||s.offset>g.stops[i-1].offset))||g.stops[0].offset!==0||g.stops.at(-1).offset!==1)throw Error("Gradiente inválido.");
+        const linear=exact(g,["start","end","stops"])&&pair(g.start)&&pair(g.end)&&Math.hypot(g.end[0]-g.start[0],g.end[1]-g.start[1])>=0.001;
+        const radial=exact(g,["center","radius","stops"])&&pair(g.center)&&n(g.radius)&&g.radius>=0.001&&g.radius<=1024;
+        const stopOK=(s,i)=>(exact(s,["offset","color"])||exact(s,["offset","color","alpha"]))&&n(s.offset)&&color(s.color)&&(!Object.hasOwn(s,"alpha")||(n(s.alpha)&&s.alpha>=0&&s.alpha<=1))&&(!i||s.offset>g.stops[i-1].offset);
+        if(!(linear||radial)||!Array.isArray(g.stops)||g.stops.length<2||g.stops.length>16||!g.stops.every(stopOK)||g.stops[0].offset!==0||g.stops.at(-1).offset!==1)throw Error("Gradiente inválido.");
       }
       if(st!=null&&(!exact(st,["color","width"])||!color(st.color)||!n(st.width)||st.width<1/3||st.width>64))throw Error("Contorno inválido.");
       if(l.kind==="rect"||l.kind==="ellipse"){
@@ -57,8 +60,12 @@
       }
       ctx.beginPath();appendShape(l);
       if(l.gradient!=null){
-        const g=ctx.createLinearGradient(...l.gradient.start,...l.gradient.end);
-        for(const s of l.gradient.stops)g.addColorStop(s.offset,s.color);
+        const spec=l.gradient;
+        const g=spec.center?ctx.createRadialGradient(...spec.center,0,...spec.center,spec.radius):ctx.createLinearGradient(...spec.start,...spec.end);
+        for(const s of spec.stops){
+          const rgb=[1,3,5].map(i=>parseInt(s.color.slice(i,i+2),16));
+          g.addColorStop(s.offset,Object.hasOwn(s,"alpha")?"rgba("+rgb.join(",") + ","+s.alpha+")":s.color);
+        }
         ctx.fillStyle=g;
       }
       ctx.fill();

@@ -74,8 +74,12 @@ def apply(scene,op):
             l["start"]=point(l["start"])
             l["segments"]=[point(v[:2])+point(v[2:4])+point(v[4:]) for v in l["segments"]]
         if l.get("gradient") is not None:
-            for key in ("start","end"):
-                l["gradient"][key]=point(l["gradient"][key])
+            if "center" in l["gradient"]:
+                l["gradient"]["center"]=point(l["gradient"]["center"])
+                l["gradient"]["radius"]=round(l["gradient"]["radius"]*scale,9)
+            else:
+                for key in ("start","end"):
+                    l["gradient"][key]=point(l["gradient"][key])
         if l.get("stroke") is not None:
             l["stroke"]["width"]=round(l["stroke"]["width"]*scale,9)
         return l

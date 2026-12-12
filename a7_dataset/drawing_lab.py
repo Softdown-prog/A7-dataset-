@@ -37,20 +37,29 @@ def rgb(value):
 def validate_style(layer):
     gradient = layer.get("gradient")
     if gradient is not None:
-        if not isinstance(gradient,dict) or set(gradient)!={"start","end","stops"}:
-            raise ValueError("invalid linear gradient")
-        a,b=pair(gradient["start"]),pair(gradient["end"])
-        if math.hypot(b[0]-a[0],b[1]-a[1]) < 0.001:
-            raise ValueError("gradient endpoints too close")
+        if not isinstance(gradient,dict):
+            raise ValueError("invalid gradient")
+        if set(gradient)=={"start","end","stops"}:
+            a,b=pair(gradient["start"]),pair(gradient["end"])
+            if math.hypot(b[0]-a[0],b[1]-a[1]) < 0.001:
+                raise ValueError("gradient endpoints too close")
+        elif set(gradient)=={"center","radius","stops"}:
+            pair(gradient["center"])
+            if not 0.001<=number(gradient["radius"])<=1024:
+                raise ValueError("invalid radial gradient radius")
+        else:
+            raise ValueError("invalid gradient fields")
         stops=gradient["stops"]
         if not isinstance(stops,list) or not 2<=len(stops)<=16:
             raise ValueError("expected 2 to 16 gradient stops")
         offsets=[]
         for stop in stops:
-            if not isinstance(stop,dict) or set(stop)!={"offset","color"}:
+            if not isinstance(stop,dict) or set(stop) not in ({"offset","color"},{"offset","color","alpha"}):
                 raise ValueError("invalid gradient stop")
             offsets.append(number(stop["offset"]))
             rgb(stop["color"])
+            if not 0<=number(stop.get("alpha",1))<=1:
+                raise ValueError("invalid gradient stop alpha")
         if offsets[0]!=0 or offsets[-1]!=1 or any(a>=b for a,b in zip(offsets,offsets[1:])):
             raise ValueError("gradient stops must increase from 0 to 1")
     stroke=layer.get("stroke")
@@ -151,7 +160,7 @@ def outline(layer):
 
 
 def styled_fill(size, points, layer, scale):
-    """Rasterize a scene-space linear gradient clipped to the existing silhouette."""
+    """Rasterize linear or concentric radial RGBA gradients in scene space."""
     gradient=layer["gradient"]
     mask=Image.new("L",size)
     ImageDraw.Draw(mask).polygon(points,fill=round(layer["opacity"]*255))
@@ -160,18 +169,23 @@ def styled_fill(size, points, layer, scale):
     if not bounds:
         return overlay
     x0,y0,x1,y1=bounds
-    (ax,ay),(bx,by)=gradient["start"],gradient["end"]
-    dx,dy=bx-ax,by-ay
     x=(np.arange(x0,x1,dtype=np.float64)+0.5)/scale
     y=(np.arange(y0,y1,dtype=np.float64)+0.5)/scale
-    t=np.clip(((x[None,:]-ax)*dx+(y[:,None]-ay)*dy)/(dx*dx+dy*dy),0,1)
+    if "center" in gradient:
+        cx,cy=gradient["center"]
+        t=np.clip(np.hypot(x[None,:]-cx,y[:,None]-cy)/gradient["radius"],0,1)
+    else:
+        (ax,ay),(bx,by)=gradient["start"],gradient["end"]
+        dx,dy=bx-ax,by-ay
+        t=np.clip(((x[None,:]-ax)*dx+(y[:,None]-ay)*dy)/(dx*dx+dy*dy),0,1)
     stops=gradient["stops"]
     offsets=[s["offset"] for s in stops]
     colors=[rgb(s["color"]) for s in stops]
     pixels=np.empty((y1-y0,x1-x0,4),dtype=np.uint8)
     for channel in range(3):
         pixels[:,:,channel]=np.rint(np.interp(t,offsets,[c[channel] for c in colors])).astype(np.uint8)
-    pixels[:,:,3]=np.asarray(mask.crop(bounds))
+    stop_alpha=np.interp(t,offsets,[s.get("alpha",1) for s in stops])
+    pixels[:,:,3]=np.rint(np.asarray(mask.crop(bounds))*stop_alpha).astype(np.uint8)
     overlay.paste(Image.fromarray(pixels), (x0,y0))
     return overlay
 
@@ -252,10 +266,18 @@ def preview(data):
         append_path(lines,pts)
         lines.append("    ctx.globalAlpha = %s;" % layer["opacity"])
         if gradient is not None:
-            args=gradient["start"]+gradient["end"]
-            lines.append("    { const gradient = ctx.createLinearGradient(%s);" % ", ".join(map(str,args)))
+            if "center" in gradient:
+                args=[*gradient["center"],0,*gradient["center"],gradient["radius"]]
+                method="createRadialGradient"
+            else:
+                args=gradient["start"]+gradient["end"]
+                method="createLinearGradient"
+            lines.append("    { const gradient = ctx.%s(%s);" % (method,", ".join(map(str,args))))
             for stop in gradient["stops"]:
-                lines.append("      gradient.addColorStop(%s, %s);" % (stop["offset"],json.dumps(stop["color"])))
+                color=stop["color"]
+                if "alpha" in stop:
+                    color="rgba(%s, %s, %s, %s)" % (*rgb(color),stop["alpha"])
+                lines.append("      gradient.addColorStop(%s, %s);" % (stop["offset"],json.dumps(color)))
             lines.extend(["      ctx.fillStyle = gradient;", "      ctx.fill(); }"])
         else:
             lines.extend(["    ctx.fillStyle = %s;" % json.dumps(layer["fill"]), "    ctx.fill();"])

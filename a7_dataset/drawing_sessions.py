@@ -137,7 +137,9 @@ def summary(root, ident):
     return {"schema":"A7_DRAWING_WORKSPACE_SUMMARY_V1", "id":ident, "revision":rev,
             "width":scene["width"], "height":scene["height"],
             "layers":[{**{k:l[k] for k in ("id","kind","fill","opacity","visible")},
-                       "has_gradient":l.get("gradient") is not None, "has_stroke":l.get("stroke") is not None, "group":l.get("group"), "clips":l.get("clips") or []} for l in scene["layers"]],
+                       "has_gradient":l.get("gradient") is not None,
+                       "gradient_kind":("radial" if "center" in l["gradient"] else "linear") if l.get("gradient") is not None else None,
+                       "has_gradient_alpha":any(s.get("alpha",1)!=1 for s in (l.get("gradient") or {}).get("stops",[])), "has_stroke":l.get("stroke") is not None, "group":l.get("group"), "clips":l.get("clips") or []} for l in scene["layers"]],
             "resume_note":note, "art_approved":False, "training_approved":False}
 
 
