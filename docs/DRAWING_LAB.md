@@ -12,7 +12,7 @@ Ordem do fundo para frente. Coordenadas X direita, Y baixo. Limites locais do pr
 
 Resposta: cena, hash, PNG RGBA base64 com SHA-256, função TypeScript drawAsset(ctx), flags de revisão. O servidor e o TS usam a mesma aproximação poligonal; antialias e composição podem variar por renderizador. O Canvas de edição usa curvas nativas. Não alegar paridade pixel a pixel. O TS não depende de Paper.js nem de Phaser e pode ser usado com um contexto Canvas 2D.
 
-A edição local continua volátil, com desfazer/refazer e exportação JSON explícita. A API de preview continua stateless. Sessões compartilhadas são opcionais e persistentes, conforme abaixo. Integração MCP, exportação de histórico para corpus, gradientes, máscaras e Paper.js permanecem pendentes. Não aprova arte, não cria datasets, não inicia treino, não modifica VPS.
+A edição local continua volátil, com desfazer/refazer e exportação JSON explícita. A API de preview continua stateless. Sessões compartilhadas são opcionais e persistentes, conforme abaixo. Integração MCP, exportação de histórico para corpus, máscaras e Paper.js permanecem pendentes. Não aprova arte, não cria datasets, não inicia treino, não modifica VPS.
 
 ## Validação
 python -m unittest tests.test_drawing_lab (ou discover -s tests -p test_drawing_lab.py).
@@ -47,3 +47,6 @@ Cada escrita guarda a cena integral imutável com SHA-256, na mesma transação 
 - POST /api/v1/drawing-lab/restore: {"id":"orc-001","expected_revision":7,"source_revision":3,"note":"Voltei à capa original; próximo: mãos"}. Cria revisão 8 com a cena da 3, sem alterar as demais. Nota explícita, validação de integridade e controle concorrente; 409 para revisão atual divergente.
 
 O snapshot é JSON, não PNG nem TypeScript duplicado. Não há expurgo automático; acompanhar espaço em disco e incluir o banco em backup consistente SQLite. Não implica aprovação artística nem exportação para treino. Interface de seleção de versões e homologação na VPS ainda pendentes.
+
+## Estilo de camada (etapa 5)
+Campos opcionais e retrocompatíveis: gradient {"start":[0,0],"end":[0,96],"stops":[{"offset":0,"color":"#ffee99"},{"offset":1,"color":"#553322"}]} e stroke {"color":"#222222","width":1.5}. Coordenadas do gradiente em pixels da cena; 2–16 paradas crescentes, extremos 0 e 1. Contorno centrado com junções arredondadas, largura entre 1/3 e 64 px. null desativa o efeito. A operação update pode incluir esses campos mesmo quando ausentes anteriormente. O resumo indica presença de cada efeito; a geometria continua consultável individualmente. Renderização CPU recorta gradientes à forma; exportação TypeScript usa CanvasGradient e stroke. Sem promessa de igualdade raster entre Pillow e Canvas. Gradiente permite iluminação pintada, não simulação física ou sombra projetada. Campos antigos continuam válidos. Edição pelo JSON e pela API; controles visuais específicos, máscaras e transformações ainda pendentes.

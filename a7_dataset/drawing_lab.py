@@ -6,12 +6,14 @@ import json
 import math
 import re
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 SCHEMA = "A7_DRAWING_LAB_SCENE_V1"
 MAX_LAYERS = 128
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 ID = re.compile(r"[a-zA-Z0-9_-]{1,48}")
+STYLE_FIELDS = {"gradient", "stroke"}
 
 
 def number(v):
@@ -24,6 +26,40 @@ def pair(v):
     if not isinstance(v, list) or len(v) != 2:
         raise ValueError("expected coordinate pair")
     return [number(x) for x in v]
+
+
+def rgb(value):
+    if not isinstance(value, str) or not COLOR.fullmatch(value):
+        raise ValueError("color must be #RRGGBB")
+    return tuple(int(value[i:i+2],16) for i in (1,3,5))
+
+
+def validate_style(layer):
+    gradient = layer.get("gradient")
+    if gradient is not None:
+        if not isinstance(gradient,dict) or set(gradient)!={"start","end","stops"}:
+            raise ValueError("invalid linear gradient")
+        a,b=pair(gradient["start"]),pair(gradient["end"])
+        if math.hypot(b[0]-a[0],b[1]-a[1]) < 0.001:
+            raise ValueError("gradient endpoints too close")
+        stops=gradient["stops"]
+        if not isinstance(stops,list) or not 2<=len(stops)<=16:
+            raise ValueError("expected 2 to 16 gradient stops")
+        offsets=[]
+        for stop in stops:
+            if not isinstance(stop,dict) or set(stop)!={"offset","color"}:
+                raise ValueError("invalid gradient stop")
+            offsets.append(number(stop["offset"]))
+            rgb(stop["color"])
+        if offsets[0]!=0 or offsets[-1]!=1 or any(a>=b for a,b in zip(offsets,offsets[1:])):
+            raise ValueError("gradient stops must increase from 0 to 1")
+    stroke=layer.get("stroke")
+    if stroke is not None:
+        if not isinstance(stroke,dict) or set(stroke)!={"color","width"}:
+            raise ValueError("invalid stroke")
+        rgb(stroke["color"])
+        if not 1/3<=number(stroke["width"])<=64:
+            raise ValueError("stroke width outside 1/3 to 64 pixels")
 
 
 def validate(scene):
@@ -41,7 +77,7 @@ def validate(scene):
             raise ValueError("invalid layer")
         kind = layer.get("kind")
         fields = {"rect": {"box"}, "ellipse": {"box"}, "polygon": {"points"}, "bezier": {"start", "segments"}}
-        if kind not in fields or set(layer) != {"id", "kind", "fill", "opacity", "visible"} | fields[kind]:
+        if not isinstance(kind,str) or kind not in fields or set(layer)-STYLE_FIELDS != {"id", "kind", "fill", "opacity", "visible"} | fields[kind]:
             raise ValueError("invalid layer fields")
         ident = layer["id"]
         if not isinstance(ident, str) or not ID.fullmatch(ident) or ident in ids:
@@ -51,6 +87,7 @@ def validate(scene):
             raise ValueError("fill must be #RRGGBB")
         if type(layer["visible"]) is not bool or not 0 <= number(layer["opacity"]) <= 1:
             raise ValueError("invalid layer appearance")
+        validate_style(layer)
         if kind in ("rect", "ellipse"):
             box = layer["box"]
             if not isinstance(box, list) or len(box) != 4:
@@ -99,6 +136,32 @@ def outline(layer):
     return pts
 
 
+def styled_fill(size, points, layer, scale):
+    """Rasterize a scene-space linear gradient clipped to the existing silhouette."""
+    gradient=layer["gradient"]
+    mask=Image.new("L",size)
+    ImageDraw.Draw(mask).polygon(points,fill=round(layer["opacity"]*255))
+    overlay=Image.new("RGBA",size)
+    bounds=mask.getbbox()
+    if not bounds:
+        return overlay
+    x0,y0,x1,y1=bounds
+    (ax,ay),(bx,by)=gradient["start"],gradient["end"]
+    dx,dy=bx-ax,by-ay
+    x=(np.arange(x0,x1,dtype=np.float64)+0.5)/scale
+    y=(np.arange(y0,y1,dtype=np.float64)+0.5)/scale
+    t=np.clip(((x[None,:]-ax)*dx+(y[:,None]-ay)*dy)/(dx*dx+dy*dy),0,1)
+    stops=gradient["stops"]
+    offsets=[s["offset"] for s in stops]
+    colors=[rgb(s["color"]) for s in stops]
+    pixels=np.empty((y1-y0,x1-x0,4),dtype=np.uint8)
+    for channel in range(3):
+        pixels[:,:,channel]=np.rint(np.interp(t,offsets,[c[channel] for c in colors])).astype(np.uint8)
+    pixels[:,:,3]=np.asarray(mask.crop(bounds))
+    overlay.paste(Image.fromarray(pixels), (x0,y0))
+    return overlay
+
+
 def preview(data):
     if not isinstance(data, dict) or set(data) != {"scene"}:
         raise ValueError("expected scene object")
@@ -115,14 +178,41 @@ def preview(data):
         pts=outline(layer)
         # Transparent layer, then source-over composition.
         rgba=tuple(int(layer["fill"][i:i+2],16) for i in (1,3,5))+(round(layer["opacity"]*255),)
-        overlay=Image.new("RGBA",canvas.size)
-        ImageDraw.Draw(overlay).polygon([(round(x*scale),round(y*scale)) for x,y in pts],fill=rgba)
+        points=[(round(x*scale),round(y*scale)) for x,y in pts]
+        gradient=layer.get("gradient")
+        stroke=layer.get("stroke")
+        if gradient is not None:
+            overlay=styled_fill(canvas.size,points,layer,scale)
+        else:
+            overlay=Image.new("RGBA",canvas.size)
+            ImageDraw.Draw(overlay).polygon(points,fill=rgba)
         canvas.alpha_composite(overlay)
+        if stroke is not None:
+            overlay=Image.new("RGBA",canvas.size)
+            width=max(1,round(stroke["width"]*scale))
+            ink=rgb(stroke["color"])+(rgba[3],)
+            draw=ImageDraw.Draw(overlay)
+            draw.line(points+[points[0]],fill=ink,width=width,joint="curve")
+            radius=(width-1)/2
+            for x,y in points:
+                draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=ink)
+            canvas.alpha_composite(overlay)
         lines.extend(["    ctx.beginPath();",
                       "    ctx.moveTo(%s, %s);" % tuple(pts[0])])
         lines.extend("    ctx.lineTo(%s, %s);" % tuple(pt) for pt in pts[1:])
-        lines.extend(["    ctx.closePath();", "    ctx.globalAlpha = %s;" % layer["opacity"],
-                      "    ctx.fillStyle = %s;" % json.dumps(layer["fill"]), "    ctx.fill();"])
+        lines.extend(["    ctx.closePath();", "    ctx.globalAlpha = %s;" % layer["opacity"]])
+        if gradient is not None:
+            args=gradient["start"]+gradient["end"]
+            lines.append("    { const gradient = ctx.createLinearGradient(%s);" % ", ".join(map(str,args)))
+            for stop in gradient["stops"]:
+                lines.append("      gradient.addColorStop(%s, %s);" % (stop["offset"],json.dumps(stop["color"])))
+            lines.extend(["      ctx.fillStyle = gradient;", "      ctx.fill(); }"])
+        else:
+            lines.extend(["    ctx.fillStyle = %s;" % json.dumps(layer["fill"]), "    ctx.fill();"])
+        if stroke is not None:
+            lines.extend(["    ctx.setLineDash([]);", '    ctx.lineJoin = "round";',
+                          "    ctx.lineWidth = %s;" % stroke["width"],
+                          "    ctx.strokeStyle = %s;" % json.dumps(stroke["color"]), "    ctx.stroke();"])
     lines.extend(["  } finally { ctx.restore(); }","}",""])
     output=io.BytesIO()
     canvas.resize((w,h),Image.Resampling.LANCZOS).save(output,format="PNG")

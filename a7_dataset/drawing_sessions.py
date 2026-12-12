@@ -136,7 +136,8 @@ def summary(root, ident):
                 note = {"revision": entry[0], "text": entry[1], "current": entry[0] == rev}
     return {"schema":"A7_DRAWING_WORKSPACE_SUMMARY_V1", "id":ident, "revision":rev,
             "width":scene["width"], "height":scene["height"],
-            "layers":[{k:l[k] for k in ("id","kind","fill","opacity","visible")} for l in scene["layers"]],
+            "layers":[{**{k:l[k] for k in ("id","kind","fill","opacity","visible")},
+                       "has_gradient":l.get("gradient") is not None, "has_stroke":l.get("stroke") is not None} for l in scene["layers"]],
             "resume_note":note, "art_approved":False, "training_approved":False}
 
 
@@ -185,7 +186,7 @@ def _apply(scene, op):
             raise ValueError("layer not found")
         if kind == "update":
             changes = op["changes"]
-            if not isinstance(changes,dict) or not changes or not set(changes) <= (set(layers[index])-{"id","kind"}):
+            if not isinstance(changes,dict) or not changes or not set(changes) <= ((set(layers[index])-{"id","kind"}) | drawing_lab.STYLE_FIELDS):
                 raise ValueError("invalid layer changes; identity and kind are immutable")
             layers[index] = {**layers[index],**changes}
         elif kind == "remove":

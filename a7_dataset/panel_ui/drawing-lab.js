@@ -15,6 +15,13 @@
     for(const l of s.layers){
       if(!l||typeof l.id!=="string"||!/^[a-zA-Z0-9_-]{1,48}$/.test(l.id)||ids.has(l.id)||typeof l.fill!=="string"||!/^#[0-9a-fA-F]{6}$/.test(l.fill)||!n(l.opacity)||l.opacity<0||l.opacity>1||typeof l.visible!=="boolean")throw Error("Camada inválida.");
       ids.add(l.id);
+      const color=v=>typeof v==="string"&&/^#[0-9a-fA-F]{6}$/.test(v);
+      const exact=(v,keys)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+      const g=l.gradient, st=l.stroke;
+      if(g!=null){
+        if(!exact(g,["start","end","stops"])||!pair(g.start)||!pair(g.end)||Math.hypot(g.end[0]-g.start[0],g.end[1]-g.start[1])<0.001||!Array.isArray(g.stops)||g.stops.length<2||g.stops.length>16||!g.stops.every((s,i)=>exact(s,["offset","color"])&&n(s.offset)&&color(s.color)&&(!i||s.offset>g.stops[i-1].offset))||g.stops[0].offset!==0||g.stops.at(-1).offset!==1)throw Error("Gradiente inválido.");
+      }
+      if(st!=null&&(!exact(st,["color","width"])||!color(st.color)||!n(st.width)||st.width<1/3||st.width>64))throw Error("Contorno inválido.");
       if(l.kind==="rect"||l.kind==="ellipse"){
         if(!Array.isArray(l.box)||l.box.length!==4||!l.box.every(n)||l.box[2]<=0||l.box[3]<=0)throw Error("Dimensões inválidas.");
       }else if(l.kind==="polygon"){
@@ -36,7 +43,15 @@
       else if(l.kind==="ellipse"){const [x,y,w,h]=l.box;ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);}
       else if(l.kind==="polygon"){ctx.moveTo(...l.points[0]);for(const p of l.points.slice(1))ctx.lineTo(...p);}
       else{ctx.moveTo(...l.start);for(const s of l.segments)ctx.bezierCurveTo(...s);}
-      ctx.closePath();ctx.fill();ctx.restore();
+      ctx.closePath();
+      if(l.gradient!=null){
+        const g=ctx.createLinearGradient(...l.gradient.start,...l.gradient.end);
+        for(const s of l.gradient.stops)g.addColorStop(s.offset,s.color);
+        ctx.fillStyle=g;
+      }
+      ctx.fill();
+      if(l.stroke!=null){ctx.setLineDash([]);ctx.lineJoin="round";ctx.lineWidth=l.stroke.width;ctx.strokeStyle=l.stroke.color;ctx.stroke();}
+      ctx.restore();
     }
     sceneField.value=JSON.stringify(scene,null,2);
     const select=el("dlLayer"),old=select.value;
