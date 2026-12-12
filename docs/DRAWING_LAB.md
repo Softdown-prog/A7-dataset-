@@ -94,3 +94,13 @@ Operação transform, direta ou pelo job apply_operations:
 ```
 
 Alternativa target {"ids":["cape","cape_trim"]}. Seleção deve existir e não conter IDs duplicados. Transformação de similaridade: rotação em graus no sentido horário visual (Y baixo), escala uniforme positiva 0,05–20 e deslocamento após rotação/escala em torno do pivô. Gradiente acompanha a geometria e largura do contorno escala junto. Retângulo rotacionado vira polígono, elipse rotacionada vira Bézier cúbica aproximada; IDs, grupos, pintura e ordem são preservados. Transformação grava geometria final, sem matriz acumulada. Não é deformação esquelética, escala não uniforme ou relighting. Limites existentes de coordenadas, contornos e cenas são validados antes de aceitar; nenhuma alteração parcial. Revisões anteriores recuperáveis. Edição JSON/API, sem controles gráficos de grupo nesta etapa. Efeitos permanecem reservados.
+
+## Máscaras geométricas e recortes (etapa 10)
+
+Campo opcional clips (lista de até quatro referências {id,mode}, null ou [] desativa). Modos intersect (mantém interior) e subtract (retira interior), aplicados sequencialmente ao preenchimento e contorno da camada alvo. A geometria da fonte é usada mesmo oculta; cor, opacidade, recortes próprios e ordem da fonte não entram no cálculo. Não é grafo recursivo: referências a outras máscaras não são avaliadas, e autorreferência ou ID inexistente são rejeitados. A fonte pode ser retângulo, elipse, polígono ou Bézier. Usar contornos simples sem auto-interseção para reduzir divergências raster. Exemplo de edição direta ou via job apply_operations:
+
+```json
+{"op":"update","id":"cape_pattern","changes":{"clips":[{"id":"cape_shape","mode":"intersect"},{"id":"cape_hole","mode":"subtract"}]}}
+```
+
+Criar primeiro as fontes; para remover uma fonte, retirar antes todas as referências. Mover um grupo que contenha alvo e fonte mantém o encaixe; mover apenas um deles altera deliberadamente a relação de recorte. O resumo expõe IDs/modos sem geometria. Pillow compõe máscara binária em supersampling; Canvas e TS usam clip evenodd com save/restore por camada. Não apaga camadas inferiores, não altera a geometria, não é booleano vetorial nem máscara de alpha variável. Diferenças de antialias/curvas entre renderizadores permanecem possíveis. Sem controles gráficos específicos nesta etapa. Efeitos dinâmicos continuam reservados; testes e homologação pendentes.

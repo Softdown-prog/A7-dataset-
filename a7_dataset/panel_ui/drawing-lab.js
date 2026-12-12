@@ -19,6 +19,7 @@
       const color=v=>typeof v==="string"&&/^#[0-9a-fA-F]{6}$/.test(v);
       const exact=(v,keys)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
       const g=l.gradient, st=l.stroke;
+      if(l.clips!=null&&(!Array.isArray(l.clips)||l.clips.length>4||!l.clips.every(c=>exact(c,["id","mode"])&&typeof c.id==="string"&&/^[a-zA-Z0-9_-]{1,48}$/.test(c.id)&&c.id!==l.id&&["intersect","subtract"].includes(c.mode))))throw Error("Recorte inválido.");
       if(g!=null){
         if(!exact(g,["start","end","stops"])||!pair(g.start)||!pair(g.end)||Math.hypot(g.end[0]-g.start[0],g.end[1]-g.start[1])<0.001||!Array.isArray(g.stops)||g.stops.length<2||g.stops.length>16||!g.stops.every((s,i)=>exact(s,["offset","color"])&&n(s.offset)&&color(s.color)&&(!i||s.offset>g.stops[i-1].offset))||g.stops[0].offset!==0||g.stops.at(-1).offset!==1)throw Error("Gradiente inválido.");
       }
@@ -31,20 +32,30 @@
         if(!pair(l.start)||!Array.isArray(l.segments)||!l.segments.length||l.segments.length>16||!l.segments.every(p=>Array.isArray(p)&&p.length===6&&p.every(n)))throw Error("Curva inválida.");
       }else throw Error("Forma desconhecida.");
     }
+    for(const l of s.layers)for(const c of l.clips||[])if(!ids.has(c.id))throw Error("Camada de máscara inexistente.");
   }
   function invalidate(){
     revision++;result=null;el("dlCode").value="";el("dlServerImage").hidden=true;el("dlServerImage").removeAttribute("src");el("dlTs").disabled=true;el("dlPng").disabled=true;
   }
+  function appendShape(l){
+    if(l.kind==="rect")ctx.rect(...l.box);
+    else if(l.kind==="ellipse"){const [x,y,w,h]=l.box;ctx.moveTo(x+w,y+h/2);ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);}
+    else if(l.kind==="polygon"){ctx.moveTo(...l.points[0]);for(const p of l.points.slice(1))ctx.lineTo(...p);}
+    else{ctx.moveTo(...l.start);for(const s of l.segments)ctx.bezierCurveTo(...s);}
+    ctx.closePath();
+  }
   function render(){
     canvas.width=scene.width;canvas.height=scene.height;
+    const byId=new Map(scene.layers.map(l=>[l.id,l]));
     for(const l of scene.layers){
       if(!l.visible||!l.opacity)continue;
-      ctx.save();ctx.globalAlpha=l.opacity;ctx.fillStyle=l.fill;ctx.beginPath();
-      if(l.kind==="rect")ctx.rect(...l.box);
-      else if(l.kind==="ellipse"){const [x,y,w,h]=l.box;ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);}
-      else if(l.kind==="polygon"){ctx.moveTo(...l.points[0]);for(const p of l.points.slice(1))ctx.lineTo(...p);}
-      else{ctx.moveTo(...l.start);for(const s of l.segments)ctx.bezierCurveTo(...s);}
-      ctx.closePath();
+      ctx.save();ctx.globalAlpha=l.opacity;ctx.fillStyle=l.fill;
+      for(const clip of l.clips||[]){
+        ctx.beginPath();
+        if(clip.mode==="subtract")ctx.rect(-4096,-4096,8192,8192);
+        appendShape(byId.get(clip.id));ctx.clip("evenodd");
+      }
+      ctx.beginPath();appendShape(l);
       if(l.gradient!=null){
         const g=ctx.createLinearGradient(...l.gradient.start,...l.gradient.end);
         for(const s of l.gradient.stops)g.addColorStop(s.offset,s.color);

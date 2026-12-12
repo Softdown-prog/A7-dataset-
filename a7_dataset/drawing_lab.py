@@ -7,13 +7,13 @@ import math
 import re
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageChops
 
 SCHEMA = "A7_DRAWING_LAB_SCENE_V1"
 MAX_LAYERS = 128
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 ID = re.compile(r"[a-zA-Z0-9_-]{1,48}")
-STYLE_FIELDS = {"gradient", "stroke", "group"}
+STYLE_FIELDS = {"gradient", "stroke", "group", "clips"}
 
 
 def number(v):
@@ -90,6 +90,13 @@ def validate(scene):
         group=layer.get("group")
         if group is not None and (not isinstance(group,str) or not ID.fullmatch(group)):
             raise ValueError("invalid group id")
+        clips=layer.get("clips")
+        if clips is not None:
+            if not isinstance(clips,list) or len(clips)>4:
+                raise ValueError("expected up to four clip references")
+            for clip in clips:
+                if not isinstance(clip,dict) or set(clip)!={"id","mode"} or not isinstance(clip["id"],str) or not ID.fullmatch(clip["id"]) or clip["id"]==ident or clip["mode"] not in ("intersect","subtract"):
+                    raise ValueError("invalid clip reference")
         validate_style(layer)
         if kind in ("rect", "ellipse"):
             box = layer["box"]
@@ -114,6 +121,10 @@ def validate(scene):
                     raise ValueError("expected cubic control and end coordinates")
                 for value in segment:
                     number(value)
+    for layer in layers:
+        for clip in layer.get("clips") or []:
+            if clip["id"] not in ids:
+                raise ValueError("clip source not found")
     return scene
 
 
@@ -165,6 +176,31 @@ def styled_fill(size, points, layer, scale):
     return overlay
 
 
+def clip_mask(size, clips, by_id, scale):
+    """Geometry-only masks; references do not evaluate other layer styles."""
+    mask=Image.new("L",size,255)
+    for clip in clips:
+        shape=Image.new("L",size)
+        pts=[(round(x*scale),round(y*scale)) for x,y in outline(by_id[clip["id"]])]
+        ImageDraw.Draw(shape).polygon(pts,fill=255)
+        if clip["mode"]=="subtract":
+            shape=ImageChops.invert(shape)
+        mask=ImageChops.multiply(mask,shape)
+    return mask
+
+
+def composite(canvas, overlay, mask):
+    if mask is not None:
+        overlay.putalpha(ImageChops.multiply(overlay.getchannel("A"),mask))
+    canvas.alpha_composite(overlay)
+
+
+def append_path(lines, pts):
+    lines.append("    ctx.moveTo(%s, %s);" % tuple(pts[0]))
+    lines.extend("    ctx.lineTo(%s, %s);" % tuple(pt) for pt in pts[1:])
+    lines.append("    ctx.closePath();")
+
+
 def preview(data):
     if not isinstance(data, dict) or set(data) != {"scene"}:
         raise ValueError("expected scene object")
@@ -175,10 +211,13 @@ def preview(data):
     lines=["// A7 Drawing Lab: generated procedural Canvas 2D asset.",
            "export function drawAsset(ctx: CanvasRenderingContext2D): void {",
            "  ctx.save();", "  try {", '    ctx.globalCompositeOperation = "source-over";']
+    by_id={l["id"]:l for l in scene["layers"]}
     for layer in scene["layers"]:
         if not layer["visible"] or not layer["opacity"]:
             continue
         pts=outline(layer)
+        clips=layer.get("clips") or []
+        mask=clip_mask(canvas.size,clips,by_id,scale) if clips else None
         # Transparent layer, then source-over composition.
         rgba=tuple(int(layer["fill"][i:i+2],16) for i in (1,3,5))+(round(layer["opacity"]*255),)
         points=[(round(x*scale),round(y*scale)) for x,y in pts]
@@ -189,7 +228,7 @@ def preview(data):
         else:
             overlay=Image.new("RGBA",canvas.size)
             ImageDraw.Draw(overlay).polygon(points,fill=rgba)
-        canvas.alpha_composite(overlay)
+        composite(canvas,overlay,mask)
         if stroke is not None:
             overlay=Image.new("RGBA",canvas.size)
             width=max(1,round(stroke["width"]*scale))
@@ -199,11 +238,19 @@ def preview(data):
             radius=(width-1)/2
             for x,y in points:
                 draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=ink)
-            canvas.alpha_composite(overlay)
-        lines.extend(["    ctx.beginPath();",
-                      "    ctx.moveTo(%s, %s);" % tuple(pts[0])])
-        lines.extend("    ctx.lineTo(%s, %s);" % tuple(pt) for pt in pts[1:])
-        lines.extend(["    ctx.closePath();", "    ctx.globalAlpha = %s;" % layer["opacity"]])
+            composite(canvas,overlay,mask)
+        if clips:
+            lines.extend(["    ctx.save();","    try {"])
+            for clip in clips:
+                lines.append("    ctx.beginPath();")
+                if clip["mode"]=="subtract":
+                    # All allowed shape coordinates and strokes fit this outer path.
+                    lines.append("    ctx.rect(-4096, -4096, 8192, 8192);")
+                append_path(lines,outline(by_id[clip["id"]]))
+                lines.append('    ctx.clip("evenodd");')
+        lines.append("    ctx.beginPath();")
+        append_path(lines,pts)
+        lines.append("    ctx.globalAlpha = %s;" % layer["opacity"])
         if gradient is not None:
             args=gradient["start"]+gradient["end"]
             lines.append("    { const gradient = ctx.createLinearGradient(%s);" % ", ".join(map(str,args)))
@@ -216,6 +263,8 @@ def preview(data):
             lines.extend(["    ctx.setLineDash([]);", '    ctx.lineJoin = "round";',
                           "    ctx.lineWidth = %s;" % stroke["width"],
                           "    ctx.strokeStyle = %s;" % json.dumps(stroke["color"]), "    ctx.stroke();"])
+        if clips:
+            lines.append("    } finally { ctx.restore(); }")
     lines.extend(["  } finally { ctx.restore(); }","}",""])
     output=io.BytesIO()
     canvas.resize((w,h),Image.Resampling.LANCZOS).save(output,format="PNG")
