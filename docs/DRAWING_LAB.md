@@ -169,3 +169,14 @@ Exemplo de receita:
 ```
 
 A origem e o fim do eixo devem ser distintos; distância entre eles de pelo menos o maior raio e no máximo 1024 px. Controle intermediário deve projetar entre 10% e 90% da corda; raio 1–128 px; curvatura máxima vezes raio deve ser menor que 0,8 para evitar dobras locais. A geometria de referência é fornecida explicitamente pela IA, não inferida da silhueta. Não é UV 3D, não cria a forma base, não cobre automaticamente as tampas, não garante cobertura integral nem ausência de interseções globais. Detalhes podem ser ocultados pelo recorte; não se recalcula após edição isolada da fonte. Não ativa efeitos reservados nem altera fila, limites de cena ou dependências. Testes de projeção, validação, render, persistência e compatibilidade adicionados; homologação visual pendente.
+
+
+## Desgaste procedural (etapa 16)
+
+Job wear_pass, receita A7_DRAWING_WEAR_V1. É uma etapa separada dos materiais V1–V3, sem mudar suas receitas. Quatro padrões: crack (fissuras angulares afuniladas), scratch (riscos finos), stain (manchas com alpha radial) e edge_wear (marcas claras ancoradas ao perímetro original, amostrado proporcionalmente ao comprimento). Todos usam geometria/gradientes existentes, sem imagem externa, determinísticos por seed. Campos: source, above (null para inserir imediatamente acima da fonte, ou ID de uma camada acima dela recortada à fonte), prefix (até 45 caracteres), pattern, seed uint32, count (1–24), strength (0 < valor <= 1), size (1–64 px) e angle_deg (-360–360, eixo médio das fissuras/riscos; não usado em manchas ou desgaste de borda). A cor deriva do fill da fonte, mais escura nas fissuras/manchas e mais clara nos riscos/bordas. A fonte deve ter preenchimento opaco visível e até três recortes; os detalhes copiam seus recortes e grupo. O âncora explícito permite inserir acima dos detalhes de material sem mover camadas não relacionadas.
+
+```json
+{"id":"wear-001","kind":"wear_pass","payload":{"id":"shield","expected_revision":5,"recipe":{"schema":"A7_DRAWING_WEAR_V1","source":"plate","above":"metal_11","prefix":"scratch","pattern":"scratch","seed":42,"count":8,"strength":0.6,"size":12,"angle_deg":-30},"note":"Revisar desgaste"}}
+```
+
+Não altera silhueta, não remove material real, não simula fratura, oxidação química ou desgaste 3D. Bordas internas de recortes não são amostradas; o perímetro da fonte pode estar fora da área visível. Marcas recortadas podem ficar parcialmente ou totalmente ocultas em formas côncavas. A orientação é planar; não segue automaticamente o eixo da V3. Limites de 128 camadas e 64 operações permanecem (até 48 operações por passagem). Exportação PNG/TS, histórico e idempotência existentes. Efeitos dinâmicos continuam reservados; testes e homologação pendentes.
