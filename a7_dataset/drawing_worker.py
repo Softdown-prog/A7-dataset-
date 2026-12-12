@@ -6,7 +6,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from . import drawing_lab as dl, drawing_sessions as ds, drawing_volume
+from . import drawing_lab as dl, drawing_sessions as ds, drawing_volume, drawing_organic
 
 SCHEMA="A7_DRAWING_JOB_V1"
 
@@ -47,7 +47,8 @@ def validate(data):
     p=data["payload"]
     kinds={"apply_operations":{"id","expected_revision","operations","note"},
            "render_preview":{"id","revision"},
-           "extrude_layer":{"id","expected_revision","layer_id","offset","light","prefix","note"}}
+           "extrude_layer":{"id","expected_revision","layer_id","offset","light","prefix","note"},
+           "organic_tube":{"id","expected_revision","recipe","note"}}
     kind=data["kind"]
     if not isinstance(kind,str) or kind not in kinds or not isinstance(p,dict) or set(p)!=kinds[kind]:
         raise ValueError("invalid drawing job")
@@ -56,6 +57,8 @@ def validate(data):
     if kind=="apply_operations":
         if not isinstance(p["operations"],list) or len(p["operations"])>64:
             raise ValueError("invalid operation batch")
+    if kind=="organic_tube":
+        drawing_organic.parameters(p["recipe"])
     if kind=="extrude_layer":
         ds.checked_id(p["layer_id"])
         ds.checked_id(p["prefix"])
@@ -126,9 +129,12 @@ def execute(root,ident,kind,p):
         scene=ds.read_version(root,p["id"],p["revision"])["scene"]
         preview=dl.preview({"scene":scene})
         return {"id":p["id"],"revision":p["revision"],**preview}
-    if kind=="extrude_layer":
+    if kind in ("extrude_layer","organic_tube"):
         scene=ds.read_version(root,p["id"],p["expected_revision"])["scene"]
-        ops=drawing_volume.plan(scene,p["layer_id"],p["offset"],p["light"],p["prefix"])
+        if kind=="extrude_layer":
+            ops=drawing_volume.plan(scene,p["layer_id"],p["offset"],p["light"],p["prefix"])
+        else:
+            ops=drawing_organic.plan(scene,p["recipe"])
         return ds.apply_operations(root,{"id":p["id"],"expected_revision":p["expected_revision"],
                                        "operations":ops,"note":p["note"]},job_id=ident)
     raise ValueError("unsupported job")
