@@ -132,7 +132,11 @@ class PanelTests(unittest.TestCase):
                         "foundationAppearanceCompare","foundationAppearanceComparison","foundationAppearanceBefore",
                         "foundationAppearanceAfter","foundationAppearanceMetrics","foundationAppearanceReport",
                         "foundationAssemblyLightPreset","foundationAssemblyLightPresetApply",
-                        "foundationAssemblyMaterialPreset","foundationAssemblyMaterialPresetApply"):
+                        "foundationAssemblyMaterialPreset","foundationAssemblyMaterialPresetApply",
+                        "foundationAssemblyLibraryFields","foundationAssemblyLibraryKind",
+                        "foundationAssemblyLibraryName","foundationAssemblyLibraryEntries","foundationAssemblyLibrarySave",
+                        "foundationAssemblyLibraryApply","foundationAssemblyLibraryDelete","foundationAssemblyLibraryExport",
+                        "foundationAssemblyLibraryImport","foundationAssemblyLibraryStatus"):
                 self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
             self.assertNotIn(token.encode(),page.data)
@@ -168,6 +172,9 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'api("foundation-appearance-comparison",request)',script.data)
             self.assertIn(b'function assemblyPresetApply(kind)',script.data)
             self.assertIn(b'foundationClone(preset.values)',script.data)
+            self.assertIn(b'A7_FOUNDATION_APPEARANCE_LIBRARY_V1',script.data)
+            self.assertIn(b'function assemblyLibraryValidate(data,cap)',script.data)
+            self.assertIn(b'assemblyLibraryWrite(data)',script.data)
             self.assertIn(b'id="foundationTransformFields" class="volume-inputs" disabled',page.data)
             self.assertFalse(root.exists())
 

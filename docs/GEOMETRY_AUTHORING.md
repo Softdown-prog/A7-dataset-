@@ -544,3 +544,20 @@ Luz nativa não tem temperatura de cor; emissão não ilumina outras peças.
 Presets são pontos de partida, não resultados artísticos homologados.
 Sem persistência de presets personalizados nesta etapa.
 Três testes Python escritos, execução pendente na VPS; sem CI/deploy.
+
+## Refinamento 4D.5 — biblioteca pessoal de acabamentos
+
+A7_FOUNDATION_APPEARANCE_LIBRARY_V1 é um documento local com contract,
+lighting e material. Cada lista contém até 64 registros id (custom_N),
+label e values expandidos. Salvar copia apenas a aparência explicitamente
+aplicada, não campos ainda não aplicados, cor base, malha, imagens ou
+credenciais. Nomes duplicados (Unicode NFC, sem distinção de maiúsculas)
+exigem confirmação de substituição. Aplicar reusa o caminho de presets
+e não depende do registro depois da aplicação. Excluir não altera assets.
+O armazenamento local usa chave separada por prefixo da API; não há
+sincronização ou persistência na VPS. Exportação JSON é portátil; importação
+valida toda a biblioteca antes de substituir com confirmação, com limite de
+256 KiB. Catálogo embutido permanece intacto. Valida campos e tipos pelo
+mesmo verificador de presets; a API nativa revalida a aparência ao renderizar.
+Erros de leitura não reinicializam silenciosamente dados locais.
+Sem alteração do motor, CI, deploy ou treinamento.

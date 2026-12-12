@@ -1583,6 +1583,7 @@ function foundationAssemblyConfigure(cap){
   }
   assemblyAppearanceLoadLighting();
   assemblyPresetConfigure();
+  assemblyLibraryRefresh();
   foundationAssemblyList();
 }
 function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
@@ -1615,6 +1616,7 @@ function foundationAssemblyUpdate(){
   $("foundationAssemblyRender").disabled=!active||!appearanceCompatible||!count||count>cap.partCountRange[1]||
     bound>cap.triangleUpperBoundBudget||!foundationAssemblyParts.every(p=>foundationAssemblySupports(p.source,cap));
   $("foundationAppearanceCompare").disabled=$("foundationAssemblyRender").disabled||!foundationAppearanceCompareSupported(cap);
+  assemblyLibraryUpdate();
   $("foundationAssemblyHelp").textContent=!cap?"Servidor sem montagem compatível.":
     count+" peças · orçamento conservador "+bound+" / "+cap.triangleUpperBoundBudget+
     " triângulos. "+(layer?"Camada 2D selecionada: "+layer.id+".":"Nenhuma camada 2D selecionada.");
@@ -2091,7 +2093,12 @@ function assemblyPresetApply(kind){
   const [select]=assemblyPresetControls(kind);
   const preset=assemblyPresetOptions(foundationAssemblyCaps,kind).find(p=>p.id===select.value);
   if(!preset||(kind==="material"&&!assemblySelected()))return;
-  const lighting=kind==="lighting",values=foundationClone(preset.values);
+  assemblyPresetApplyValues(kind,foundationClone(preset.values));
+  select.value="";assemblyPresetUpdate(kind);
+  foundationMessage("Preset aplicado: "+preset.label+". Ajuste os campos e renderize quando quiser.");
+}
+function assemblyPresetApplyValues(kind,values){
+  const lighting=kind==="lighting";
   // Reuse the regular application path; the recipe never stores a preset identifier.
   if(lighting){
     $("foundationAssemblyLightEnabled").checked=true;
@@ -2101,11 +2108,167 @@ function assemblyPresetApply(kind){
     assemblyAppearanceBuild("foundationAssemblyMaterialControls",assemblyProfileSpec,values);
   }
   assemblyAppearanceApply(lighting);
-  select.value="";assemblyPresetUpdate(kind);
-  foundationMessage("Preset aplicado: "+preset.label+". Ajuste os campos e renderize quando quiser.");
 }
 for(const kind of ["lighting","material"]){
   const [select,button]=assemblyPresetControls(kind);
   select.addEventListener("change",()=>assemblyPresetUpdate(kind));
   button.addEventListener("click",()=>assemblyAction(()=>assemblyPresetApply(kind)));
 }
+
+
+// Portable personal appearance library, independent of scene drafts and credentials.
+const ASSEMBLY_LIBRARY_CONTRACT="A7_FOUNDATION_APPEARANCE_LIBRARY_V1";
+const ASSEMBLY_LIBRARY_LIMIT=64,ASSEMBLY_LIBRARY_BYTES=256*1024;
+let assemblyLibraryData=null,assemblyLibraryError="";
+function assemblyLibraryEmpty(){
+  return {contract:ASSEMBLY_LIBRARY_CONTRACT,lighting:[],material:[]};
+}
+function assemblyLibraryValidate(data,cap){
+  if(!assemblyAppearanceSupported(cap)||!data||typeof data!=="object"||Array.isArray(data)||
+     Object.keys(data).sort().join(",")!=="contract,lighting,material"||
+     data.contract!==ASSEMBLY_LIBRARY_CONTRACT)throw Error("Contrato de biblioteca incompatível.");
+  for(const kind of ["lighting","material"]){
+    const entries=data[kind];
+    if(!Array.isArray(entries)||entries.length>ASSEMBLY_LIBRARY_LIMIT)throw Error("Limite de 64 acabamentos por tipo.");
+    const names=new Set();
+    for(const e of entries){
+      if(!e||typeof e!=="object"||Array.isArray(e)||Object.keys(e).sort().join(",")!=="id,label,values"||
+         typeof e.id!=="string"||!/^custom_[1-9][0-9]{0,8}$/.test(e.id)||
+         typeof e.label!=="string"||e.label!==e.label.trim()||!e.label||e.label.length>100||
+         /[\u0000-\u001f\u007f]/.test(e.label))throw Error("Entrada de biblioteca inválida.");
+      const name=e.label.normalize("NFC").toLowerCase();
+      if(names.has(name))throw Error("Nome de acabamento duplicado.");
+      names.add(name);
+    }
+    // Reuse the full native-domain preset validator, without mixing catalogs.
+    const probe={...cap,presets:{contract:"A7_FOUNDATION_APPEARANCE_PRESETS_V1",[kind]:entries}};
+    if(entries.length&&assemblyPresetOptions(probe,kind).length!==entries.length)
+      throw Error("Parâmetros de aparência inválidos.");
+  }
+  return foundationClone(data);
+}
+function assemblyLibraryParse(raw,cap){
+  if(typeof raw!=="string"||new TextEncoder().encode(raw).length>ASSEMBLY_LIBRARY_BYTES)
+    throw Error("Biblioteca excede 256 KiB ou não é texto.");
+  return assemblyLibraryValidate(JSON.parse(raw),cap);
+}
+function assemblyLibraryUpsert(data,kind,label,values,replace=false){
+  if(!["lighting","material"].includes(kind))throw Error("Tipo inválido.");
+  label=label.trim().normalize("NFC");
+  if(!label||label.length>100||/[\u0000-\u001f\u007f]/.test(label))throw Error("Informe um nome válido de até 100 caracteres.");
+  const next=foundationClone(data),entries=next[kind];
+  const existing=entries.find(e=>e.label.normalize("NFC").toLowerCase()===label.toLowerCase());
+  if(existing){
+    if(!replace)throw Error("Já existe acabamento com esse nome.");
+    existing.label=label;existing.values=foundationClone(values);
+  }else{
+    if(entries.length>=ASSEMBLY_LIBRARY_LIMIT)throw Error("Limite de acabamentos atingido.");
+    let n=1;while(entries.some(e=>e.id==="custom_"+n))n++;
+    entries.push({id:"custom_"+n,label,values:foundationClone(values)});
+  }
+  return next;
+}
+function assemblyLibraryStorageKey(){
+  return "a7:foundation-appearance-library:v1:"+document.querySelector('meta[name="a7-api-base"]').content;
+}
+function assemblyLibraryRead(){
+  const raw=localStorage.getItem(assemblyLibraryStorageKey());
+  return raw===null?assemblyLibraryEmpty():assemblyLibraryParse(raw,foundationAssemblyCaps);
+}
+function assemblyLibraryWrite(data){
+  const checked=assemblyLibraryValidate(data,foundationAssemblyCaps),raw=JSON.stringify(checked);
+  if(new TextEncoder().encode(raw).length>ASSEMBLY_LIBRARY_BYTES)throw Error("Biblioteca excede 256 KiB.");
+  const key=assemblyLibraryStorageKey();
+  localStorage.setItem(key,raw);
+  if(localStorage.getItem(key)!==raw)throw Error("Não foi possível confirmar a gravação.");
+  return checked;
+}
+function assemblyLibraryKind(){return $("foundationAssemblyLibraryKind").value;}
+function assemblyLibraryCurrent(){
+  return assemblyLibraryKind()==="lighting"?assemblyLighting:assemblySelected()?.material_profile;
+}
+function assemblyLibraryUpdate(){
+  const active=!!foundationCaps&&!foundationBusy&&assemblyAppearanceSupported(foundationAssemblyCaps);
+  const kind=assemblyLibraryKind(),select=$("foundationAssemblyLibraryEntries");
+  const selected=assemblyLibraryData?.[kind]?.some(e=>e.id===select.value);
+  $("foundationAssemblyLibraryFields").disabled=!active;
+  $("foundationAssemblyLibrarySave").disabled=!active||!assemblyLibraryData||assemblyLibraryCurrent()===undefined;
+  $("foundationAssemblyLibraryApply").disabled=!active||!selected||(kind==="material"&&!assemblySelected());
+  $("foundationAssemblyLibraryDelete").disabled=!active||!selected;
+  $("foundationAssemblyLibraryExport").disabled=!active||!assemblyLibraryData;
+  $("foundationAssemblyLibraryStatus").textContent=assemblyLibraryError||
+    (assemblyLibraryData?assemblyLibraryData.lighting.length+" iluminações · "+assemblyLibraryData.material.length+" materiais locais":
+      "Conecte-se a um servidor compatível.");
+}
+function assemblyLibraryRefresh(){
+  const select=$("foundationAssemblyLibraryEntries"),previous=select.value;
+  assemblyLibraryData=null;assemblyLibraryError="";
+  if(assemblyAppearanceSupported(foundationAssemblyCaps)){
+    try{assemblyLibraryData=assemblyLibraryRead();}
+    catch(e){assemblyLibraryError="Biblioteca não carregada: "+e.message+". Importe uma cópia válida para recuperar.";}
+  }
+  const entries=assemblyLibraryData?.[assemblyLibraryKind()]??[];
+  options(select,["",...entries.map(e=>e.id)]);
+  select.options[0].textContent="Escolher acabamento";
+  for(let i=0;i<entries.length;i++)select.options[i+1].textContent=entries[i].label;
+  select.value=entries.some(e=>e.id===previous)?previous:"";
+  assemblyLibraryUpdate();
+}
+function assemblyLibraryReady(){
+  return !foundationBusy&&assemblyAppearanceSupported(foundationAssemblyCaps);
+}
+function assemblyLibrarySave(){
+  if(!assemblyLibraryReady())return;
+  const kind=assemblyLibraryKind(),values=assemblyLibraryCurrent();
+  if(values===undefined)throw Error("Aplique uma aparência explícita antes de salvar.");
+  const label=$("foundationAssemblyLibraryName").value.trim().normalize("NFC"),data=assemblyLibraryRead();
+  const exists=data[kind].some(e=>e.label.normalize("NFC").toLowerCase()===label.toLowerCase());
+  if(exists&&!window.confirm("Substituir acabamento personalizado com esse nome?"))return;
+  assemblyLibraryWrite(assemblyLibraryUpsert(data,kind,label,values,exists));
+  assemblyLibraryRefresh();foundationMessage("Acabamento personalizado salvo neste navegador.");
+}
+function assemblyLibraryApply(){
+  if(!assemblyLibraryReady())return;
+  const kind=assemblyLibraryKind(),id=$("foundationAssemblyLibraryEntries").value;
+  const entry=assemblyLibraryRead()[kind].find(e=>e.id===id);
+  if(!entry)throw Error("Acabamento não encontrado; atualize a biblioteca.");
+  if(kind==="material"&&!assemblySelected())throw Error("Selecione uma peça.");
+  assemblyPresetApplyValues(kind,foundationClone(entry.values));
+  foundationMessage("Acabamento aplicado: "+entry.label+". Renderize para revisar.");
+}
+function assemblyLibraryDelete(){
+  if(!assemblyLibraryReady())return;
+  const kind=assemblyLibraryKind(),id=$("foundationAssemblyLibraryEntries").value,data=assemblyLibraryRead();
+  if(!data[kind].some(e=>e.id===id))throw Error("Acabamento não encontrado.");
+  if(!window.confirm("Excluir somente este acabamento da biblioteca local?"))return;
+  data[kind]=data[kind].filter(e=>e.id!==id);
+  assemblyLibraryWrite(data);assemblyLibraryRefresh();
+  foundationMessage("Acabamento removido; montagens já aplicadas permanecem intactas.");
+}
+function assemblyLibraryExport(){
+  if(!assemblyLibraryReady())return;
+  downloadBlob(jsonBlob(assemblyLibraryRead()),"a7-appearance-library.json");
+}
+$("foundationAssemblyLibraryKind").addEventListener("change",()=>{
+  $("foundationAssemblyLibraryEntries").value="";assemblyLibraryRefresh();
+});
+$("foundationAssemblyLibraryEntries").addEventListener("change",assemblyLibraryUpdate);
+$("foundationAssemblyLibrarySave").addEventListener("click",()=>assemblyAction(assemblyLibrarySave));
+$("foundationAssemblyLibraryApply").addEventListener("click",()=>assemblyAction(assemblyLibraryApply));
+$("foundationAssemblyLibraryDelete").addEventListener("click",()=>assemblyAction(assemblyLibraryDelete));
+$("foundationAssemblyLibraryExport").addEventListener("click",()=>assemblyAction(assemblyLibraryExport));
+$("foundationAssemblyLibraryImport").addEventListener("change",()=>foundationCall(async check=>{
+  const field=$("foundationAssemblyLibraryImport"),file=field.files[0];
+  try{
+    if(!file)return;
+    if(file.size>ASSEMBLY_LIBRARY_BYTES)throw Error("Biblioteca excede 256 KiB.");
+    const raw=await file.text();check();
+    const data=assemblyLibraryParse(raw,foundationAssemblyCaps);
+    if(!window.confirm("Substituir toda a biblioteca local por "+data.lighting.length+" iluminações e "+data.material.length+" materiais?"))return;
+    assemblyLibraryWrite(data);assemblyLibraryRefresh();
+    foundationMessage("Biblioteca importada. A montagem aberta não foi alterada.");
+  }finally{field.value="";}
+}));
+window.addEventListener("storage",event=>{
+  if(event.key===assemblyLibraryStorageKey()&&!foundationBusy)assemblyLibraryRefresh();
+});

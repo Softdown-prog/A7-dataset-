@@ -355,3 +355,12 @@ nos controles existentes; ajuste e aplique manualmente se desejar.
 Renderize ou compare com o padrão quando pronto. Os rascunhos salvam
 valores explícitos, não IDs de preset. Nenhuma alteração de cor base ou
 geometria. Catálogo incompatível desabilita apenas os presets.
+
+#### Biblioteca pessoal de acabamentos (4D.5)
+
+Aplique a aparência da cena ou peça e salve-a com um nome na biblioteca.
+Selecione o tipo, escolha um acabamento e aplique em outra montagem.
+A biblioteca local não guarda a cor base ou a geometria. Exporte JSON
+para outro dispositivo; a importação valida e substitui a biblioteca
+somente com confirmação. Excluir não altera montagens que já usam os
+valores expandidos. Não sincroniza com a VPS.

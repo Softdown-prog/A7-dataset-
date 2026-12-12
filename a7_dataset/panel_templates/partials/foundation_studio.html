@@ -187,6 +187,23 @@
         <button id="foundationAssemblyLightApply" type="button">Aplicar iluminação</button>
       </fieldset>
     </details>
+    <details>
+      <summary>Biblioteca de acabamentos personalizados</summary>
+      <fieldset id="foundationAssemblyLibraryFields" disabled>
+        <legend>Acabamentos reutilizáveis</legend>
+        <p>Salve a iluminação ou o material já aplicado. A biblioteca é independente das montagens e não guarda a cor base nem a geometria.</p>
+        <label>Tipo <select id="foundationAssemblyLibraryKind"><option value="lighting">Iluminação</option><option value="material">Material da peça</option></select></label>
+        <label>Nome <input id="foundationAssemblyLibraryName" maxlength="100" placeholder="Ex.: Pedra da vila"></label>
+        <button id="foundationAssemblyLibrarySave" type="button" disabled>Salvar aparência aplicada</button>
+        <label>Acabamentos <select id="foundationAssemblyLibraryEntries"></select></label>
+        <button id="foundationAssemblyLibraryApply" type="button" disabled>Aplicar acabamento</button>
+        <button id="foundationAssemblyLibraryDelete" type="button" disabled>Excluir da biblioteca</button>
+        <button id="foundationAssemblyLibraryExport" type="button" disabled>Exportar biblioteca JSON</button>
+        <label>Importar e substituir biblioteca <input id="foundationAssemblyLibraryImport" type="file" accept=".json,application/json"></label>
+        <output id="foundationAssemblyLibraryStatus" aria-live="polite"></output>
+        <p>Até 64 opções por tipo, salvas somente neste navegador. Exporte o JSON para usar em outro dispositivo. Importar e excluir não alteram a montagem aberta.</p>
+      </fieldset>
+    </details>
     <h3>Câmera compartilhada</h3>
     <div class="fields">
       <label>Elevação (graus) <input id="foundationAssemblyElevation" type="number" min="0" max="90" step="any" value="35"></label>
