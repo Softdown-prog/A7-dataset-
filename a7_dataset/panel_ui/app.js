@@ -1368,7 +1368,7 @@ $("foundationBooleanReset").addEventListener("click",()=>{
 
 // Native volume preview is independent of the 2D composition result.
 const foundationExtrusionOrder=["south","east","north","west"];
-const foundationExtrusionControlIds=["foundationExtrusionDepth","foundationExtrusionBevel","foundationExtrusionSegments","foundationExtrusionColor",
+const foundationExtrusionControlIds=["foundationExtrusionDepth","foundationExtrusionBevel","foundationExtrusionBevelSegments","foundationExtrusionSegments","foundationExtrusionColor",
   "foundationExtrusionElevation","foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY",
   "foundationExtrusionTZ","foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionMeshResolution"];
 let foundationExtrusionCaps=null,foundationExtrusionData=null;
@@ -1457,6 +1457,43 @@ function foundationBevelSet(source,width){
   else source.bevel=width;
   return source;
 }
+function foundationBevelProfileSet(source,width,raw,roundedSupported){
+  if(width===undefined)return foundationBevelSet(source,undefined);
+  if(!roundedSupported&&Object.hasOwn(source,"bevel_segments"))
+    throw Error("Servidor sem suporte ao arredondamento da peça; configuração preservada.");
+  if(roundedSupported){
+    if(!/^[1-8]$/.test(raw))throw Error("Escolha de segmentos inválida.");
+    if(raw==="1")delete source.bevel_segments;
+    else source.bevel_segments=Number(raw);
+  }
+  return foundationBevelSet(source,width);
+}
+function foundationBevelTriangleBound(source){
+  return Object.hasOwn(source,"bevel")?512*((source.bevel_segments??1)+1)-4:508;
+}
+function foundationBevelProfileUpdate(prefix,eligible,active,roundedSupported,storedRounded=false){
+  const width=$(prefix+"Bevel"),segments=$(prefix+"BevelSegments");
+  const visible=(eligible&&roundedSupported)||storedRounded;
+  $(prefix+"BevelSegmentsField").hidden=!visible;
+  segments.disabled=!active||!eligible||!roundedSupported||width.value==="";
+  if(eligible&&roundedSupported&&width.value==="")segments.value="1";
+  const hint=$(prefix+"BevelProfileHint");
+  hint.textContent="";
+  if(!visible)return;
+  if(!roundedSupported){
+    hint.textContent="Servidor sem suporte ao arredondamento; valor preservado.";
+    return;
+  }
+  if(width.value===""){
+    hint.textContent="Informe a largura para escolher o perfil da borda.";
+    return;
+  }
+  if(!/^[1-8]$/.test(segments.value))return;
+  const s=Number(segments.value);
+  hint.textContent=(s===1?"Chanfro reto de 45°":s+" segmentos por borda, perfil circular aproximado")+
+    " · limite conservador de "+(512*(s+1)-4)+" triângulos por peça. "+
+    "Cantos do contorno continuam mitrados; normais por face.";
+}
 function foundationBevelReceipt(part,metrics,source){
   if(part.bevel!==source.bevel||metrics?.bevel!==source.bevel||
      part.bevelSegments!==source.bevel_segments||metrics?.bevel_segments!==source.bevel_segments)return false;
@@ -1481,7 +1518,8 @@ function foundationExtrusionUpdate(){
   const bevelEligible=foundationBevelEligible(p,cap),bevel=$("foundationExtrusionBevel");
   $("foundationExtrusionBevelField").hidden=!bevelEligible;
   bevel.disabled=!active||!bevelEligible;
-  if(!bevelEligible)bevel.value="";
+  if(!bevelEligible){bevel.value="";$("foundationExtrusionBevelSegments").value="1";}
+  foundationBevelProfileUpdate("foundationExtrusion",bevelEligible,active,foundationRoundedBevelSupported(cap));
   $("foundationExtrusionBevelHelp").textContent=bevelEligible?
     "Chanfro opcional: contorno convexo, largura menor que metade da profundidade. O servidor verifica o inset.":"";
   $("foundationExtrusionHelp").textContent=!cap?"Servidor sem prévia volumétrica compatível.":
@@ -1519,7 +1557,8 @@ function foundationExtrusionSource(p){
   if(foundationBevelEligible(p,foundationExtrusionCaps)){
     const field=$("foundationExtrusionBevel");
     if(!field.checkValidity())throw Error("Largura do chanfro inválida.");
-    foundationBevelSet(source,foundationBevelRead(field.value,thickness));
+    foundationBevelProfileSet(source,foundationBevelRead(field.value,thickness),
+      $("foundationExtrusionBevelSegments").value,foundationRoundedBevelSupported(foundationExtrusionCaps));
   }
   return source;
 }
@@ -1573,7 +1612,9 @@ async function foundationExtrusionRender(){
     const warnings=result.views.filter(v=>!v.alpha_bbox||v.touches_frame).map(v=>v.direction);
     $("foundationExtrusionSummary").textContent=(request.source.shape_boolean?
       "Seção aproximada · grade "+request.source.mesh_resolution+" × "+request.source.mesh_resolution+" · ":
-      request.source.region?"Região exata · ":request.source.bevel!==undefined?"Forma chanfrada · largura "+request.source.bevel+" · ":"Forma simples · ")+
+      request.source.region?"Região exata · ":request.source.bevel!==undefined?
+        (request.source.bevel_segments?"Borda arredondada · "+request.source.bevel_segments+" segmentos":"Forma chanfrada")+
+        " · largura "+request.source.bevel+" · ":"Forma simples · ")+
       e.metrics.vertices+" vértices · "+e.metrics.triangles+
       " triângulos · área "+e.metrics.section_area.toPrecision(5)+" · volume "+e.metrics.volume.toPrecision(5)+
       (warnings.length?" · revise enquadramento: "+warnings.join(", "):" · revisão visual necessária");
@@ -1583,6 +1624,8 @@ async function foundationExtrusionRender(){
   });
 }
 for(const id of foundationExtrusionControlIds)$(id).addEventListener("input",foundationExtrusionClear);
+for(const id of ["foundationExtrusionBevel","foundationExtrusionBevelSegments"])
+  $(id).addEventListener("input",foundationExtrusionUpdate);
 $("foundationExtrusionRender").addEventListener("click",foundationExtrusionRender);
 $("foundationExtrusionPNG").addEventListener("click",()=>{
   try{const r=foundationExtrusionData;if(r)downloadBlob(volumeArtifactBlob(r.atlas),"extrusion-"+r.atlas.sha256.slice(0,12)+".png");}
@@ -1650,7 +1693,7 @@ function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
       Number.isInteger(source.bevel_segments)&&source.bevel_segments>=2&&source.bevel_segments<=8));
 }
 function foundationAssemblyBudget(parts){
-  return parts.reduce((sum,p)=>sum+(p.source.shape_boolean?12*p.source.mesh_resolution**2:p.source.region?108:Object.hasOwn(p.source,"bevel")?512*((p.source.bevel_segments??1)+1)-4:508),0);
+  return parts.reduce((sum,p)=>sum+(p.source.shape_boolean?12*p.source.mesh_resolution**2:p.source.region?108:foundationBevelTriangleBound(p.source)),0);
 }
 function foundationAssemblyUpdate(){
   const cap=foundationAssemblyCaps,p=assemblySelected(),layer=foundationSelectedPart();
@@ -1663,6 +1706,9 @@ function foundationAssemblyUpdate(){
   const bevelEligible=!!p&&foundationBevelEligible(p.source,foundationExtrusionCaps)&&cap?.optionalSourceFields?.includes("bevel");
   $("foundationAssemblyBevelField").hidden=!bevelEligible&&!Object.hasOwn(p?.source??{},"bevel");
   $("foundationAssemblyBevel").disabled=!active||!bevelEligible;
+  foundationBevelProfileUpdate("foundationAssembly",bevelEligible,active,
+    foundationRoundedBevelSupported(foundationExtrusionCaps)&&cap?.optionalSourceFields?.includes("bevel_segments"),
+    Object.hasOwn(p?.source??{},"bevel_segments"));
   $("foundationAssemblyBevelHelp").textContent=bevelEligible?
     "Vazio remove o chanfro; aplique as propriedades para confirmar.":
     p?.source?.bevel!==undefined?"Servidor sem suporte a este chanfro; configuração preservada.":"";
@@ -1698,6 +1744,7 @@ function foundationAssemblyList(){
   $("foundationAssemblyDepthCenter").value=String(p?.depth_center??0);
   $("foundationAssemblyThickness").value=String(p?.source.thickness??.2);
   $("foundationAssemblyBevel").value=p?.source.bevel===undefined?"":String(p.source.bevel);
+  $("foundationAssemblyBevelSegments").value=String(p?.source.bevel_segments??1);
   $("foundationAssemblyColor").value="#"+(p?.source.color??[65,140,210]).map(v=>v.toString(16).padStart(2,"0")).join("");
   $("foundationAssemblyPartInfo").textContent=p?
     "Cópia: "+foundationNames[p.source.family]+(p.source.shape_boolean?" · grade "+p.source.mesh_resolution:
@@ -1737,7 +1784,12 @@ function foundationAssemblyApply(){
   if(foundationBevelEligible(source,foundationExtrusionCaps)&&foundationAssemblyCaps.optionalSourceFields.includes("bevel")){
     const field=$("foundationAssemblyBevel");
     if(!field.checkValidity())throw Error("Largura do chanfro inválida.");
-    foundationBevelSet(source,foundationBevelRead(field.value,thickness));
+    const roundedSupported=foundationRoundedBevelSupported(foundationExtrusionCaps)&&
+      foundationAssemblyCaps.optionalSourceFields.includes("bevel_segments");
+    if(!roundedSupported&&Object.hasOwn(source,"bevel_segments"))
+      throw Error("Servidor sem suporte ao arredondamento da peça; configuração preservada.");
+    foundationBevelProfileSet(source,foundationBevelRead(field.value,thickness),
+      $("foundationAssemblyBevelSegments").value,roundedSupported);
   }else if(Object.hasOwn(source,"bevel")){
     throw Error("Servidor incompatível com o chanfro da peça; configuração preservada.");
   }
@@ -1829,6 +1881,8 @@ function assemblyAction(fn){try{fn();}catch(e){foundationMessage(e.message);}}
 $("foundationAssemblyAdd").addEventListener("click",()=>assemblyAction(()=>foundationAssemblyCapture(false)));
 $("foundationAssemblyReplace").addEventListener("click",()=>assemblyAction(()=>foundationAssemblyCapture(true)));
 $("foundationAssemblyApply").addEventListener("click",()=>assemblyAction(foundationAssemblyApply));
+for(const id of ["foundationAssemblyBevel","foundationAssemblyBevelSegments"])
+  $(id).addEventListener("input",foundationAssemblyUpdate);
 $("foundationAssemblyParts").addEventListener("change",()=>{foundationAssemblySelected=$("foundationAssemblyParts").value;foundationAssemblyList();});
 $("foundationAssemblyRemove").addEventListener("click",()=>{
   if(foundationBusy||!foundationAssemblyCaps)return;

@@ -616,3 +616,20 @@ Receitas importadas são preservadas no Flask, inclusive ao editar largura;
 remover bevel remove também bevel_segments. Controle de segmentos fica
 para 4E.4. Sem alterações no renderizador de materiais, CI ou deploy.
 Cinco testes Python preparados, execução pendente na VPS.
+
+## Refinamento 4E.4 — controle de perfil de borda
+
+Seletores de perfil reto (1 segmento implícito) ou circular aproximado
+(2..8) na extrusão e em cada peça. Disponíveis apenas quando o servidor
+anuncia a capacidade e a geometria admite chanfro. Largura vazia omite
+os dois parâmetros; modo reto omite bevel_segments, preservando o
+contrato anterior. A interface mostra o orçamento conservador por peça,
+sem reduzir a resolução automaticamente. A montagem guarda a escolha
+aplicada e os rascunhos/recibos continuam verificando os parâmetros
+explícitos. Servidor antigo não descarta arredondamento importado
+ou aplicado. Alterações de extrusão invalidam a prévia individual;
+na montagem são efetivas somente ao aplicar propriedades.
+O ganho de suavidade é geométrico, por subdivisão; normais permanecem
+por face, cantos mitrados e domínio estritamente convexo.
+A suavização de normais será tratada separadamente para não alterar
+renders anteriores. Sem CI, deploy ou treinamento.

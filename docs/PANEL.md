@@ -389,3 +389,13 @@ circular é aproximado por faces; os cantos do contorno continuam
 mitrados e não há suavização de normais. Montagens importadas
 preservam o número de segmentos. O seletor visual será integrado
 em 4E.4. O chanfro anterior continua sendo o padrão sem segmentos.
+
+#### Perfil de borda no Flask (4E.4)
+
+Informe a largura do chanfro e escolha Reto (45°) ou Arredondado,
+com 2 a 8 segmentos. O painel indica o limite conservador de
+triângulos por peça. Na montagem, aplique as propriedades para
+confirmar. Vazio remove a largura e os segmentos, e o modo reto
+remove somente os segmentos. Renderize para avaliar o resultado.
+A subdivisão melhora a aproximação do perfil, não suaviza normais
+nem arredonda os cantos do contorno. Não há render automático.
