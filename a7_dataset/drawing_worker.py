@@ -6,7 +6,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from . import drawing_lab as dl, drawing_sessions as ds, drawing_volume, drawing_organic, drawing_chain
+from . import drawing_lab as dl, drawing_sessions as ds, drawing_volume, drawing_organic, drawing_chain, drawing_lighting, drawing_material, drawing_wear, drawing_slime, drawing_drip, drawing_water, drawing_smoke, drawing_fire, drawing_sword_trail, drawing_projectile, drawing_orb
 
 SCHEMA="A7_DRAWING_JOB_V1"
 
@@ -49,7 +49,19 @@ def validate(data):
            "render_preview":{"id","revision"},
            "extrude_layer":{"id","expected_revision","layer_id","offset","light","prefix","note"},
            "organic_tube":{"id","expected_revision","recipe","note"},
-           "articulated_chain":{"id","expected_revision","recipe","note"}}
+           "articulated_chain":{"id","expected_revision","recipe","note"},
+           "projected_shadow":{"id","expected_revision","recipe","note"},
+           "specular_spot":{"id","expected_revision","recipe","note"},
+           "material_pass":{"id","expected_revision","recipe","note"},
+           "wear_pass":{"id","expected_revision","recipe","note"},
+           "slime_static":{"id","expected_revision","recipe","note"},
+           "drip_static":{"id","expected_revision","recipe","note"},
+           "water_static":{"id","expected_revision","recipe","note"},
+           "smoke_static":{"id","expected_revision","recipe","note"},
+           "fire_static":{"id","expected_revision","recipe","note"},
+           "sword_trail_static":{"id","expected_revision","recipe","note"},
+           "projectile_static":{"id","expected_revision","recipe","note"},
+           "orb_static":{"id","expected_revision","recipe","note"}}
     kind=data["kind"]
     if not isinstance(kind,str) or kind not in kinds or not isinstance(p,dict) or set(p)!=kinds[kind]:
         raise ValueError("invalid drawing job")
@@ -62,6 +74,28 @@ def validate(data):
         drawing_organic.parameters(p["recipe"])
     if kind=="articulated_chain":
         drawing_chain.recipes(p["recipe"])
+    if kind in ("projected_shadow","specular_spot"):
+        drawing_lighting.parameters(kind,p["recipe"])
+    if kind=="material_pass":
+        drawing_material.parameters(p["recipe"])
+    if kind=="wear_pass":
+        drawing_wear.parameters(p["recipe"])
+    if kind=="slime_static":
+        drawing_slime.parameters(p["recipe"])
+    if kind=="drip_static":
+        drawing_drip.parameters(p["recipe"])
+    if kind=="water_static":
+        drawing_water.parameters(p["recipe"])
+    if kind=="smoke_static":
+        drawing_smoke.parameters(p["recipe"])
+    if kind=="fire_static":
+        drawing_fire.parameters(p["recipe"])
+    if kind=="sword_trail_static":
+        drawing_sword_trail.parameters(p["recipe"])
+    if kind=="projectile_static":
+        drawing_projectile.parameters(p["recipe"])
+    if kind=="orb_static":
+        drawing_orb.parameters(p["recipe"])
     if kind=="extrude_layer":
         ds.checked_id(p["layer_id"])
         ds.checked_id(p["prefix"])
@@ -132,14 +166,36 @@ def execute(root,ident,kind,p):
         scene=ds.read_version(root,p["id"],p["revision"])["scene"]
         preview=dl.preview({"scene":scene})
         return {"id":p["id"],"revision":p["revision"],**preview}
-    if kind in ("extrude_layer","organic_tube","articulated_chain"):
+    if kind in ("extrude_layer","organic_tube","articulated_chain","projected_shadow","specular_spot","material_pass","wear_pass","slime_static","drip_static","water_static","smoke_static","fire_static","sword_trail_static","projectile_static","orb_static"):
         scene=ds.read_version(root,p["id"],p["expected_revision"])["scene"]
         if kind=="extrude_layer":
             ops=drawing_volume.plan(scene,p["layer_id"],p["offset"],p["light"],p["prefix"])
         elif kind=="organic_tube":
             ops=drawing_organic.plan(scene,p["recipe"])
-        else:
+        elif kind=="articulated_chain":
             ops=drawing_chain.plan(scene,p["recipe"])
+        elif kind=="material_pass":
+            ops=drawing_material.plan(scene,p["recipe"])
+        elif kind=="wear_pass":
+            ops=drawing_wear.plan(scene,p["recipe"])
+        elif kind=="slime_static":
+            ops=drawing_slime.plan(scene,p["recipe"])
+        elif kind=="drip_static":
+            ops=drawing_drip.plan(scene,p["recipe"])
+        elif kind=="water_static":
+            ops=drawing_water.plan(scene,p["recipe"])
+        elif kind=="smoke_static":
+            ops=drawing_smoke.plan(scene,p["recipe"])
+        elif kind=="fire_static":
+            ops=drawing_fire.plan(scene,p["recipe"])
+        elif kind=="sword_trail_static":
+            ops=drawing_sword_trail.plan(scene,p["recipe"])
+        elif kind=="projectile_static":
+            ops=drawing_projectile.plan(scene,p["recipe"])
+        elif kind=="orb_static":
+            ops=drawing_orb.plan(scene,p["recipe"])
+        else:
+            ops=drawing_lighting.plan(scene,kind,p["recipe"])
         return ds.apply_operations(root,{"id":p["id"],"expected_revision":p["expected_revision"],
                                        "operations":ops,"note":p["note"]},job_id=ident)
     raise ValueError("unsupported job")

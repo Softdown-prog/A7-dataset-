@@ -1,19 +1,19 @@
 # Drawing Lab — planejamento de efeitos e materiais dinâmicos
 
-Estado: reservado, não implementado. Não altera fila, renderizador, treinamento ou jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
+Estado atual: oito famílias com operadores estáticos experimentais, incluindo orb_static. Próximo marco: auditoria de receitas e renderizações, regressão, desempenho e revisão artística antes de animação. Não implica implantação, homologação, treinamento ou integração com jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
 
 | Família | Técnica candidata | Parâmetros a definir | Aceite visual futuro |
 |---|---|---|---|
-| slime | união de lóbulos/campo implícito, contorno suave | viscosidade, tensão, brilho, transparência | silhueta contínua, sem bolhas desconectadas involuntárias |
-| drip | curvas com gravidade, pescoço afunilado e gota | ponto de adesão, comprimento, viscosidade | contato coerente, ponta arredondada, escorrimento natural |
-| water | campos de ondas e refração estilizada | fluxo, amplitude, reflexos, transparência | bordas translúcidas, direção e animação coerentes |
-| smoke | densidade procedural e ruído advectado | densidade, turbulência, vento, dissipação | alpha suave e sem borda de recorte |
-| fire | línguas de chama e partículas procedurais | temperatura, combustível, subida, turbulência | núcleo claro, contorno variável e continuidade temporal |
-| sword_trail | faixa curva com largura e alpha variáveis | trajetória, largura, duração, fade | acompanha o arco da espada, sem artefatos |
-| projectile | corpo e trilha dependentes do tempo | velocidade, direção, duração, rastro | orientação e âncora consistentes |
-| orb | núcleo radial e halo limitado | raio, brilho, pulso, cor | volume legível sem halo excessivo |
+| slime | V1: contorno polar contínuo com lobos e gradiente radial; união implícita ainda futura | viscosidade e tensão estilizadas, lobos, transparência | silhueta contínua, sem bolhas desconectadas involuntárias |
+| drip | V1: curvas cúbicas orientadas, pescoço afunilado, gota independente ou aderida | ponto de adesão, comprimento, viscosidade | contato coerente, ponta arredondada, escorrimento natural |
+| water | V1: superfície elíptica orientada, faixas onduladas e gradientes de alpha; refração futura | fluxo, amplitude, reflexos, transparência | bordas translúcidas, direção e animação coerentes |
+| smoke | V1: elipses com fade radial, meandro determinístico e expansão; advecção futura | densidade, turbulência, vento, dissipação | alpha suave e sem borda de recorte |
+| fire | V1: silhueta única com pontas, núcleo recortado e brasas opcionais | temperatura, combustível, subida, turbulência | núcleo claro, contorno variável e continuidade temporal |
+| sword_trail | V1: arco circular de largura variável, fade longitudinal aproximado e núcleo luminoso | trajetória, largura, duração, fade | acompanha o arco da espada, sem artefatos |
+| projectile | V1: sprite orientada de flecha ou energia, núcleo e rastro opcional; movimento futuro | velocidade, direção, duração, rastro | orientação e âncora consistentes |
+| orb | V1: corpo radial, núcleo recortado, filamentos internos e halo opcional limitado | raio, brilho, pulso, cor | volume legível sem halo excessivo |
 
-## Contrato futuro (proposta, não aceito pela API)
+## Contrato futuro para efeitos dinâmicos (proposta, não aceito pela API)
 Receita versionada por família, seed explícita para variações, posição/âncora, parâmetros tipados e, para animação, tempo normalizado e duração. Operador CPU determinístico independente da sessão da IA. Job persistente vinculado à revisão do workspace; somente tipos registrados e validados. Sem scripts arbitrários. Saídas pretendidas: cena editável quando representável, TypeScript procedural, PNG RGBA e quadros de animação com metadados. Para efeitos raster que não puderem ser traduzidos fielmente ao Canvas, declarar a limitação; não substituir silenciosamente por aproximações. Preservar composição, alpha, hashes, seed e revisão. Não exigir simulação física completa.
 
 ## Critérios gerais
