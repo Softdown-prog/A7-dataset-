@@ -9,6 +9,15 @@
   <h2>A7 Drawing Lab · Experimental</h2>
   <p>Estúdio separado para compor formas e revisar a arte procedural. Nenhuma prévia é publicada ou usada para treino.</p>
   <label>Token do painel <input id="dlToken" type="password" autocomplete="off"></label>
+  <fieldset>
+    <legend>Sessão compartilhada (experimental)</legend>
+    <label>Identificador <input id="dlSession" maxlength="48" placeholder="slime-001"></label>
+    <button id="dlConnect" type="button">Acompanhar / desconectar</button>
+    <button id="dlPublish" type="button" disabled>Publicar cena local</button>
+    <button id="dlPull" type="button" disabled>Carregar versão remota</button>
+    <output id="dlSyncStatus" role="status">Modo local.</output>
+    <p>Publicação explícita. Alterações locais não são sobrescritas automaticamente.</p>
+  </fieldset>
   <div class="studio">
     <div>
       <canvas id="dlCanvas" width="96" height="96" aria-label="Prévia local"></canvas>

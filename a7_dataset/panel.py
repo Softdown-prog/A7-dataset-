@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from . import __version__, manager, job_queue, anatomy, drawing_lab
+from . import __version__, manager, job_queue, anatomy, drawing_lab, drawing_sessions
 from .batch import recipe_for, digest, json_bytes
 from .commands import encode, decode
 from .geometry import PROFILES as GEOMETRY_PROFILES
@@ -136,6 +136,8 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path.startswith("/api/v1/drawing-lab/sessions/"):
+            return drawing_sessions.read(root,path.removeprefix("/api/v1/drawing-lab/sessions/"))
         if path=="/api/v1/capabilities":
             return capabilities()
         if path=="/api/v1/catalog":
@@ -145,6 +147,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/drawing-lab/sessions":
+            return drawing_sessions.write(root,data)
         if path=="/api/v1/drawing-lab/preview":
             return drawing_lab.preview(data)
         if path=="/api/v1/volume-animation-compare":
@@ -263,6 +267,10 @@ def create_app(root=None,token=None):
                     raise ValueError("incomplete JSON body")
                 data=strict_json(raw)
             return response(route(root,request.method,"/api/v1/"+endpoint,data))
+        except drawing_sessions.RevisionConflict as exc:
+            return response({"error":"revision conflict","current_revision":exc.current},409)
+        except drawing_sessions.SessionMissing:
+            return response({"error":"drawing session not found"},404)
         except UnknownEndpoint as exc:
             return response({"error":str(exc)},404)
         except (ValueError,TypeError,KeyError,IndexError,AttributeError,ArithmeticError,RecursionError) as exc:

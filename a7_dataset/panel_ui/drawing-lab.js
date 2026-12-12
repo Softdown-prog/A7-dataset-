@@ -4,6 +4,7 @@
   const sceneField=el("dlScene"), canvas=el("dlCanvas"), ctx=canvas.getContext("2d");
   const schema="A7_DRAWING_LAB_SCENE_V1";
   let scene={schema,width:96,height:96,layers:[]}, history=[], future=[], result=null, revision=0;
+  let shared=null, remoteRevision=0, syncedScene=null, syncBusy=false, syncEpoch=0;
   const clone=v=>JSON.parse(JSON.stringify(v));
   const status=t=>{el("dlStatus").textContent=t;};
   function valid(s){
@@ -73,6 +74,64 @@
       el("dlCode").value=data.typescript;el("dlTs").disabled=false;el("dlPng").disabled=false;status("Prévia CPU gerada. Revisão artística necessária.");
     }finally{button.disabled=false;}
   });
+  const syncStatus=t=>{el("dlSyncStatus").textContent=t;};
+  const dirty=()=>sceneField.value!==JSON.stringify(scene,null,2)||JSON.stringify(scene)!==syncedScene;
+  const apiBase=()=>document.querySelector('meta[name="a7-api-base"]').content;
+  async function sessionRequest(path,body){
+    const headers={"Authorization":"Bearer "+el("dlToken").value};
+    const opts={headers,cache:"no-store"};
+    if(body){opts.method="POST";headers["Content-Type"]="application/json";opts.body=JSON.stringify(body);}
+    const r=await fetch(apiBase()+path,opts);
+    const data=await r.json();
+    if(!r.ok){const e=Error(data.error||"Falha na sessão");e.status=r.status;throw e;}
+    return data;
+  }
+  function acceptRemote(data){
+    valid(data.scene);
+    if(data.id!==shared||!Number.isSafeInteger(data.revision)||data.revision<1)throw Error("Resposta de sessão inválida.");
+    scene=clone(data.scene);history=[];future=[];render();
+    remoteRevision=data.revision;syncedScene=JSON.stringify(scene);
+    syncStatus("Sessão "+shared+" · revisão "+remoteRevision);
+  }
+  async function poll(force=false){
+    if(!shared||syncBusy)return;
+    const epoch=syncEpoch,id=shared;
+    syncBusy=true;
+    try{
+      const data=await sessionRequest("drawing-lab/sessions/"+encodeURIComponent(id));
+      if(epoch!==syncEpoch)return;
+      if(force||data.revision!==remoteRevision){
+        if(force||!dirty())acceptRemote(data);
+        else syncStatus("Revisão remota "+data.revision+" disponível. Edição local preservada; exporte ou carregue a versão remota.");
+      }else syncStatus("Sessão "+id+" · revisão "+remoteRevision+(dirty()?" · edição local":""));
+    }catch(e){
+      if(epoch!==syncEpoch)return;
+      syncStatus(e.status===404&&remoteRevision===0?"Sessão nova: publique explicitamente para criar.":e.message);
+    }finally{syncBusy=false;}
+  }
+  bind("dlConnect",async()=>{
+    if(shared){shared=null;syncEpoch++;el("dlSession").disabled=false;el("dlPublish").disabled=true;el("dlPull").disabled=true;syncStatus("Modo local.");return;}
+    const id=el("dlSession").value.trim();
+    if(!/^[a-zA-Z0-9_-]{1,48}$/.test(id)||!el("dlToken").value)throw Error("Informe identificador e token.");
+    shared=id;syncEpoch++;remoteRevision=0;syncedScene=null;
+    el("dlSession").disabled=true;el("dlPublish").disabled=false;el("dlPull").disabled=false;
+    await poll();
+  });
+  bind("dlPull",async()=>{if(dirty()&&!window.confirm("Substituir a edição local pela versão remota?"))return;await poll(true);});
+  bind("dlPublish",async()=>{
+    if(!shared||syncBusy)return;
+    apply();
+    const epoch=syncEpoch,id=shared,sent=clone(scene);
+    syncBusy=true;
+    try{
+      const data=await sessionRequest("drawing-lab/sessions",{id,expected_revision:remoteRevision,scene:sent});
+      if(epoch!==syncEpoch)return;
+      remoteRevision=data.revision;syncedScene=JSON.stringify(sent);
+      syncStatus("Publicada revisão "+remoteRevision+(dirty()?" · novas edições locais preservadas":""));
+    }catch(e){if(epoch===syncEpoch)syncStatus(e.status===409?"Conflito de revisão: exporte sua edição ou carregue a versão remota antes de publicar.":e.message);}
+    finally{syncBusy=false;}
+  });
+  setInterval(()=>{if(shared&&!document.hidden)void poll();},1500);
   function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   bind("dlJson",()=>{apply();download(JSON.stringify(scene,null,2),"asset.json","application/json");});
   bind("dlTs",()=>{if(result)download(result.typescript,"asset.ts","text/plain");});
