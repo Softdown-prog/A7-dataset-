@@ -1,11 +1,11 @@
 # Drawing Lab — planejamento de efeitos e materiais dinâmicos
 
-Estado atual: gosma estática experimental (job slime_static), demais famílias reservadas. Não implica implantação, homologação, treinamento ou integração com jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
+Estado atual: gosma e escorridos estáticos experimentais (jobs slime_static e drip_static), demais famílias reservadas. Não implica implantação, homologação, treinamento ou integração com jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
 
 | Família | Técnica candidata | Parâmetros a definir | Aceite visual futuro |
 |---|---|---|---|
 | slime | V1: contorno polar contínuo com lobos e gradiente radial; união implícita ainda futura | viscosidade e tensão estilizadas, lobos, transparência | silhueta contínua, sem bolhas desconectadas involuntárias |
-| drip | curvas com gravidade, pescoço afunilado e gota | ponto de adesão, comprimento, viscosidade | contato coerente, ponta arredondada, escorrimento natural |
+| drip | V1: curvas cúbicas orientadas, pescoço afunilado, gota independente ou aderida | ponto de adesão, comprimento, viscosidade | contato coerente, ponta arredondada, escorrimento natural |
 | water | campos de ondas e refração estilizada | fluxo, amplitude, reflexos, transparência | bordas translúcidas, direção e animação coerentes |
 | smoke | densidade procedural e ruído advectado | densidade, turbulência, vento, dissipação | alpha suave e sem borda de recorte |
 | fire | línguas de chama e partículas procedurais | temperatura, combustível, subida, turbulência | núcleo claro, contorno variável e continuidade temporal |

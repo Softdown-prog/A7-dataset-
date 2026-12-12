@@ -39,7 +39,11 @@ class ChainAndEffectsTests(unittest.TestCase):
         self.assertEqual(slime["status"],"experimental_static")
         self.assertEqual(slime["job_kind"],"slime_static")
         self.assertTrue(cat["execution_available"])
-        self.assertTrue(all(not f["executable"] and f["status"]=="planned" for f in cat["families"] if f["id"]!="slime"))
+        drip=next(f for f in cat["families"] if f["id"]=="drip")
+        self.assertTrue(drip["executable"])
+        self.assertEqual(drip["status"],"experimental_static")
+        self.assertEqual(drip["job_kind"],"drip_static")
+        self.assertTrue(all(not f["executable"] and f["status"]=="planned" for f in cat["families"] if f["id"] not in ("slime","drip")))
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"unused"
             token="local-test-token-1234567890"

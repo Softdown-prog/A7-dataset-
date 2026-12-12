@@ -1,4 +1,4 @@
-"""Effect discovery; static slime is an experimental worker operator."""
+"""Effect discovery; static slime and drips are experimental worker operators."""
 
 SCHEMA = "A7_DRAWING_EFFECT_CATALOG_V1"
 _FAMILIES = (
@@ -12,14 +12,18 @@ _FAMILIES = (
     ("orb", "Orbe", ("radius","core","glow","pulse")),
 )
 
+_STATIC = {"slime":("slime_static","A7_DRAWING_SLIME_V1"),
+           "drip":("drip_static","A7_DRAWING_DRIP_V1")}
+
+
 def catalog():
     return {"schema":SCHEMA,"families":[
         {"id":ident,"label":label,
-         "status":"experimental_static" if ident=="slime" else "planned",
-         "executable":ident=="slime",
+         "status":"experimental_static" if ident in _STATIC else "planned",
+         "executable":ident in _STATIC,
          "proposed_parameters":list(params),
-         **({"job_kind":"slime_static","recipe_schema":"A7_DRAWING_SLIME_V1",
-             "animation_available":False,"review_required":True} if ident=="slime" else {})}
+         **({"job_kind":_STATIC[ident][0],"recipe_schema":_STATIC[ident][1],
+             "animation_available":False,"review_required":True} if ident in _STATIC else {})}
         for ident,label,params in _FAMILIES],
         "planned_outputs":["editable_scene","typescript","png_rgba","animation_frames"],
         "execution_available":True}

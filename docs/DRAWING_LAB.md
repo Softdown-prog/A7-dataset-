@@ -191,3 +191,14 @@ Primeiro operador da frente de efeitos: job slime_static com payload id, expecte
 ```
 
 Os parâmetros são controles artísticos, não unidades físicas. Sem união metaball, simulação, refração, movimento, interação com gravidade real, escorrimento ou animação. Não é uma garantia de qualidade visual; o brilho é pintado, não físico. O catálogo passa a anunciar apenas slime como experimental_static com job_kind e schema; executable indica implementação no código, não disponibilidade na VPS. As outras sete famílias permanecem planned e não executáveis. As menções históricas de catálogo inteiramente reservado nas etapas anteriores descrevem aquelas versões. Sem alteração de dados de treinamento. Próxima etapa proposta: escorridos com ancoragem explícita e pescoço afunilado.
+
+
+## Escorrimentos e gotas estáticos (etapa 18)
+
+Job drip_static, payload id, expected_revision, recipe e note. Receita A7_DRAWING_DRIP_V1: layer_id, source (ID da camada de aderência ou null para gota independente), attachment [x,y] (início da forma), gravity [x,y] não nulo, length 6–192 px, width 2–48 px e <= 75% do comprimento, viscosity e translucency 0–1, color #RRGGBB e light [x,y] não nulo. Curva fechada de seis ou sete segmentos Bézier cúbicos, com pescoço de largura variável, bulbo e ponta arredondada. A viscosidade estilizada aumenta a largura do pescoço. Gradiente transversal com pico deslocado pela luz, alpha variável e opacidade 1 - 0,65 * translucency.
+
+```json
+{"id":"drip-001","kind":"drip_static","payload":{"id":"monster","expected_revision":2,"recipe":{"schema":"A7_DRAWING_DRIP_V1","layer_id":"slime_drip","source":"slime_body","attachment":[48,64],"gravity":[0,1],"length":25,"width":10,"viscosity":0.6,"translucency":0.4,"color":"#69b74d","light":[-1,-1]},"note":"Revisar contato e ponta"}}
+```
+
+Modo aderido: verifica ponto de contato dentro/sobre o contorno canônico e centro do bulbo fora dele. Fonte visível, com opacidade positiva e sem recortes próprios. Insere imediatamente acima da fonte e herda seu grupo; subtrai sua silhueta apenas da nova camada, evitando dupla composição alpha no interior. A máscara não apaga a fonte nem camadas inferiores. Modo independente: source=null, ponta inicial afunilada e sem referência ou recorte. Operações add/move atômicas, histórico e recibos existentes. Não há união booleana real, fusão óptica ou garantia de continuidade em fontes côncavas; antialias pode produzir costura. O contato é geométrico, não teste de alpha efetivo; mudanças isoladas da fonte não recalculam a gota. Sem simulação, desprendimento ao longo do tempo, refração ou animação. Catálogo anuncia slime e drip experimentais; seis outras famílias continuam reservadas. Testes escritos, homologação pendente.
