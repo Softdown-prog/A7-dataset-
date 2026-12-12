@@ -1552,6 +1552,7 @@ const assemblyDownloads=["foundationAssemblyPNG","foundationAssemblyJSON","found
 const assemblyCameraIds=["foundationAssemblyElevation","foundationAssemblySpan","foundationAssemblyTX",
   "foundationAssemblyTY","foundationAssemblyTZ","foundationAssemblySize","foundationAssemblySS"];
 function foundationAssemblyClear(){
+  foundationAppearanceCompareClear();
   foundationAssemblyResult=null;
   $("foundationAssemblyResult").hidden=true;
   $("foundationAssemblyImage").removeAttribute("src");
@@ -1612,6 +1613,7 @@ function foundationAssemblyUpdate(){
   const count=foundationAssemblyParts.length,bound=foundationAssemblyBudget(foundationAssemblyParts);
   $("foundationAssemblyRender").disabled=!active||!appearanceCompatible||!count||count>cap.partCountRange[1]||
     bound>cap.triangleUpperBoundBudget||!foundationAssemblyParts.every(p=>foundationAssemblySupports(p.source,cap));
+  $("foundationAppearanceCompare").disabled=$("foundationAssemblyRender").disabled||!foundationAppearanceCompareSupported(cap);
   $("foundationAssemblyHelp").textContent=!cap?"Servidor sem montagem compatível.":
     count+" peças · orçamento conservador "+bound+" / "+cap.triangleUpperBoundBudget+
     " triângulos. "+(layer?"Camada 2D selecionada: "+layer.id+".":"Nenhuma camada 2D selecionada.");
@@ -1736,6 +1738,7 @@ async function foundationAssemblyRender(){
   });
 }
 function foundationAssemblyShow(result){
+  foundationAppearanceCompareClear();
   foundationAssemblyResult=result;
   $("foundationAssemblyImage").src="data:image/png;base64,"+result.atlas.base64;
   const m=result.assembly.metrics,warnings=result.views.filter(v=>!v.alpha_bbox||v.touches_frame).map(v=>v.direction);
@@ -1960,3 +1963,78 @@ function assemblyAppearanceApply(lighting){
 }
 $("foundationAssemblyLightApply").addEventListener("click",()=>assemblyAction(()=>assemblyAppearanceApply(true)));
 $("foundationAssemblyMaterialApply").addEventListener("click",()=>assemblyAction(()=>assemblyAppearanceApply(false)));
+
+
+// Same-geometry default-vs-applied comparison, never an artistic approval.
+let foundationAppearanceComparison=null;
+function foundationAppearanceCompareSupported(cap){
+  const c=cap?.comparison;
+  return c?.contract==="A7_FOUNDATION_APPEARANCE_COMPARISON_V1"&&
+    c.endpoint==="foundation-appearance-comparison"&&c.baseline==="native_defaults_same_rgb_geometry_camera"&&
+    c.metricsDomain==="fully_opaque_pixels"&&c.alphaInvariant===true&&c.persistent===false;
+}
+function foundationAppearanceCompareClear(){
+  foundationAppearanceComparison=null;
+  $("foundationAppearanceComparison").hidden=true;
+  $("foundationAppearanceBefore").removeAttribute("src");
+  $("foundationAppearanceAfter").removeAttribute("src");
+  $("foundationAppearanceMetrics").textContent="";
+  $("foundationAppearanceReport").disabled=true;
+}
+function foundationAppearanceMetricsValid(m,max){
+  if(!m||!Number.isSafeInteger(m.opaque_pixels)||m.opaque_pixels<0||m.opaque_pixels>max||
+    !Number.isSafeInteger(m.changed_pixels)||m.changed_pixels<0||m.changed_pixels>m.opaque_pixels)return false;
+  const values=[m.changed_fraction,m.mean_absolute_rgb_delta,m.baseline_mean_luma,m.applied_mean_luma];
+  if(!m.opaque_pixels)return values.every(x=>x===null);
+  return values.every(Number.isFinite)&&m.changed_fraction===m.changed_pixels/m.opaque_pixels&&
+    m.changed_fraction>=0&&m.changed_fraction<=1&&values.slice(1).every(x=>x>=0&&x<=255);
+}
+function foundationAppearanceCompareValidate(result,request,cap){
+  foundationAssemblyValidate(result.applied,request,cap);
+  const b=result.baseline,a=b?.atlas,m=result.metrics;
+  if(result.contract!==cap.comparison.contract||result.status!=="review_required"||
+     result.art_approved!==false||result.training_approved!==false||result.runtime_promotion!==false||
+     !/^[a-f0-9]{64}$/.test(b?.recipe_sha256||"")||!assemblySame(b.views,result.applied.views)||
+     a?.media_type!=="image/png"||a.width!==2*request.size||a.height!==2*request.size||
+     !Number.isSafeInteger(a.bytes)||a.bytes<=0||typeof a.base64!=="string"||
+     a.base64.length!==4*Math.ceil(a.bytes/3)||!/^[a-f0-9]{64}$/.test(a.sha256||"")||
+     m?.alpha_equal!==true||m.domain!=="fully_opaque_pixels"||
+     !foundationAppearanceMetricsValid(m.overall,4*request.size**2)||
+     !Array.isArray(m.views)||m.views.length!==4||
+     m.views.some((v,i)=>v.direction!==foundationExtrusionOrder[i]||!foundationAppearanceMetricsValid(v,request.size**2))||
+     m.views.reduce((sum,v)=>sum+v.opaque_pixels,0)!==m.overall.opaque_pixels||
+     m.views.reduce((sum,v)=>sum+v.changed_pixels,0)!==m.overall.changed_pixels)
+    throw Error("Recibo de comparação incompatível.");
+}
+async function foundationAppearanceCompare(){
+  if(!foundationAppearanceCompareSupported(foundationAssemblyCaps))return;
+  return foundationCall(async check=>{
+    const cap=foundationAssemblyCaps,request=foundationAssemblyRequest();
+    foundationAppearanceCompareClear();
+    foundationMessage("Comparando iluminação e materiais na mesma malha...");
+    const result=await api("foundation-appearance-comparison",request);
+    check();foundationAppearanceCompareValidate(result,request,cap);
+    foundationAssemblyShow(result.applied);
+    foundationAppearanceComparison=result;
+    $("foundationAppearanceBefore").src="data:image/png;base64,"+result.baseline.atlas.base64;
+    $("foundationAppearanceAfter").src="data:image/png;base64,"+result.applied.atlas.base64;
+    const summary=v=>v.opaque_pixels?
+      (100*v.changed_fraction).toFixed(1)+"% de pixels alterados · ΔRGB médio "+v.mean_absolute_rgb_delta.toFixed(2)+
+      " · luminância "+v.baseline_mean_luma.toFixed(1)+" → "+v.applied_mean_luma.toFixed(1):
+      "sem pixels totalmente opacos; métricas indisponíveis";
+    $("foundationAppearanceMetrics").textContent="Alpha idêntico. "+summary(result.metrics.overall)+"\n"+
+      result.metrics.views.map(v=>v.direction+": "+summary(v)).join("\n");
+    $("foundationAppearanceComparison").hidden=false;
+    $("foundationAppearanceReport").disabled=false;
+    foundationMessage("Comparação concluída; revisão artística necessária.");
+  });
+}
+$("foundationAppearanceCompare").addEventListener("click",foundationAppearanceCompare);
+$("foundationAppearanceReport").addEventListener("click",()=>{
+  const r=foundationAppearanceComparison;if(!r)return;
+  const report={contract:r.contract,request:r.applied.request,metrics:r.metrics,
+    baseline_recipe_sha256:r.baseline.recipe_sha256,baseline_atlas_sha256:r.baseline.atlas.sha256,
+    applied_recipe_sha256:r.applied.assembly.recipe_sha256,applied_atlas_sha256:r.applied.atlas.sha256,
+    status:r.status,art_approved:false,training_approved:false,runtime_promotion:false};
+  downloadBlob(jsonBlob(report),"appearance-comparison-"+r.applied.assembly.recipe_sha256.slice(0,12)+".json");
+});

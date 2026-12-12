@@ -58,3 +58,9 @@
 #foundationAssemblyFields input,#foundationAssemblyFields select{width:100%;min-width:0}
 #foundationAssemblyImage{width:100%;max-width:512px;image-rendering:pixelated}
 #foundationAssemblyResult[hidden]{display:none}
+
+.appearance-comparison-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.appearance-comparison-pair figure{margin:0;min-width:0}
+.appearance-comparison-pair img{width:100%;max-width:512px;image-rendering:pixelated}
+#foundationAppearanceMetrics{white-space:pre-wrap;overflow-wrap:anywhere}
+#foundationAppearanceComparison[hidden]{display:none}

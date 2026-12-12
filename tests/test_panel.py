@@ -128,7 +128,9 @@ class PanelTests(unittest.TestCase):
                         "foundationAssemblyImportFile","foundationAssemblyImportText","foundationAssemblyImport",
                         "foundationAssemblyLightFields","foundationAssemblyLightEnabled","foundationAssemblyLightControls",
                         "foundationAssemblyLightApply","foundationAssemblyMaterialFields","foundationAssemblyMaterialEnabled",
-                        "foundationAssemblyMaterialControls","foundationAssemblyMaterialApply"):
+                        "foundationAssemblyMaterialControls","foundationAssemblyMaterialApply",
+                        "foundationAppearanceCompare","foundationAppearanceComparison","foundationAppearanceBefore",
+                        "foundationAppearanceAfter","foundationAppearanceMetrics","foundationAppearanceReport"):
                 self.assertEqual(page.data.count(('id="'+id_+'"').encode()),1)
             self.assertIn(b'/dataset-forge/api/v1/',page.data)
             self.assertNotIn(token.encode(),page.data)
@@ -161,6 +163,7 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'function assemblyAppearanceRead(raw,spec)',script.data)
             self.assertIn(b'request.source.lighting=foundationClone(assemblyLighting)',script.data)
             self.assertIn(b'else p.material_profile=value',script.data)
+            self.assertIn(b'api("foundation-appearance-comparison",request)',script.data)
             self.assertIn(b'id="foundationTransformFields" class="volume-inputs" disabled',page.data)
             self.assertFalse(root.exists())
 

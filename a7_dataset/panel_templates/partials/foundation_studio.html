@@ -193,6 +193,7 @@
     </div>
     <p>Use Aplicar propriedades antes de renderizar. Sólidos independentes podem se sobrepor; sem fusão ou validação de colisão.</p>
     <button id="foundationAssemblyRender" type="button" disabled>Renderizar montagem em quatro direções</button>
+    <button id="foundationAppearanceCompare" type="button" disabled>Comparar acabamento com padrão</button>
     <details>
       <summary>Salvar e recuperar montagem</summary>
       <p>Salva peças, aparência aplicada, câmera e resolução. Não salva PNG ou token. A cópia local permanece neste navegador; exporte JSON para outro dispositivo.</p>
@@ -213,6 +214,17 @@
     <button id="foundationAssemblyPNG" type="button" disabled>Baixar atlas PNG</button>
     <button id="foundationAssemblyJSON" type="button" disabled>Baixar receita volumétrica</button>
     <button id="foundationAssemblyReplay" type="button" disabled>Baixar pedido reproduzível</button>
+  </div>
+  <div id="foundationAppearanceComparison" hidden>
+    <h3>Comparação de acabamento</h3>
+    <p>Mesmas formas, câmera e RGB base; o padrão remove apenas iluminação e perfis explícitos. Atlas: sul/leste, norte/oeste.</p>
+    <div class="appearance-comparison-pair">
+      <figure><figcaption>Padrão nativo</figcaption><img id="foundationAppearanceBefore" alt="Atlas com acabamento padrão"></figure>
+      <figure><figcaption>Aparência aplicada</figcaption><img id="foundationAppearanceAfter" alt="Atlas com acabamento aplicado"></figure>
+    </div>
+    <pre id="foundationAppearanceMetrics"></pre>
+    <p>Métricas de diferença de cor nos pixels totalmente opacos, não notas de qualidade artística.</p>
+    <button id="foundationAppearanceReport" type="button" disabled>Baixar relatório JSON</button>
   </div>
   <p>Sem aprovação automática, gravação no dataset ou treinamento.</p>
 </section>

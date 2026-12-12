@@ -339,3 +339,11 @@ da cena. Marque a opção explícita, ajuste os campos e aplique.
 Campos vazios mantêm o padrão; desmarcar e aplicar remove a configuração.
 Sombras aumentam o custo de CPU. Os rascunhos e pedidos preservam a
 aparência, e a importação valida a montagem antes de substituir.
+
+#### Comparar acabamento (4D.3)
+
+Use Comparar acabamento com padrão depois de aplicar materiais e luz.
+Os dois atlas usam a mesma malha e câmera; o padrão omite apenas
+a aparência explícita. O relatório verifica alpha idêntico e diferenças
+RGB nos pixels totalmente opacos, por direção. Exporte o relatório
+JSON para reproduzir a comparação; não é aprovação artística.

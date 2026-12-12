@@ -509,3 +509,22 @@ a correspondência dos perfis surface_N e a iluminação. Servidores
 antigos não habilitam controles e não recebem configurações que não
 suportam. A aparência é aplicada explicitamente antes de renderizar.
 Sem alteração de malha, PBR completo, CI, deploy ou treinamento.
+
+## Refinamento 4D.3 — comparação controlada de acabamento
+
+POST /api/v1/foundation-appearance-comparison recebe o mesmo pedido
+da prévia de montagem. Valida a cena, gera uma malha compartilhada,
+renderiza dois atlas RGBA com câmera e RGB base iguais. O baseline
+remove apenas lighting e materialProfiles; a variante aplicada é a
+prévia normal. Alpha deve ser idêntico em todos os pixels, inclusive
+bordas suavizadas; divergência invalida a comparação. Métricas
+globais e por direção: quantidade de pixels totalmente opacos,
+quantidade e fração com RGB alterado, diferença absoluta média
+por canal (0..255), luminância média ponderada no espaço sRGB
+(0..255, não luminância física). Sem pixels opacos, métricas de
+diferença retornam null. Não mede qualidade artística, nem usa
+referências de validação/teste. O Flask mostra atlas lado a lado,
+confere recibos, exporta relatório JSON com hashes e pedido, e
+invalida a comparação ao alterar propriedades aplicadas.
+Não há promoção, alteração de geometria ou persistência no servidor.
+Cinco testes escritos; validação funcional pendente na VPS.
