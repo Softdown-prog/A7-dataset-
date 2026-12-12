@@ -313,3 +313,7 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 - [Catálogo e geração sob demanda V0.9.17](docs/GEOMETRY_CATALOG.md): 18 geradores registrados e lote 018 de 1500 ícones de cajados e bordões.
 
 - [Núcleo geométrico de autoria — migração 01](docs/GEOMETRY_AUTHORING.md): operações Canvas e regiões explícitas via Python/API Flask, independentes de treino.
+
+### Piloto de composição por descrição
+
+- [Cajados editáveis a partir de uma descrição curta](docs/STAFF_COMPOSITION_BRIEFS.md) (baseline procedural, sem pesos).
