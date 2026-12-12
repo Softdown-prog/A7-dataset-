@@ -72,3 +72,7 @@ renderiza o estudo de escudo durante a construção. O alvo padrão continua
 [Backlog MAP-01 a MAP-10](RENDER_PASSES_PLAN.md): albedo sem luz, normal, profundidade de câmera (distinta de altura), emissive e máscaras semânticas. Integrar primeiro aos dados geométricos existentes e depois às superfícies declaradas do Studio; não inferir mapas físicos a partir de gradientes pintados. Planejamento apenas, sem mudanças nos contratos atuais.
 
 Primeiro adaptador de passes disponível no motor analítico legado: [A7_RENDER_PASSES_V1](RENDER_PASSES_V1.md). Não confundir com suporte às cenas vetoriais do Studio; essa integração é pendente.
+
+## Superfícies para render passes
+
+[A7_GRAPHICS_SURFACES_V1](GRAPHICS_SURFACES.md) adiciona declarações independentes à cena vetorial sem alterar o contrato V1. O backend calcula mapas alinhados de pigmento, normal, altura, emissão e IDs a partir da geometria e propriedades autorais, não dos pixels iluminados. API experimental; UI e integração com encaixes pendentes.

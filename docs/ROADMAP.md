@@ -110,3 +110,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Render passes volumétricos: backend estático opt-in com captura de atributos no z-buffer, profundidade de câmera PNG16, emissão de materiais, normais finais e IDs/grupos de máscaras visíveis. [Contrato](RENDER_PASSES_V1.md). Sem CI, treino ou deploy; validação e integração vetorial/animada pendentes.
 
 - Render passes animados: intervalo de profundidade por clip, captura por pose real em quatro direções, manifesto de alinhamento e exportação incremental CLI; API de prévia de frame. [Contrato](RENDER_PASSES_V1.md). Sem CI/treino/deploy; atlas físico, UI/ZIP e homologação pendentes.
+
+- Graphics Core: contrato opt-in de superfícies vetoriais opacas com pigmento explícito, relevo planar, emissão e máscaras semânticas, API de passes Skia. [Documentação](GRAPHICS_SURFACES.md). Sem CI, treino ou deploy; relevo curvo, UI/ZIP, atlas e homologação pendentes.

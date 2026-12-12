@@ -39,3 +39,7 @@ API autenticada POST /api/v1/volume-animation-passes-preview: recipe, clip, dire
 CLI: `python -m a7_dataset.volume_engine.volume_animation_passes --recipe recipe.json --clip walk.json --output out/walk-passes --size 96`. Opcional --depth-range LO HI, --mask-spec spec.json. Um clip por comando, 4–32 frames, quatro direções, 32–1024 px nativos. Exporta inputs, animation_passes.json e subdiretórios direction/NN com manifestos e oito PNGs por frame. Grupos de máscara são conjuntos de IDs, não PNGs separados. A posição atlas_rect usa colunas por frame e linhas south/east/north/west; atlas_size descreve a montagem, não gera atlas físico nesta etapa. PNGs são escritos por frame, sem reter todos os rasters ou poses na RAM. Diretório temporário irmão e publicação só após sucesso; saída existente recusada.
 
 Escopo opaco, sem supersampling, sem UI/ZIP ou aprovação automática. Testes de paridade por frame, hashes, cobertura, intervalos e rejeição escritos, não executados.
+
+## Backend vetorial Skia
+
+[A7_GRAPHICS_SURFACES_V1](GRAPHICS_SURFACES.md): metadados explícitos de pigmento, altura planar, emissão e grupos de camadas; exportação A7_RENDER_PASSES_V1 com cobertura antialias e IDs discretos. Camera_depth ausente por não haver projeção volumétrica. API de prévia e exemplo originais. Sem homologação, relevo curvo, UI ou ZIP nesta etapa.

@@ -52,3 +52,7 @@ MAP-02/03/04/05/06/07: implementação inicial do backend volume-zbuffer-v1 com 
 ## Passes animados
 
 MAP-04/06/07: adaptação inicial para clips volumétricos com intervalo compartilhado entre quadros/direções e IDs de partes constantes. CLI por sequência de PNGs e API de prévia individual; atlas físico, UI, ZIP, transparência e homologação ainda pendentes. Testes escritos, não executados. [Contrato](RENDER_PASSES_V1.md).
+
+## Superfícies vetoriais
+
+MAP-02/03/05/06/07: implementação inicial opt-in do Graphics Core, com declaração obrigatória de pigmento, plano de altura, emissão e grupos, preservando a cena V1. Normal e height derivados da declaração, camera_depth indisponível. MAP-09 testes escritos, não executados. [Semântica e limites](GRAPHICS_SURFACES.md). Curvatura, encaixe com superfície, UI e exportação ZIP pendentes.

@@ -51,6 +51,10 @@ def animation_pass_capabilities():
     from .volume_engine.volume_animation_passes import capabilities
     return capabilities()
 
+def graphics_surface_capabilities():
+    from .graphics_core.surface_passes import capabilities
+    return capabilities()
+
 def capabilities():
     families={p:[{"family":f,"index":i} for i,(f,s) in enumerate(
         (anatomy.FAMILIES if p=="anatomy-v1" else GEOMETRY_PROFILES[p]).items()) if s=="train"] for p in PROFILES}
@@ -71,6 +75,7 @@ def capabilities():
             "volume_animation":panel_volume.capabilities(),
             "volume_comparison":panel_volume.comparison_capabilities(),
             "graphics_core":graphics_core.capabilities(),
+            "graphics_surface_passes":graphics_surface_capabilities(),
             "render_passes":render_passes.capabilities(),
             "volume_render_passes":volume_pass_capabilities(),
             "volume_animation_passes":animation_pass_capabilities()}
@@ -151,6 +156,9 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path=="/api/v1/graphics-surface-example":
+            from .graphics_core.surface_passes import example
+            return example()
         if path=="/api/v1/graphics-example":
             return graphics_example()
         if path=="/api/v1/drawing-lab/effects/catalog":
@@ -198,6 +206,9 @@ def route(root,method,path,data=None):
             return volume_pass_preview(data)
         if path=="/api/v1/render-passes-preview":
             return render_passes.preview(data)
+        if path=="/api/v1/graphics-surface-passes-preview":
+            from .graphics_core.surface_passes import preview as surface_preview
+            return surface_preview(data)
         if path=="/api/v1/graphics-preview":
             return graphics_core.preview(data)
         if path=="/api/v1/graphics-attachment-preview":
