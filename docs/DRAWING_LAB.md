@@ -34,6 +34,16 @@ Com o Bearer token existente, listar GET /api/v1/drawing-lab/sessions e criar um
 - GET /api/v1/drawing-lab/sessions/{id}/layers/{layer_id}: geometria somente da camada escolhida.
 - GET /api/v1/drawing-lab/sessions/{id}/observe: PNG CPU, hash e revisão; sem código nem receita completa. A interpretação visual requer cliente multimodal.
 - POST /api/v1/drawing-lab/operations: {"id":"orc-001","expected_revision":1,"operations":[{"op":"update","id":"cape","changes":{"fill":"#884433"}}],"note":"Capa ajustada; próximo: mãos"}. Operações add (layer completo), update (id, changes), remove (id), move (id,index, zero-based). Identidade e tipo de camada não mudam por update. Lista vazia com nota não vazia permite checkpoint textual. Validação por operação; lote inteiro atômico e protegido por revisão. Retorna recibo compacto, não código.
-- GET /api/v1/drawing-lab/sessions/{id}/steps: últimas 20 revisões registradas, operações, notas e hashes; revisões antigas anteriores à etapa 3 não são retroativamente registradas. Substituição integral é registrada como replace_scene, sem snapshot antigo; diário não é replay completo nem desfazer persistente.
+- GET /api/v1/drawing-lab/sessions/{id}/steps: últimas 20 revisões registradas, operações, notas e hashes; revisões antigas anteriores à etapa 3 não são retroativamente registradas. Substituição integral é registrada como replace_scene. Desde a etapa 4, cada versão disponível possui snapshot íntegro; o diário não é necessário para reconstruir a cena.
 
 A sessão não depende da memória do agente nem do navegador. O disco da VPS precisa montar a raiz do painel em volume persistente. Nenhum deploy foi executado; MCP ainda pendente. Não publicar automaticamente no jogo ou treino.
+
+## Versões recuperáveis (etapa 4)
+
+Cada escrita guarda a cena integral imutável com SHA-256, na mesma transação SQLite do snapshot atual e do diário. Nenhuma revisão é apagada por restauração. Instalações anteriores preservam a revisão atual na primeira escrita; versões antigas que só possuíam hashes não podem ser reconstruídas e não aparecem na lista.
+
+- GET /api/v1/drawing-lab/sessions/{id}/versions: últimas 50 versões recuperáveis, hashes, notas e revisão atual, sem geometria. next_before permite a próxima página em /versions/before/{next_before}.
+- GET /api/v1/drawing-lab/sessions/{id}/versions/{revision}: cena histórica validada, revisão e hash. 404 para revisão indisponível.
+- POST /api/v1/drawing-lab/restore: {"id":"orc-001","expected_revision":7,"source_revision":3,"note":"Voltei à capa original; próximo: mãos"}. Cria revisão 8 com a cena da 3, sem alterar as demais. Nota explícita, validação de integridade e controle concorrente; 409 para revisão atual divergente.
+
+O snapshot é JSON, não PNG nem TypeScript duplicado. Não há expurgo automático; acompanhar espaço em disco e incluir o banco em backup consistente SQLite. Não implica aprovação artística nem exportação para treino. Interface de seleção de versões e homologação na VPS ainda pendentes.

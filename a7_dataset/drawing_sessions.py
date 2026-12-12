@@ -70,10 +70,12 @@ def write(root, data):
         with db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("CREATE TABLE IF NOT EXISTS drawing_sessions (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, scene TEXT NOT NULL)")
-            row = db.execute("SELECT revision FROM drawing_sessions WHERE id=?", (ident,)).fetchone()
+            row = db.execute("SELECT revision,scene FROM drawing_sessions WHERE id=?", (ident,)).fetchone()
             current = row[0] if row else 0
             if current != expected:
                 raise RevisionConflict(current)
+            if row:
+                _archive(db, ident, current, row[1])
             revision = current + 1
             db.execute("INSERT INTO drawing_sessions(id,revision,scene) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,scene=excluded.scene", (ident,revision,payload))
             _record(db, ident, revision, [{"op":"replace_scene"}], "", payload)
@@ -89,6 +91,7 @@ def _journal(db):
 
 def _record(db, ident, revision, operations, note, payload):
     _journal(db)
+    _archive(db, ident, revision, payload)
     db.execute("INSERT INTO drawing_steps VALUES(?,?,?,?,?)",
                (ident, revision, json.dumps(operations, separators=(",", ":"), allow_nan=False),
                 note, hashlib.sha256(payload.encode()).hexdigest()))
@@ -218,6 +221,7 @@ def apply_operations(root, data):
             current, raw = row
             if current != expected:
                 raise RevisionConflict(current)
+            _archive(db, ident, current, raw)
             scene = json.loads(raw)
             for op in ops:
                 _apply(scene,op)
@@ -227,4 +231,118 @@ def apply_operations(root, data):
             _record(db,ident,revision,ops,note,payload)
     return {"id":ident,"revision":revision,"operations_applied":len(ops),
             "scene_sha256":hashlib.sha256(payload.encode()).hexdigest(),
+            "art_approved":False,"training_approved":False}
+
+
+def _archive(db, ident, revision, raw):
+    """Keep immutable scenes; called within the same write transaction."""
+    db.execute("""CREATE TABLE IF NOT EXISTS drawing_versions (
+        id TEXT NOT NULL, revision INTEGER NOT NULL, scene TEXT NOT NULL,
+        scene_sha256 TEXT NOT NULL, PRIMARY KEY(id, revision))""")
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    db.execute("INSERT INTO drawing_versions VALUES(?,?,?,?) ON CONFLICT(id,revision) DO NOTHING",
+               (ident,revision,raw,digest))
+    saved = db.execute("SELECT scene,scene_sha256 FROM drawing_versions WHERE id=? AND revision=?",
+                       (ident,revision)).fetchone()
+    if saved != (raw,digest):
+        raise ValueError("drawing version integrity mismatch")
+
+
+def _revision(value):
+    if type(value) is not int or not 1 <= value < 2**63-1:
+        raise ValueError("invalid revision")
+    return value
+
+
+def _load_version(db, ident, revision, current_row):
+    if _has_table(db,"drawing_versions"):
+        row = db.execute("SELECT scene,scene_sha256 FROM drawing_versions WHERE id=? AND revision=?",
+                         (ident,revision)).fetchone()
+        if row:
+            raw,digest = row
+            if hashlib.sha256(raw.encode()).hexdigest() != digest:
+                raise ValueError("drawing version integrity mismatch")
+            return raw,digest
+    # Existing installations have only the current scene until their next write.
+    if current_row[0] == revision:
+        raw = current_row[1]
+        return raw,hashlib.sha256(raw.encode()).hexdigest()
+    raise SessionMissing("drawing revision not available")
+
+
+def versions(root, ident, before=None):
+    ident = checked_id(ident)
+    if before is not None:
+        _revision(before)
+    with closing(_readonly(root)) as db:
+        db.execute("BEGIN")
+        if not _has_table(db,"drawing_sessions"):
+            raise SessionMissing(ident)
+        current = db.execute("SELECT revision,scene FROM drawing_sessions WHERE id=?", (ident,)).fetchone()
+        if current is None:
+            raise SessionMissing(ident)
+        ceiling = before if before is not None else 2**63-1
+        rows = db.execute("SELECT revision,scene_sha256 FROM drawing_versions WHERE id=? AND revision<? ORDER BY revision DESC LIMIT 51",
+                          (ident,ceiling)).fetchall() if _has_table(db,"drawing_versions") else []
+        entries = dict(rows)
+        if current[0] < ceiling:
+            entries.setdefault(current[0],hashlib.sha256(current[1].encode()).hexdigest())
+        ordered = sorted(entries,reverse=True)
+        page = ordered[:50]
+        journal = {}
+        if page and _has_table(db,"drawing_steps"):
+            placeholders = ",".join("?" for _ in page)
+            journal = dict(db.execute("SELECT revision,note FROM drawing_steps WHERE id=? AND revision IN ("+placeholders+")",
+                                      (ident,*page)).fetchall())
+    return {"id":ident,"current_revision":current[0],
+            "versions":[{"revision":v,"scene_sha256":entries[v],"note":journal.get(v,"")} for v in page],
+            "next_before":page[-1] if len(ordered)>50 else None}
+
+
+def read_version(root, ident, revision):
+    ident = checked_id(ident)
+    _revision(revision)
+    with closing(_readonly(root)) as db:
+        db.execute("BEGIN")
+        if not _has_table(db,"drawing_sessions"):
+            raise SessionMissing(ident)
+        current = db.execute("SELECT revision,scene FROM drawing_sessions WHERE id=?", (ident,)).fetchone()
+        if current is None:
+            raise SessionMissing(ident)
+        raw,digest = _load_version(db,ident,revision,current)
+    return {**snapshot(ident,revision,drawing_lab.validate(json.loads(raw))),
+            "scene_sha256":digest}
+
+
+def restore(root, data):
+    if not isinstance(data,dict) or set(data)!={"id","expected_revision","source_revision","note"}:
+        raise ValueError("expected id, expected_revision, source_revision and note")
+    ident = checked_id(data["id"])
+    expected = _revision(data["expected_revision"])
+    source = _revision(data["source_revision"])
+    note = data["note"]
+    if not isinstance(note,str) or not note.strip() or len(note)>2000:
+        raise ValueError("restore requires a resume note")
+    if source >= expected:
+        raise ValueError("source revision must precede current revision")
+    path = db_path(root)
+    if not path.is_file():
+        raise SessionMissing(ident)
+    with closing(sqlite3.connect(path,timeout=5)) as db:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            if not _has_table(db,"drawing_sessions"):
+                raise SessionMissing(ident)
+            current = db.execute("SELECT revision,scene FROM drawing_sessions WHERE id=?", (ident,)).fetchone()
+            if current is None:
+                raise SessionMissing(ident)
+            if current[0] != expected:
+                raise RevisionConflict(current[0])
+            raw,digest = _load_version(db,ident,source,current)
+            drawing_lab.validate(json.loads(raw))
+            _archive(db,ident,current[0],current[1])
+            revision = expected+1
+            db.execute("UPDATE drawing_sessions SET revision=?,scene=? WHERE id=?", (revision,raw,ident))
+            _record(db,ident,revision,[{"op":"restore","source_revision":source}],note,raw)
+    return {"id":ident,"revision":revision,"restored_from":source,"scene_sha256":digest,
             "art_approved":False,"training_approved":False}

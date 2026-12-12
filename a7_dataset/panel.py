@@ -144,6 +144,12 @@ def route(root,method,path,data=None):
                 return drawing_sessions.read(root,parts[0])
             if len(parts)==2 and parts[1] in ("summary","observe","steps"):
                 return {"summary":drawing_sessions.summary,"observe":drawing_sessions.observe,"steps":drawing_sessions.steps}[parts[1]](root,parts[0])
+            if len(parts)==2 and parts[1]=="versions":
+                return drawing_sessions.versions(root,parts[0])
+            if len(parts)==3 and parts[1]=="versions":
+                return drawing_sessions.read_version(root,parts[0],int(parts[2]))
+            if len(parts)==4 and parts[1:3]==["versions","before"]:
+                return drawing_sessions.versions(root,parts[0],int(parts[3]))
             if len(parts)==3 and parts[1]=="layers":
                 return drawing_sessions.get_layer(root,parts[0],parts[2])
             raise UnknownEndpoint("unknown drawing endpoint")
@@ -156,6 +162,8 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/drawing-lab/restore":
+            return drawing_sessions.restore(root,data)
         if path=="/api/v1/drawing-lab/operations":
             return drawing_sessions.apply_operations(root,data)
         if path=="/api/v1/drawing-lab/sessions":
