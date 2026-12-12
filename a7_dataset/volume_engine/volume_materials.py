@@ -72,7 +72,8 @@ def base_color(rgb, saturation=1):
     return tuple(max(0, min(255, luma+factor*d)) for d in delta)
 
 
-def shade(rgb,profile,point,n,light,view,ambient,diffuse,specular,visibility):
+def surface_attributes(rgb,profile,point,n):
+    """Intrinsic pigment, shading normal and texture modulation, before light."""
     if profile.get("reliefStrength",0):
         n=perturb(point,n,profile)
     f=profile.get("frequency",12)
@@ -91,6 +92,11 @@ def shade(rgb,profile,point,n,light,view,ambient,diffuse,specular,visibility):
     else:
         noise=0
     modulation=1+profile.get("contrast",0)*noise
+    return rgb,n,modulation
+
+
+def shade(rgb,profile,point,n,light,view,ambient,diffuse,specular,visibility):
+    rgb,n,modulation=surface_attributes(rgb,profile,point,n)
     ndl=max(0,dot(n,light))
     rough=profile.get("roughness",.8)
     metal=profile.get("metallic",0)

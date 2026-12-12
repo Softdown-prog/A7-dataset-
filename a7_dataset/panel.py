@@ -43,6 +43,10 @@ def strict_json(raw):
         raise ValueError("nonfinite JSON")
     return json.loads(raw,object_pairs_hook=pairs,parse_constant=reject)
 
+def volume_pass_capabilities():
+    from .volume_engine.volume_render_passes import capabilities
+    return capabilities()
+
 def capabilities():
     families={p:[{"family":f,"index":i} for i,(f,s) in enumerate(
         (anatomy.FAMILIES if p=="anatomy-v1" else GEOMETRY_PROFILES[p]).items()) if s=="train"] for p in PROFILES}
@@ -63,7 +67,8 @@ def capabilities():
             "volume_animation":panel_volume.capabilities(),
             "volume_comparison":panel_volume.comparison_capabilities(),
             "graphics_core":graphics_core.capabilities(),
-            "render_passes":render_passes.capabilities()}
+            "render_passes":render_passes.capabilities(),
+            "volume_render_passes":volume_pass_capabilities()}
 
 def preset(data):
     if not isinstance(data,dict) or set(data)!={"profile","family","seed","size"}:
@@ -180,6 +185,9 @@ def route(root,method,path,data=None):
         if path.startswith("/api/v1/jobs/") and len(path.split("/"))==5:
             return job_queue.get(root,path.split("/")[-1])
     elif method=="POST":
+        if path=="/api/v1/volume-render-passes-preview":
+            from .volume_engine.volume_render_passes import preview as volume_pass_preview
+            return volume_pass_preview(data)
         if path=="/api/v1/render-passes-preview":
             return render_passes.preview(data)
         if path=="/api/v1/graphics-preview":

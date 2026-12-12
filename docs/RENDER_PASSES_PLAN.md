@@ -44,3 +44,7 @@ Uma imagem de 1024² requer aproximadamente 4 MiB por RGBA8, 2 MiB por depth16 e
 ## Implementação inicial
 
 [Contrato e adaptador de altura V1](RENDER_PASSES_V1.md): MAP-01 definido inicialmente, MAP-02/03 e MAP-06 parcialmente implementados para primitivas/objetos legados; MAP-05 apenas emissão zero real do legado; MAP-04 camera_depth explicitamente indisponível. MAP-07 parcial e MAP-09 com testes escritos, não executados. UI, ZIP, volume, vetores e emissão não nula pendentes. Manter caixas do backlog abertas até homologação completa.
+
+## Adaptador volumétrico estático
+
+MAP-02/03/04/05/06/07: implementação inicial do backend volume-zbuffer-v1 com albedo, normal final, emissão não nula, profundidade de câmera PNG16 e IDs/grupos visíveis no mesmo passe de oclusão. Escopo estático opaco, sem supersampling e sem clips. MAP-09: testes escritos, não executados. [Contrato atualizado](RENDER_PASSES_V1.md). Integração vetorial, UI, ZIP e homologação continuam abertas.

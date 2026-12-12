@@ -106,3 +106,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core — melhoria transversal planejada: albedo, normal, depth, emissive e máscaras de materiais/roupas/equipamentos, com passes alinhados e contrato opt-in. [Backlog e estudo de viabilidade](RENDER_PASSES_PLAN.md). Sem implementação, CI, treino ou deploy nesta atualização.
 
 - Render passes: contrato opt-in e adaptador CPU do motor de altura, com albedo, normal, height, emissive zero, cobertura e IDs de partes/materiais. Profundidade de câmera explicitamente ausente; API Flask experimental. [Contrato](RENDER_PASSES_V1.md). Testes adicionados sem execução de CI; volume e integração vetorial pendentes.
+
+- Render passes volumétricos: backend estático opt-in com captura de atributos no z-buffer, profundidade de câmera PNG16, emissão de materiais, normais finais e IDs/grupos de máscaras visíveis. [Contrato](RENDER_PASSES_V1.md). Sem CI, treino ou deploy; validação e integração vetorial/animada pendentes.

@@ -13,7 +13,7 @@ from .volume_region_prism import region_prism
 from .volume_boolean_prism import boolean_prism
 from .volume_faceted import faceted
 from .volume_validation import validate_recipe
-from .volume_materials import settings, shade, ShadowMap, samples, base_color
+from .volume_materials import settings, shade, ShadowMap, samples, base_color, surface_attributes
 from .volume_bevel_normals import rounded_corner_normals, interpolate
 
 CONTRACT = "A7_VOLUMETRIC_V1"
@@ -169,14 +169,14 @@ def mesh(recipe):
     return triangles
 
 
-def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=None, return_part_ids=False):
+def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=None, return_part_ids=False, capture=None):
     if type(supersample) is not int or supersample not in (1,2,3):
         raise ValueError("Supersample must be 1, 2 or 3")
     if type(size) is not int or not 32<=size<=MAX_FRAME_SIZE:
         raise ValueError(f"Size outside 32..{MAX_FRAME_SIZE}")
     if size*supersample > MAX_RASTER_EDGE:
         raise ValueError(f"Supersampled raster exceeds {MAX_RASTER_EDGE}; reduce supersampling, not native frame size")
-    if return_part_ids and supersample != 1:
+    if (return_part_ids or capture is not None) and supersample != 1:
         raise ValueError("Part ID maps require native resolution (supersample=1)")
     output_size=size
     size *= supersample
@@ -234,6 +234,12 @@ def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=
                     pixels[index]=shade(rgb,profile,point,shading_normal,light,toward,ambient,diffuse,specular,visibility)
                 else:
                     pixels[index]=constant
+                    point=(0,0,0)
+                    shading_normal=n
+                if capture is not None:
+                    pigment, final_normal, modulation = surface_attributes(rgb,profile,point,shading_normal)
+                    capture.write(index,z,part,mat,pigment,final_normal,modulation,
+                                  profile.get("emission",0),right,up,toward)
     image=Image.new("RGBA",(size,size))
     image.putdata(pixels)
     if supersample>1:
