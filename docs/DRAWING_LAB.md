@@ -257,3 +257,14 @@ Job projectile_static, payload id, expected_revision, recipe e note. Receita A7_
 ```
 
 Até três camadas e três operações add, grupo prefix, IDs prefix_trail, prefix_body, prefix_core. As camadas são editáveis e exportáveis por PNG RGBA/TypeScript. Os limites de coordenadas, orçamento de camadas e unicidade de IDs são validados antes da aplicação atômica. O rastro termina no extremo traseiro nominal do corpo; formas estreitas podem apresentar uma costura ou separação visual. Não é movimento, velocidade, duração, balística, hitbox, colisão, sistema de dano, iluminação física ou animação. A âncora tip é metadado da receita original do job, não um novo campo no schema de cena. Catálogo anuncia sete famílias experimentais estáticas; orbe permanece reservado. Sem novas dependências, deploy ou treinamento. Testes preparados, homologação visual e benchmark pendentes.
+
+
+## Orbes mágicos estáticos (etapa 24)
+
+Job orb_static, payload id, expected_revision, recipe e note. Receita A7_DRAWING_ORB_V1: prefix (ID até 40 caracteres), center [x,y], radius (3–128 px), color #RRGGBB, opacity, core, glow (0–1), filaments (0–6), seed uint32 e light [x,y] não nulo. Corpo circular com gradiente radial deslocado na direção de luz para sugerir volume. Núcleo menor com alpha radial e recorte à silhueta; core=0 o omite. Glow controla halo opcional desenhado atrás, com raio máximo de 1,5 vezes o raio do corpo e opacidade máxima de 0,38 vezes a opacidade da receita. Glow=0 omite o halo. Filamentos são arcos estreitos, com extremidades afuniladas, posições determinadas pela seed e recorte ao corpo. A seed afeta apenas os filamentos. Opacity=0 deixa todo o conjunto invisível.
+
+```json
+{"id":"orb-001","kind":"orb_static","payload":{"id":"mage","expected_revision":1,"recipe":{"schema":"A7_DRAWING_ORB_V1","prefix":"mana","center":[48,48],"radius":20,"color":"#5685f0","opacity":0.9,"core":0.8,"glow":0.4,"filaments":3,"seed":42,"light":[-1,-1]},"note":"Revisar núcleo e volume"}}
+```
+
+Até nove camadas/nove operações add. Grupo prefix, IDs prefix_halo, prefix_body, prefix_core e prefix_arc_00 etc. Halo é estilizado, não emissive map, bloom, shader, ou luz física sobre outras camadas. Alpha composto por source-over, não aditivo. Sem pulso, movimento de partículas, animação ou lógica de combate. Geometria editável e exportação PNG RGBA/TS pelos caminhos existentes. Validação integral antes da edição; limites, histórico e recibos permanecem. Catálogo registra as oito famílias como experimental_static, review_required=true, animation_available=false. Não equivale à aprovação dos efeitos. Próxima frente: auditoria da implementação e das receitas, renderizações reais, revisão artística e benchmark, antes de um contrato temporal separado. Sem dependências ou ativação de produção. Testes preparados; execução e homologação pendentes.

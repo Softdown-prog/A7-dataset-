@@ -18,7 +18,8 @@ _STATIC = {"slime":("slime_static","A7_DRAWING_SLIME_V1"),
            "smoke":("smoke_static","A7_DRAWING_SMOKE_V1"),
            "fire":("fire_static","A7_DRAWING_FIRE_V1"),
            "sword_trail":("sword_trail_static","A7_DRAWING_SWORD_TRAIL_V1"),
-           "projectile":("projectile_static","A7_DRAWING_PROJECTILE_V1")}
+           "projectile":("projectile_static","A7_DRAWING_PROJECTILE_V1"),
+           "orb":("orb_static","A7_DRAWING_ORB_V1")}
 
 
 def catalog():

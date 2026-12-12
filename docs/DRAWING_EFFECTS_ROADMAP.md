@@ -1,6 +1,6 @@
 # Drawing Lab — planejamento de efeitos e materiais dinâmicos
 
-Estado atual: cinco efeitos naturais estáticos experimentais, rastro de espada e projétil estáticos (jobs sword_trail_static e projectile_static); orbe reservado. Não implica implantação, homologação, treinamento ou integração com jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
+Estado atual: oito famílias com operadores estáticos experimentais, incluindo orb_static. Próximo marco: auditoria de receitas e renderizações, regressão, desempenho e revisão artística antes de animação. Não implica implantação, homologação, treinamento ou integração com jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
 
 | Família | Técnica candidata | Parâmetros a definir | Aceite visual futuro |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Estado atual: cinco efeitos naturais estáticos experimentais, rastro de espada 
 | fire | V1: silhueta única com pontas, núcleo recortado e brasas opcionais | temperatura, combustível, subida, turbulência | núcleo claro, contorno variável e continuidade temporal |
 | sword_trail | V1: arco circular de largura variável, fade longitudinal aproximado e núcleo luminoso | trajetória, largura, duração, fade | acompanha o arco da espada, sem artefatos |
 | projectile | V1: sprite orientada de flecha ou energia, núcleo e rastro opcional; movimento futuro | velocidade, direção, duração, rastro | orientação e âncora consistentes |
-| orb | núcleo radial e halo limitado | raio, brilho, pulso, cor | volume legível sem halo excessivo |
+| orb | V1: corpo radial, núcleo recortado, filamentos internos e halo opcional limitado | raio, brilho, pulso, cor | volume legível sem halo excessivo |
 
 ## Contrato futuro para efeitos dinâmicos (proposta, não aceito pela API)
 Receita versionada por família, seed explícita para variações, posição/âncora, parâmetros tipados e, para animação, tempo normalizado e duração. Operador CPU determinístico independente da sessão da IA. Job persistente vinculado à revisão do workspace; somente tipos registrados e validados. Sem scripts arbitrários. Saídas pretendidas: cena editável quando representável, TypeScript procedural, PNG RGBA e quadros de animação com metadados. Para efeitos raster que não puderem ser traduzidos fielmente ao Canvas, declarar a limitação; não substituir silenciosamente por aproximações. Preservar composição, alpha, hashes, seed e revisão. Não exigir simulação física completa.

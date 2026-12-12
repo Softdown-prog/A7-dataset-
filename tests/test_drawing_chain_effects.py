@@ -31,7 +31,7 @@ class ChainAndEffectsTests(unittest.TestCase):
             self.assertEqual(len(ds.read(root,"orc")["scene"]["layers"]),2)
             self.assertEqual(dw.execute(root,"chain1",job["kind"],job["payload"])["revision"],2)
 
-    def test_effects_reserved(self):
+    def test_effects_catalog(self):
         cat=fx.catalog()
         self.assertEqual(len(cat["families"]),8)
         slime=next(f for f in cat["families"] if f["id"]=="slime")
@@ -63,8 +63,11 @@ class ChainAndEffectsTests(unittest.TestCase):
         self.assertTrue(projectile["executable"])
         self.assertEqual(projectile["status"],"experimental_static")
         self.assertEqual(projectile["job_kind"],"projectile_static")
-        self.assertEqual({f["id"] for f in cat["families"] if not f["executable"]},{"orb"})
-        self.assertTrue(all(f["status"]=="planned" for f in cat["families"] if not f["executable"]))
+        orb=next(f for f in cat["families"] if f["id"]=="orb")
+        self.assertTrue(orb["executable"])
+        self.assertEqual(orb["job_kind"],"orb_static")
+        self.assertTrue(all(f["executable"] and f["status"]=="experimental_static" for f in cat["families"]))
+        self.assertTrue(all(not f["animation_available"] and f["review_required"] for f in cat["families"]))
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"unused"
             token="local-test-token-1234567890"
