@@ -102,3 +102,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - V0.9.16: gerador por blocos V1 e lote 017 (1000 pictogramas planejados). 17100 planejados, 6000 confirmados. Evoluir receitas e ferramenta conjuntamente; próximo validar blocos, benchmark e bordões/roupas. Sem CI/treino.
 
 - V0.9.17: catálogo, geração individual sob demanda, registro de 18 geradores e lote 018 de 1500 exemplos planejados. 18600 planejados, 6000 confirmados. Validação e benchmark pendentes; próximo roupas e composição. Sem CI/treino.
+
+- Graphics Core — melhoria transversal planejada: albedo, normal, depth, emissive e máscaras de materiais/roupas/equipamentos, com passes alinhados e contrato opt-in. [Backlog e estudo de viabilidade](RENDER_PASSES_PLAN.md). Sem implementação, CI, treino ou deploy nesta atualização.

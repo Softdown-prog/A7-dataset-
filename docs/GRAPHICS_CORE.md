@@ -66,3 +66,7 @@ ou recarregar. Restaurar uma revisão recupera o pedido para nova validação.
 O alvo Docker opcional `graphics` instala Skia e suas bibliotecas nativas e
 renderiza o estudo de escudo durante a construção. O alvo padrão continua
 `generator`. O painel requer `--root` e a variável `A7_PANEL_TOKEN`.
+
+## Passes de renderização planejados
+
+[Backlog MAP-01 a MAP-10](RENDER_PASSES_PLAN.md): albedo sem luz, normal, profundidade de câmera (distinta de altura), emissive e máscaras semânticas. Integrar primeiro aos dados geométricos existentes e depois às superfícies declaradas do Studio; não inferir mapas físicos a partir de gradientes pintados. Planejamento apenas, sem mudanças nos contratos atuais.
