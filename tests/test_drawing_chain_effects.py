@@ -34,7 +34,12 @@ class ChainAndEffectsTests(unittest.TestCase):
     def test_effects_reserved(self):
         cat=fx.catalog()
         self.assertEqual(len(cat["families"]),8)
-        self.assertTrue(all(not f["executable"] and f["status"]=="planned" for f in cat["families"]))
+        slime=next(f for f in cat["families"] if f["id"]=="slime")
+        self.assertTrue(slime["executable"])
+        self.assertEqual(slime["status"],"experimental_static")
+        self.assertEqual(slime["job_kind"],"slime_static")
+        self.assertTrue(cat["execution_available"])
+        self.assertTrue(all(not f["executable"] and f["status"]=="planned" for f in cat["families"] if f["id"]!="slime"))
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"unused"
             token="local-test-token-1234567890"

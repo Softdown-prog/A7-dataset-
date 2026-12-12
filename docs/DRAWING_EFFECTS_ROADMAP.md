@@ -1,10 +1,10 @@
 # Drawing Lab — planejamento de efeitos e materiais dinâmicos
 
-Estado: reservado, não implementado. Não altera fila, renderizador, treinamento ou jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
+Estado atual: gosma estática experimental (job slime_static), demais famílias reservadas. Não implica implantação, homologação, treinamento ou integração com jogo. Catálogo consultável pela API autenticada. Prioridade sugerida: gosma e escorridos após máscaras/recortes; água, fumaça e fogo após transparência variável e controle temporal; efeitos de combate após curvas de trajetória e exportação animada.
 
 | Família | Técnica candidata | Parâmetros a definir | Aceite visual futuro |
 |---|---|---|---|
-| slime | união de lóbulos/campo implícito, contorno suave | viscosidade, tensão, brilho, transparência | silhueta contínua, sem bolhas desconectadas involuntárias |
+| slime | V1: contorno polar contínuo com lobos e gradiente radial; união implícita ainda futura | viscosidade e tensão estilizadas, lobos, transparência | silhueta contínua, sem bolhas desconectadas involuntárias |
 | drip | curvas com gravidade, pescoço afunilado e gota | ponto de adesão, comprimento, viscosidade | contato coerente, ponta arredondada, escorrimento natural |
 | water | campos de ondas e refração estilizada | fluxo, amplitude, reflexos, transparência | bordas translúcidas, direção e animação coerentes |
 | smoke | densidade procedural e ruído advectado | densidade, turbulência, vento, dissipação | alpha suave e sem borda de recorte |
@@ -13,7 +13,7 @@ Estado: reservado, não implementado. Não altera fila, renderizador, treinament
 | projectile | corpo e trilha dependentes do tempo | velocidade, direção, duração, rastro | orientação e âncora consistentes |
 | orb | núcleo radial e halo limitado | raio, brilho, pulso, cor | volume legível sem halo excessivo |
 
-## Contrato futuro (proposta, não aceito pela API)
+## Contrato futuro para efeitos dinâmicos (proposta, não aceito pela API)
 Receita versionada por família, seed explícita para variações, posição/âncora, parâmetros tipados e, para animação, tempo normalizado e duração. Operador CPU determinístico independente da sessão da IA. Job persistente vinculado à revisão do workspace; somente tipos registrados e validados. Sem scripts arbitrários. Saídas pretendidas: cena editável quando representável, TypeScript procedural, PNG RGBA e quadros de animação com metadados. Para efeitos raster que não puderem ser traduzidos fielmente ao Canvas, declarar a limitação; não substituir silenciosamente por aproximações. Preservar composição, alpha, hashes, seed e revisão. Não exigir simulação física completa.
 
 ## Critérios gerais

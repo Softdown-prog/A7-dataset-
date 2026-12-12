@@ -180,3 +180,14 @@ Job wear_pass, receita A7_DRAWING_WEAR_V1. É uma etapa separada dos materiais V
 ```
 
 Não altera silhueta, não remove material real, não simula fratura, oxidação química ou desgaste 3D. Bordas internas de recortes não são amostradas; o perímetro da fonte pode estar fora da área visível. Marcas recortadas podem ficar parcialmente ou totalmente ocultas em formas côncavas. A orientação é planar; não segue automaticamente o eixo da V3. Limites de 128 camadas e 64 operações permanecem (até 48 operações por passagem). Exportação PNG/TS, histórico e idempotência existentes. Efeitos dinâmicos continuam reservados; testes e homologação pendentes.
+
+
+## Gosma estática experimental (etapa 17)
+
+Primeiro operador da frente de efeitos: job slime_static com payload id, expected_revision, recipe e note. Receita A7_DRAWING_SLIME_V1: layer_id, center [x,y], size [largura,altura] nominal 8–256 px, color #RRGGBB, seed uint32, lobes 2–6, viscosity, surface_tension e translucency (0–1), light [x,y] não nulo. O contorno usa uma função radial positiva e periódica amostrada em 64 pontos, com modulação angular sem sobreposição de bolhas, amplitude reduzida por surface_tension e abaulamento inferior reduzido por viscosity. A dimensão real pode exceder a nominal; os limites geométricos da cena ainda se aplicam. Gradiente radial deslocado em direção à luz com cinco paradas de cor/alpha; a opacidade máxima é 1 - 0,65 * translucency. Tudo em uma camada editável, compatível com o renderer existente, máscaras, PNG RGBA e TypeScript.
+
+```json
+{"id":"slime-001","kind":"slime_static","payload":{"id":"monster","expected_revision":1,"recipe":{"schema":"A7_DRAWING_SLIME_V1","layer_id":"slime_body","center":[48,48],"size":[55,39],"color":"#69b74d","seed":42,"lobes":4,"viscosity":0.65,"surface_tension":0.55,"translucency":0.4,"light":[-1,-1]},"note":"Revisar silhueta e alpha"}}
+```
+
+Os parâmetros são controles artísticos, não unidades físicas. Sem união metaball, simulação, refração, movimento, interação com gravidade real, escorrimento ou animação. Não é uma garantia de qualidade visual; o brilho é pintado, não físico. O catálogo passa a anunciar apenas slime como experimental_static com job_kind e schema; executable indica implementação no código, não disponibilidade na VPS. As outras sete famílias permanecem planned e não executáveis. As menções históricas de catálogo inteiramente reservado nas etapas anteriores descrevem aquelas versões. Sem alteração de dados de treinamento. Próxima etapa proposta: escorridos com ancoragem explícita e pescoço afunilado.

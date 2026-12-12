@@ -1,4 +1,4 @@
-"""Reserved effect families. Discovery only; none is executable yet."""
+"""Effect discovery; static slime is an experimental worker operator."""
 
 SCHEMA = "A7_DRAWING_EFFECT_CATALOG_V1"
 _FAMILIES = (
@@ -14,8 +14,12 @@ _FAMILIES = (
 
 def catalog():
     return {"schema":SCHEMA,"families":[
-        {"id":ident,"label":label,"status":"planned","executable":False,
-         "proposed_parameters":list(params)}
+        {"id":ident,"label":label,
+         "status":"experimental_static" if ident=="slime" else "planned",
+         "executable":ident=="slime",
+         "proposed_parameters":list(params),
+         **({"job_kind":"slime_static","recipe_schema":"A7_DRAWING_SLIME_V1",
+             "animation_available":False,"review_required":True} if ident=="slime" else {})}
         for ident,label,params in _FAMILIES],
         "planned_outputs":["editable_scene","typescript","png_rgba","animation_frames"],
-        "execution_available":False}
+        "execution_available":True}
