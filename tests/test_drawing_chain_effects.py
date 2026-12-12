@@ -59,7 +59,12 @@ class ChainAndEffectsTests(unittest.TestCase):
         self.assertTrue(trail["executable"])
         self.assertEqual(trail["status"],"experimental_static")
         self.assertEqual(trail["job_kind"],"sword_trail_static")
-        self.assertTrue(all(not f["executable"] and f["status"]=="planned" for f in cat["families"] if f["id"] not in ("slime","drip","water","smoke","fire","sword_trail")))
+        projectile=next(f for f in cat["families"] if f["id"]=="projectile")
+        self.assertTrue(projectile["executable"])
+        self.assertEqual(projectile["status"],"experimental_static")
+        self.assertEqual(projectile["job_kind"],"projectile_static")
+        self.assertEqual({f["id"] for f in cat["families"] if not f["executable"]},{"orb"})
+        self.assertTrue(all(f["status"]=="planned" for f in cat["families"] if not f["executable"]))
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"unused"
             token="local-test-token-1234567890"
