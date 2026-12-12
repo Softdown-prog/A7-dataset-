@@ -29,6 +29,8 @@ def capabilities():
             "preview": "one_frame_one_direction", "export": "cli_frame_sequence",
             "atlas": {"schema":"A7_VOLUME_PASS_ATLAS_V1","export":"cli_from_frame_sequence",
                       "maxPageEdge":4096,"nativePixels":True},
+            "bundle":{"schema":"A7_VOLUME_ANIMATION_BUNDLE_V1",
+                      "export":"cli_from_atlas","verify":"cli_no_extraction","streaming":True},
             "persistent": False, "training": False}
 
 

@@ -47,3 +47,7 @@ Escopo opaco, sem supersampling, sem UI/ZIP ou aprovação automática. Testes d
 ## Atlas físico por canal
 
 [A7_VOLUME_PASS_ATLAS_V1](VOLUME_PASS_ATLAS.md) monta as sequências volumétricas existentes em páginas sincronizadas, preservando formatos PNG8/16 e coordenadas de todos os quadros. CLI independente sem rerender. ZIP animado e homologação pendentes.
+
+## Exportação ZIP animada
+
+[A7_VOLUME_ANIMATION_BUNDLE_V1](VOLUME_ANIMATION_BUNDLE.md): ZIP local verificável dos atlas, receitas, rig e clip, mantendo os PNGs originais e sem duplicar frames. UI e homologação pendentes.

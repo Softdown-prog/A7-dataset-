@@ -80,3 +80,7 @@ MAP-08 parcial: pacote verificável A7_GRAPHICS_REVIEW_BUNDLE_V1 para superfíci
 ## Atlas volumétrico
 
 MAP-08 parcial: atlas físico paginado por canal, verificação de hashes dos frames e cópia sem redimensionamento, com PNG16 nativo. MAP-09: testes escritos, não executados. [Contrato](VOLUME_PASS_ATLAS.md). ZIP animado, interface, transformação de superfícies vetoriais e homologação pendentes.
+
+## ZIP de animações
+
+MAP-08 parcial: CLI de pacote e verificador em fluxo, reutiliza atlas, preserva PNG16 e entradas, registra hashes, não aprova arte. MAP-09: testes escritos, não executados. [Contrato](VOLUME_ANIMATION_BUNDLE.md). UI de animações, integração vetorial e homologação pendentes.
