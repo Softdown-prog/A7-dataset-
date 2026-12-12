@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from . import __version__, manager, job_queue, anatomy
+from . import __version__, manager, job_queue, anatomy, drawing_lab, drawing_sessions, drawing_worker, drawing_effects
 from .batch import recipe_for, digest, json_bytes
 from .commands import encode, decode
 from .geometry import PROFILES as GEOMETRY_PROFILES
@@ -142,6 +142,34 @@ def route(root,method,path,data=None):
     if method=="GET":
         if path=="/api/v1/graphics-example":
             return graphics_example()
+        if path=="/api/v1/drawing-lab/effects/catalog":
+            return drawing_effects.catalog()
+        if path=="/api/v1/drawing-lab/jobs":
+            return drawing_worker.listing(root)
+        if path.startswith("/api/v1/drawing-lab/jobs/"):
+            parts=path.removeprefix("/api/v1/drawing-lab/jobs/").split("/")
+            if len(parts)==1:
+                return drawing_worker.status(root,parts[0])
+            if len(parts)==2 and parts[1]=="result":
+                return drawing_worker.result(root,parts[0])
+            raise UnknownEndpoint("unknown drawing job endpoint")
+        if path=="/api/v1/drawing-lab/sessions":
+            return drawing_sessions.list_sessions(root)
+        if path.startswith("/api/v1/drawing-lab/sessions/"):
+            parts=path.removeprefix("/api/v1/drawing-lab/sessions/").split("/")
+            if len(parts)==1:
+                return drawing_sessions.read(root,parts[0])
+            if len(parts)==2 and parts[1] in ("summary","observe","steps"):
+                return {"summary":drawing_sessions.summary,"observe":drawing_sessions.observe,"steps":drawing_sessions.steps}[parts[1]](root,parts[0])
+            if len(parts)==2 and parts[1]=="versions":
+                return drawing_sessions.versions(root,parts[0])
+            if len(parts)==3 and parts[1]=="versions":
+                return drawing_sessions.read_version(root,parts[0],int(parts[2]))
+            if len(parts)==4 and parts[1:3]==["versions","before"]:
+                return drawing_sessions.versions(root,parts[0],int(parts[3]))
+            if len(parts)==3 and parts[1]=="layers":
+                return drawing_sessions.get_layer(root,parts[0],parts[2])
+            raise UnknownEndpoint("unknown drawing endpoint")
         if path=="/api/v1/capabilities":
             return capabilities()
         if path=="/api/v1/catalog":
@@ -153,6 +181,16 @@ def route(root,method,path,data=None):
     elif method=="POST":
         if path=="/api/v1/graphics-preview":
             return graphics_core.preview(data)
+        if path=="/api/v1/drawing-lab/jobs":
+            return drawing_worker.enqueue(root,data)
+        if path=="/api/v1/drawing-lab/restore":
+            return drawing_sessions.restore(root,data)
+        if path=="/api/v1/drawing-lab/operations":
+            return drawing_sessions.apply_operations(root,data)
+        if path=="/api/v1/drawing-lab/sessions":
+            return drawing_sessions.write(root,data)
+        if path=="/api/v1/drawing-lab/preview":
+            return drawing_lab.preview(data)
         if path=="/api/v1/volume-animation-compare":
             return panel_volume.animation_compare(data)
         if path=="/api/v1/volume-animation-preview":
@@ -233,7 +271,11 @@ def create_app(root=None,token=None):
     def index():
         return render_template("index.html",version=__version__)
 
-    @app.get("/<any(app.js,style.css):filename>")
+    @app.get("/drawing-lab")
+    def drawing_lab_page():
+        return render_template("drawing_lab.html",version=__version__)
+
+    @app.get("/<any(app.js,style.css,drawing-lab.js,drawing-lab.css):filename>")
     def asset_file(filename):
         return send_from_directory(STATIC,filename)
 
@@ -265,6 +307,12 @@ def create_app(root=None,token=None):
                     raise ValueError("incomplete JSON body")
                 data=strict_json(raw)
             return response(route(root,request.method,"/api/v1/"+endpoint,data))
+        except drawing_sessions.RevisionConflict as exc:
+            return response({"error":"revision conflict","current_revision":exc.current},409)
+        except drawing_worker.MissingJob:
+            return response({"error":"drawing job not found"},404)
+        except drawing_sessions.SessionMissing:
+            return response({"error":"drawing session not found"},404)
         except UnknownEndpoint as exc:
             return response({"error":str(exc)},404)
         except (ValueError,TypeError,KeyError,IndexError,AttributeError,ArithmeticError,RecursionError) as exc:

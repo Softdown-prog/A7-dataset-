@@ -6,11 +6,12 @@
   <meta name="a7-api-base" content="{{ request.script_root }}/api/v1/">
   <title>{% block title %}A7 Dataset Forge{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('asset_file', filename='style.css') }}">
-  <script src="{{ url_for('asset_file', filename='app.js') }}" defer></script>
+  {% block scripts %}<script src="{{ url_for('asset_file', filename='app.js') }}" defer></script>{% endblock %}
 </head>
 <body>
 <header><h1>A7 Dataset Forge</h1><p>Estúdio de receitas e datasets · local · CPU · v{{ version }}</p></header>
 <main>
+<nav aria-label="Áreas do painel"><a href="{{ url_for('index') }}">Dataset Forge</a> · <a href="{{ url_for('drawing_lab_page') }}">Drawing Lab</a></nav>
 {% block content %}{% endblock %}
 </main>
 </body>
