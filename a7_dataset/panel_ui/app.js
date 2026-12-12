@@ -1368,7 +1368,7 @@ $("foundationBooleanReset").addEventListener("click",()=>{
 
 // Native volume preview is independent of the 2D composition result.
 const foundationExtrusionOrder=["south","east","north","west"];
-const foundationExtrusionControlIds=["foundationExtrusionDepth","foundationExtrusionBevel","foundationExtrusionBevelSegments","foundationExtrusionSegments","foundationExtrusionColor",
+const foundationExtrusionControlIds=["foundationExtrusionDepth","foundationExtrusionBevel","foundationExtrusionBevelSegments","foundationExtrusionSmoothNormals","foundationExtrusionSegments","foundationExtrusionColor",
   "foundationExtrusionElevation","foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY",
   "foundationExtrusionTZ","foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionMeshResolution"];
 let foundationExtrusionCaps=null,foundationExtrusionData=null;
@@ -1453,7 +1453,7 @@ function foundationBevelRead(raw,thickness){
   return width;
 }
 function foundationBevelSet(source,width){
-  if(width===undefined){delete source.bevel;delete source.bevel_segments;}
+  if(width===undefined){delete source.bevel;delete source.bevel_segments;delete source.smooth_normals;}
   else source.bevel=width;
   return source;
 }
@@ -1463,7 +1463,7 @@ function foundationBevelProfileSet(source,width,raw,roundedSupported){
     throw Error("Servidor sem suporte ao arredondamento da peça; configuração preservada.");
   if(roundedSupported){
     if(!/^[1-8]$/.test(raw))throw Error("Escolha de segmentos inválida.");
-    if(raw==="1")delete source.bevel_segments;
+    if(raw==="1"){delete source.bevel_segments;delete source.smooth_normals;}
     else source.bevel_segments=Number(raw);
   }
   return foundationBevelSet(source,width);
@@ -1492,9 +1492,35 @@ function foundationBevelProfileUpdate(prefix,eligible,active,roundedSupported,st
   const s=Number(segments.value);
   hint.textContent=(s===1?"Chanfro reto de 45°":s+" segmentos por borda, perfil circular aproximado")+
     " · limite conservador de "+(512*(s+1)-4)+" triângulos por peça. "+
-    "Cantos do contorno continuam mitrados; normais por face.";
+    "Cantos do contorno continuam mitrados; suavização de normais é opcional.";
+}
+function foundationSmoothNormalsSupported(cap){
+  const b=cap?.geo?.smoothNormals;
+  return foundationRoundedBevelSupported(cap)&&cap.geo.optionalSourceFields.includes("smooth_normals")&&
+    b?.mode==="rounded_edge_analytic"&&b.requiresRoundedBevel===true&&b.optInTrue===true&&
+    b.preservesGeometry===true&&b.hardContourCorners===true;
+}
+function foundationSmoothNormalsSet(source,enabled,supported){
+  if(!Object.hasOwn(source,"bevel_segments")){delete source.smooth_normals;return source;}
+  if(!supported){
+    if(Object.hasOwn(source,"smooth_normals"))throw Error("Servidor sem suporte às normais suavizadas; configuração preservada.");
+    return source;
+  }
+  if(enabled)source.smooth_normals=true;
+  else delete source.smooth_normals;
+  return source;
+}
+function foundationSmoothNormalsUpdate(prefix,eligible,active,supported,stored=false){
+  const field=$(prefix+"SmoothNormals");
+  $(prefix+"SmoothNormalsField").hidden=!(eligible&&supported)&&!stored;
+  const rounded=eligible&&$(prefix+"Bevel").value!==""&&/^[2-8]$/.test($(prefix+"BevelSegments").value);
+  field.disabled=!active||!supported||!rounded;
+  if(supported&&!rounded)field.checked=false;
 }
 function foundationBevelReceipt(part,metrics,source){
+  if(part.smoothNormals!==source.smooth_normals||metrics?.smooth_normals!==source.smooth_normals||
+     (Object.hasOwn(source,"smooth_normals")&&(source.smooth_normals!==true||
+      !Object.hasOwn(source,"bevel_segments")||metrics?.normal_mode!=="rounded_edge_analytic")))return false;
   if(part.bevel!==source.bevel||metrics?.bevel!==source.bevel||
      part.bevelSegments!==source.bevel_segments||metrics?.bevel_segments!==source.bevel_segments)return false;
   if(!Object.hasOwn(source,"bevel"))return !Object.hasOwn(source,"bevel_segments");
@@ -1520,6 +1546,8 @@ function foundationExtrusionUpdate(){
   bevel.disabled=!active||!bevelEligible;
   if(!bevelEligible){bevel.value="";$("foundationExtrusionBevelSegments").value="1";}
   foundationBevelProfileUpdate("foundationExtrusion",bevelEligible,active,foundationRoundedBevelSupported(cap));
+  if(!bevelEligible)$("foundationExtrusionSmoothNormals").checked=false;
+  foundationSmoothNormalsUpdate("foundationExtrusion",bevelEligible,active,foundationSmoothNormalsSupported(cap));
   $("foundationExtrusionBevelHelp").textContent=bevelEligible?
     "Chanfro opcional: contorno convexo, largura menor que metade da profundidade. O servidor verifica o inset.":"";
   $("foundationExtrusionHelp").textContent=!cap?"Servidor sem prévia volumétrica compatível.":
@@ -1559,6 +1587,7 @@ function foundationExtrusionSource(p){
     if(!field.checkValidity())throw Error("Largura do chanfro inválida.");
     foundationBevelProfileSet(source,foundationBevelRead(field.value,thickness),
       $("foundationExtrusionBevelSegments").value,foundationRoundedBevelSupported(foundationExtrusionCaps));
+    foundationSmoothNormalsSet(source,$("foundationExtrusionSmoothNormals").checked,foundationSmoothNormalsSupported(foundationExtrusionCaps));
   }
   return source;
 }
@@ -1690,7 +1719,9 @@ function foundationAssemblySupports(source,cap=foundationAssemblyCaps){
     (!Object.hasOwn(source,"bevel")||(foundationBevelEligible(source,foundationExtrusionCaps)&&
       Number.isFinite(source.bevel)&&source.bevel>0&&source.bevel<source.thickness/2))&&
     (!Object.hasOwn(source,"bevel_segments")||(Object.hasOwn(source,"bevel")&&foundationRoundedBevelSupported(foundationExtrusionCaps)&&
-      Number.isInteger(source.bevel_segments)&&source.bevel_segments>=2&&source.bevel_segments<=8));
+      Number.isInteger(source.bevel_segments)&&source.bevel_segments>=2&&source.bevel_segments<=8))&&
+    (!Object.hasOwn(source,"smooth_normals")||(source.smooth_normals===true&&Object.hasOwn(source,"bevel_segments")&&
+      foundationSmoothNormalsSupported(foundationExtrusionCaps)));
 }
 function foundationAssemblyBudget(parts){
   return parts.reduce((sum,p)=>sum+(p.source.shape_boolean?12*p.source.mesh_resolution**2:p.source.region?108:foundationBevelTriangleBound(p.source)),0);
@@ -1709,6 +1740,9 @@ function foundationAssemblyUpdate(){
   foundationBevelProfileUpdate("foundationAssembly",bevelEligible,active,
     foundationRoundedBevelSupported(foundationExtrusionCaps)&&cap?.optionalSourceFields?.includes("bevel_segments"),
     Object.hasOwn(p?.source??{},"bevel_segments"));
+  foundationSmoothNormalsUpdate("foundationAssembly",bevelEligible,active,
+    foundationSmoothNormalsSupported(foundationExtrusionCaps)&&cap?.optionalSourceFields?.includes("smooth_normals"),
+    Object.hasOwn(p?.source??{},"smooth_normals"));
   $("foundationAssemblyBevelHelp").textContent=bevelEligible?
     "Vazio remove o chanfro; aplique as propriedades para confirmar.":
     p?.source?.bevel!==undefined?"Servidor sem suporte a este chanfro; configuração preservada.":"";
@@ -1745,12 +1779,14 @@ function foundationAssemblyList(){
   $("foundationAssemblyThickness").value=String(p?.source.thickness??.2);
   $("foundationAssemblyBevel").value=p?.source.bevel===undefined?"":String(p.source.bevel);
   $("foundationAssemblyBevelSegments").value=String(p?.source.bevel_segments??1);
+  $("foundationAssemblySmoothNormals").checked=p?.source.smooth_normals===true;
   $("foundationAssemblyColor").value="#"+(p?.source.color??[65,140,210]).map(v=>v.toString(16).padStart(2,"0")).join("");
   $("foundationAssemblyPartInfo").textContent=p?
     "Cópia: "+foundationNames[p.source.family]+(p.source.shape_boolean?" · grade "+p.source.mesh_resolution:
       p.source.curve_segments?" · "+p.source.curve_segments+" segmentos":"")+
     (Object.hasOwn(p.source,"bevel")?" · chanfro "+p.source.bevel:"")+
-    (Object.hasOwn(p.source,"bevel_segments")?" · arredondamento "+p.source.bevel_segments+" segmentos":""):"";
+    (Object.hasOwn(p.source,"bevel_segments")?" · arredondamento "+p.source.bevel_segments+" segmentos":"")+
+    (p.source.smooth_normals===true?" · normais suavizadas":""):"";
   assemblyAppearanceLoadProfile(p?.material_profile);
   foundationAssemblyUpdate();
 }
@@ -1788,8 +1824,13 @@ function foundationAssemblyApply(){
       foundationAssemblyCaps.optionalSourceFields.includes("bevel_segments");
     if(!roundedSupported&&Object.hasOwn(source,"bevel_segments"))
       throw Error("Servidor sem suporte ao arredondamento da peça; configuração preservada.");
+    const smoothSupported=foundationSmoothNormalsSupported(foundationExtrusionCaps)&&
+      foundationAssemblyCaps.optionalSourceFields.includes("smooth_normals");
+    if(!smoothSupported&&Object.hasOwn(source,"smooth_normals"))
+      throw Error("Servidor sem suporte às normais suavizadas; configuração preservada.");
     foundationBevelProfileSet(source,foundationBevelRead(field.value,thickness),
       $("foundationAssemblyBevelSegments").value,roundedSupported);
+    foundationSmoothNormalsSet(source,$("foundationAssemblySmoothNormals").checked,smoothSupported);
   }else if(Object.hasOwn(source,"bevel")){
     throw Error("Servidor incompatível com o chanfro da peça; configuração preservada.");
   }

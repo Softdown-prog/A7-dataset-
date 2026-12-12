@@ -14,6 +14,7 @@ from .volume_boolean_prism import boolean_prism
 from .volume_faceted import faceted
 from .volume_validation import validate_recipe
 from .volume_materials import settings, shade, ShadowMap, samples, base_color
+from .volume_bevel_normals import rounded_corner_normals, interpolate
 
 CONTRACT = "A7_VOLUMETRIC_V1"
 MAX_FRAME_SIZE = 1024
@@ -203,11 +204,14 @@ def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=
         shadow_map=ShadowMap(triangles,light)
     colors = {name: base_color(rgb, profiles.get(name, {}).get("saturation", 1))
               for name, rgb in recipe["materials"].items()}
-    for part,mat,verts in triangles:
+    smooth=rounded_corner_normals(recipe,triangles)
+    for face_index,(part,mat,verts) in enumerate(triangles):
+        corners=smooth.get(face_index)
         n=cross(sub(verts[1],verts[0]),sub(verts[2],verts[0]))
         length=math.sqrt(dot(n,n))
         if length<1e-10: continue
-        if dot(n,toward)<0: n=tuple(-v for v in n)
+        flip=dot(n,toward)<0
+        if flip: n=tuple(-v for v in n)
         n=tuple(v/length for v in n)
         rgb=colors[mat]
         profile=profiles.get(mat,{})
@@ -221,10 +225,12 @@ def render(recipe, triangles, direction, size=144, *, supersample=1, shadow_map=
                 depth[index]=z
                 if owners is not None:
                     owners[index] = part_codes[part]
-                if textured or shadows:
-                    point=tuple(u*i+v*j+w*k for i,j,k in zip(*verts))
+                if textured or shadows or corners is not None:
+                    point=tuple(u*i+v*j+w*k for i,j,k in zip(*verts)) if textured or shadows else (0,0,0)
+                    # Shadow bias stays geometric, independent of shading normals.
                     visibility=shadow_map.visibility(point,n) if shadows else 1
-                    pixels[index]=shade(rgb,profile,point,n,light,toward,ambient,diffuse,specular,visibility)
+                    shading_normal=interpolate(corners,u,v,w,flip) if corners is not None else n
+                    pixels[index]=shade(rgb,profile,point,shading_normal,light,toward,ambient,diffuse,specular,visibility)
                 else:
                     pixels[index]=constant
     image=Image.new("RGBA",(size,size))

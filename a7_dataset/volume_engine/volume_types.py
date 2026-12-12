@@ -144,6 +144,7 @@ class PolygonPart(TypedDict):
     rotation: NotRequired[Vec3]
     bevel: NotRequired[Number]
     bevelSegments: NotRequired[int]
+    smoothNormals: NotRequired[Literal[True]]
 
 
 class RegionPrismPart(TypedDict):

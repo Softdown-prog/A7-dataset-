@@ -633,3 +633,23 @@ O ganho de suavidade é geométrico, por subdivisão; normais permanecem
 por face, cantos mitrados e domínio estritamente convexo.
 A suavização de normais será tratada separadamente para não alterar
 renders anteriores. Sem CI, deploy ou treinamento.
+
+## Refinamento 4E.5 — normais suavizadas nas bordas curvas
+
+Opt-in smooth_normals: true exige bevel_segments (2..8); na receita
+nativa smoothNormals: true. Ausente mantém normais por face e hashes
+anteriores. Normais analíticas do perfil circular são calculadas por
+canto de triângulo a partir da normal da tampa e da lateral central;
+interpolação baricêntrica normalizada por pixel. Não mistura normais
+entre arestas do contorno, peças ou materiais. A faixa central e tampas
+permanecem planas. Geometria, profundidade, alpha, orçamento e mapa de
+sombras não mudam; o viés de sombra usa normal geométrica. A aparência
+pode mudar brilho e textura orientada pela normal. Custo de CPU por pixel
+aumenta, sem benchmark nesta etapa. Não suporta rig nesta modalidade;
+OBJ permanece geométrico sem exportação de normais analíticas.
+Checkbox no Flask para extrusão e montagem, habilitado apenas no perfil
+curvo; remover largura ou escolher reto remove a opção. Servidor antigo
+não descarta configuração aplicada. Comparação de materiais preserva
+a escolha de normais nas duas variantes, pois compara iluminação e
+perfis, não suavização. Cinco testes Python preparados, validação VPS
+pendente. Sem CI, deploy, treino ou alteração de corpus.

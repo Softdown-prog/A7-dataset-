@@ -116,6 +116,7 @@ class PanelTests(unittest.TestCase):
                         "foundationExtrusionFields","foundationExtrusionRender","foundationExtrusionDepth",
                         "foundationExtrusionBevelField","foundationExtrusionBevel","foundationExtrusionBevelHelp",
                         "foundationExtrusionBevelSegmentsField","foundationExtrusionBevelSegments","foundationExtrusionBevelProfileHint",
+                        "foundationExtrusionSmoothNormalsField","foundationExtrusionSmoothNormals",
                         "foundationExtrusionSegments","foundationExtrusionColor","foundationExtrusionElevation",
                         "foundationExtrusionSpan","foundationExtrusionTX","foundationExtrusionTY","foundationExtrusionTZ",
                         "foundationExtrusionSize","foundationExtrusionSS","foundationExtrusionImage",
@@ -125,6 +126,7 @@ class PanelTests(unittest.TestCase):
                         "foundationAssemblyReplace","foundationAssemblyDepthCenter","foundationAssemblyThickness",
                         "foundationAssemblyBevelField","foundationAssemblyBevel","foundationAssemblyBevelHelp",
                         "foundationAssemblyBevelSegmentsField","foundationAssemblyBevelSegments","foundationAssemblyBevelProfileHint",
+                        "foundationAssemblySmoothNormalsField","foundationAssemblySmoothNormals",
                         "foundationAssemblyColor","foundationAssemblyApply","foundationAssemblyRemove",
                         "foundationAssemblyClear","foundationAssemblyRender","foundationAssemblyImage",
                         "foundationAssemblyPNG","foundationAssemblyJSON","foundationAssemblyReplay",
@@ -172,6 +174,7 @@ class PanelTests(unittest.TestCase):
             self.assertIn(b'foundationBevelProfileSet(source,foundationBevelRead(field.value,thickness)',script.data)
             self.assertIn(b'function foundationBevelTriangleBound(source)',script.data)
             self.assertIn(b'function foundationRoundedBevelSupported(cap)',script.data)
+            self.assertIn(b'function foundationSmoothNormalsSupported(cap)',script.data)
             self.assertIn(b'localStorage.setItem(key,raw)',script.data)
             self.assertIn(b'foundationAssemblyCommitImport(request,result)',script.data)
             self.assertIn(b'function foundationAssemblyStorageKey()',script.data)

@@ -92,7 +92,7 @@ def validate_part(value: object, path: str, materials: dict) -> None:
         except ValueError as error:
             fail(path,str(error))
     elif kind == "polygonSolid":
-        fields(part, path, common | {"points", "thickness"}, {"offset", "center", "rotation", "bevel", "bevelSegments"})
+        fields(part, path, common | {"points", "thickness"}, {"offset", "center", "rotation", "bevel", "bevelSegments", "smoothNormals"})
     elif kind == "icosphere":
         fields(part, path, common | {"center", "radii", "subdivisions"}, {"rotation"})
     elif kind == "bezierTube":
@@ -147,6 +147,8 @@ def validate_part(value: object, path: str, materials: dict) -> None:
             if "bevel" not in part:
                 fail(path+".bevelSegments","Requires bevel width")
             number(part["bevelSegments"],path+".bevelSegments",2,8,integer=True)
+        if "smoothNormals" in part and (part["smoothNormals"] is not True or "bevelSegments" not in part):
+            fail(path+".smoothNormals","Requires true and rounded bevel")
         number(part.get("offset", 0), path + ".offset", -1, 1)
         vector(part.get("center", [0, 0, 0]), path + ".center", -20, 20)
         vector(part.get("rotation", [0, 0, 0]), path + ".rotation")
@@ -270,6 +272,8 @@ def validate_recipe(value: object) -> VolumeRecipe:
         validate_part(part, p, materials)
         if part["kind"] in ("regionPrism","booleanPrism") and "rig" in data:
             fail(p, "prism part does not support rigs yet")
+        if part.get("smoothNormals") is True and "rig" in data:
+            fail(p,"Smooth rounded bevel does not support rigged recipes yet")
         if part["id"] in ids:
             fail(p + ".id", "Duplicate part ID")
         ids.add(part["id"])
