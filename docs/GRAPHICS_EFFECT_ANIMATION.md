@@ -15,3 +15,7 @@ Exporta clip.json, sequence.json, base_maps/ (oito passes nativos da base e reci
 ## Atlas sincronizado
 
 [A7_GRAPHICS_EFFECT_ATLAS_V1](GRAPHICS_EFFECT_ATLAS.md) empacota os oito canais variáveis em páginas sincronizadas sem rerender, preserva os dois canais estáticos e os passes nativos da base. CLI independente; revisão visual pendente.
+
+## Inspetor temporal no painel
+
+A seção Animações de efeitos carrega presets das cinco famílias ou clip JSON, permite editar o clip e prepara prévias reais por lotes de até quatro quadros. POST /api/v1/graphics-effect-animation-preset {family}; POST /api/v1/graphics-effect-animation-batch {clip,start,count}, recibo A7_GRAPHICS_EFFECT_ANIMATION_BATCH_V1. Uma preparação de base por lote; sem cache global ou persistência, limite de 24 MiB de JSON canônico por resposta. Navegador mantém até 64 MiB de PNGs únicos, deduplica por hash, confere formato/dimensões/bytes e SHA256 quando Web Crypto está disponível. Rejeita inconsistências em canais estáticos e tempos. Cancelamento descarta a resposta pendente e libera URLs; não interrompe o trabalho servidor já iniciado. Reprodução local sem novos renders, duas imagens sincronizadas, velocidade 0,25× a 2×, navegação, downloads PNG/clip/pedido/manifesto. Sem prévia de atlas físico, GIF, ZIP ou promoção. Testes de contrato/Flask escritos, homologação no navegador e com Skia pendente. Sem CI, treino ou deploy.

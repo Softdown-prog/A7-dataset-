@@ -268,6 +268,14 @@ def route(root,method,path,data=None):
         if path=="/api/v1/drawing-lab/effects/animation-preview":
             from .drawing_effect_animation import preview as animation_preview
             return animation_preview(data)
+        if path=="/api/v1/graphics-effect-animation-batch":
+            from .graphics_core.effect_animation import batch_preview
+            return batch_preview(data)
+        if path=="/api/v1/graphics-effect-animation-preset":
+            from .graphics_core.effect_animation import example
+            if not isinstance(data,dict) or set(data)!={"family"}:
+                raise ValueError("expected effect family")
+            return example(data["family"])
         if path=="/api/v1/graphics-effect-animation-preview":
             from .graphics_core.effect_animation import preview as effect_animation_preview
             return effect_animation_preview(data)

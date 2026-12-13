@@ -15,6 +15,9 @@ from . import effect_occlusion as occlusion, scene
 SCHEMA = "A7_GRAPHICS_EFFECT_ANIMATION_V1"
 RESULT = "A7_GRAPHICS_EFFECT_ANIMATION_FRAME_V1"
 SEQUENCE = "A7_GRAPHICS_EFFECT_ANIMATION_SEQUENCE_V1"
+BATCH = "A7_GRAPHICS_EFFECT_ANIMATION_BATCH_V1"
+MAX_BATCH = 4
+MAX_BATCH_BYTES = 24 * 1024 * 1024
 SHARED = ("base","occluder_coverage")
 CHANNELS = ("base","base_relit","effects","effect_emissive","composite",
             "effect_coverage","composite_coverage","occluder_coverage",
@@ -28,6 +31,8 @@ def capabilities():
             "baseMotion":False,"sharedBase":True,"channels":list(CHANNELS),
             "previewEndpoint":"/api/v1/graphics-effect-animation-preview",
             "exampleEndpoint":"/api/v1/graphics-effect-animation-example",
+            "batchEndpoint":"/api/v1/graphics-effect-animation-batch",
+            "batchSchema":BATCH,"maxBatchFrames":MAX_BATCH,"maxBatchBytes":MAX_BATCH_BYTES,
             "export":"cli","atlas":{"schema":"A7_GRAPHICS_EFFECT_ATLAS_V1",
                                      "export":"cli_from_sequence","maxPageEdge":4096},
             "persistent":False,"training":False}
@@ -96,6 +101,32 @@ def preview(data):
             "images":{k:{**report["composition"]["channels"][k],
                          "png_base64":base64.b64encode(raw).decode("ascii")}
                       for k,raw in maps.items()}}
+
+
+def batch_preview(data):
+    """Bounded, stateless batch; reuse the base once within this request."""
+    scene.fields(data,("clip","start","count"))
+    scene.require(isinstance(data["clip"],dict),"invalid clip")
+    effect=temporal.validate(data["clip"].get("effect"))
+    start,count=data["start"],data["count"]
+    scene.require(type(start) is int and type(count) is int and
+                  0<=start<effect["frame_count"] and 1<=count<=MAX_BATCH and
+                  start+count<=effect["frame_count"],"invalid preview batch range")
+    prepared=Prepared(data["clip"])
+    result={"schema":BATCH,**bridge.FLAGS,"clip_sha256":prepared.clip_hash,
+            "start":start,"count":count,"frame_count":effect["frame_count"],
+            "frame_duration_ms":effect["frame_duration_ms"],"loop":effect["loop"],"frames":[]}
+    used=len(json_bytes(result))
+    for index in range(start,start+count):
+        report,request,maps=prepared.frame(index)
+        entry={"manifest":report,"recipe":request,
+               "images":{k:{**report["composition"]["channels"][k],
+                            "png_base64":base64.b64encode(raw).decode("ascii")}
+                         for k,raw in maps.items()}}
+        used+=len(json_bytes(entry))+1
+        scene.require(used<=MAX_BATCH_BYTES,"preview batch exceeds byte budget; use fewer frames or CLI")
+        result["frames"].append(entry)
+    return result
 
 
 def export(clip,output):

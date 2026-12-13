@@ -1,0 +1,37 @@
+<section id="graphicsEffectStudio">
+  <h2>Animações de efeitos — experimental</h2>
+  <p>Prévia real dos efeitos, iluminação e oclusão. A base permanece estática. Nenhuma promoção automática.</p>
+  <p id="geaStatus" role="status" aria-live="polite">Conecte ao painel para consultar a disponibilidade.</p>
+  <fieldset id="geaInputs" disabled>
+    <legend>Clip e estudos originais</legend>
+    <label>Família <select id="geaFamily"></select></label>
+    <button id="geaPreset" type="button">Carregar estudo</button>
+    <label>Abrir clip JSON <input id="geaFile" type="file" accept=".json,application/json"></label>
+    <label>Clip editável <textarea id="geaClip" rows="10" spellcheck="false"></textarea></label>
+    <button id="geaRender" type="button">Preparar animação</button>
+    <button id="geaCancel" type="button" disabled>Cancelar carregamento</button>
+    <progress id="geaProgress" value="0" max="1" aria-label="Quadros preparados"></progress>
+  </fieldset>
+  <div id="geaResult" hidden>
+    <div class="gea-controls">
+      <button id="geaPlay" type="button">Reproduzir</button>
+      <button id="geaPause" type="button">Pausar</button>
+      <button id="geaPrev" type="button">Anterior</button>
+      <button id="geaNext" type="button">Próximo</button>
+      <label>Velocidade <select id="geaSpeed"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      <label>Quadro <input id="geaSeek" type="range" min="0" max="0" value="0" step="1"></label>
+    </div>
+    <p id="geaTime"></p>
+    <div class="gm-pair">
+      <figure><label>Referência <select id="geaLeft"></select></label><img id="geaLeftImage" alt="Canal de referência da animação"><figcaption id="geaLeftInfo"></figcaption></figure>
+      <figure><label>Comparação <select id="geaRight"></select></label><img id="geaRightImage" alt="Canal de comparação da animação"><figcaption id="geaRightInfo"></figcaption></figure>
+    </div>
+    <button id="geaDownloadLeft" type="button">Baixar PNG esquerdo</button>
+    <button id="geaDownloadRight" type="button">Baixar PNG direito</button>
+    <button id="geaDownloadClip" type="button">Baixar clip</button>
+    <button id="geaDownloadFrame" type="button">Baixar pedido do quadro</button>
+    <button id="geaDownloadManifest" type="button">Baixar manifesto do quadro</button>
+    <details><summary>Recibo do quadro atual</summary><pre id="geaManifest"></pre></details>
+    <p>Os canais de emissão e cobertura não equivalem a profundidade física. O atlas completo permanece disponível por CLI.</p>
+  </div>
+</section>

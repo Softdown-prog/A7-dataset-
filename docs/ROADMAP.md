@@ -144,3 +144,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core: composição temporal V1 combina cinco famílias de efeitos com emissão/oclusão V3, base estática reutilizada, dez canais por quadro, recibos e exportação em fluxo. [Contrato](GRAPHICS_EFFECT_ANIMATION.md). Testes escritos, homologação pendente; sem CI, treino ou deploy. Próximo: atlas de efeitos sincronizado e prévia visual.
 
 - Graphics Core: atlas de efeitos V1, oito canais variáveis paginados, dois estáticos independentes, preservação de PNG16 e hashes, CLI sem rerender. [Contrato](GRAPHICS_EFFECT_ATLAS.md). Testes escritos, homologação pendente; sem CI, treino ou deploy. Próximo: prévia visual e revisão integrada dos efeitos.
+
+- Graphics Core: inspetor temporal Flask, presets, lotes de quatro quadros, reprodução local sincronizada e comparação de dez canais, downloads de revisão. [Contrato](GRAPHICS_EFFECT_ANIMATION.md). Testes adicionados, homologação Skia/Flask/navegador pendente; sem CI, treino ou deploy. Próximo: consolidação dos efeitos e homologação visual.

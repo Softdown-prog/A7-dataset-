@@ -83,3 +83,14 @@
 .gm-pair figcaption{font-size:.8rem;margin-top:6px}
 #gmResult[hidden]{display:none}
 @media(max-width:620px){.gm-pair{grid-template-columns:1fr}}
+
+#graphicsEffectStudio,#geaInputs,#geaResult{min-width:0;max-width:100%}
+#geaInputs{border:1px solid #34495c;border-radius:8px;padding:12px}
+#geaClip{width:100%;min-width:0;box-sizing:border-box}
+#geaProgress{width:100%}
+#geaStatus,#geaTime,#geaManifest{overflow-wrap:anywhere}
+#geaManifest{max-height:360px;overflow:auto;white-space:pre-wrap;font-size:.8rem}
+#geaResult[hidden]{display:none}
+.gea-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gea-controls label{min-width:0}
+#geaSeek{max-width:100%}
