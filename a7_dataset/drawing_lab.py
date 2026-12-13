@@ -159,15 +159,14 @@ def outline(layer):
     return pts
 
 
-def styled_fill(size, points, layer, scale):
-    """Rasterize linear or concentric radial RGBA gradients in scene space."""
+def _gradient_tile(size, points, layer, scale):
+    """Rasterize the gradient only within the original full-mask bounds."""
     gradient=layer["gradient"]
     mask=Image.new("L",size)
     ImageDraw.Draw(mask).polygon(points,fill=round(layer["opacity"]*255))
-    overlay=Image.new("RGBA",size)
     bounds=mask.getbbox()
     if not bounds:
-        return overlay
+        return None,None
     x0,y0,x1,y1=bounds
     x=(np.arange(x0,x1,dtype=np.float64)+0.5)/scale
     y=(np.arange(y0,y1,dtype=np.float64)+0.5)/scale
@@ -186,7 +185,15 @@ def styled_fill(size, points, layer, scale):
         pixels[:,:,channel]=np.rint(np.interp(t,offsets,[c[channel] for c in colors])).astype(np.uint8)
     stop_alpha=np.interp(t,offsets,[s.get("alpha",1) for s in stops])
     pixels[:,:,3]=np.rint(np.asarray(mask.crop(bounds))*stop_alpha).astype(np.uint8)
-    overlay.paste(Image.fromarray(pixels), (x0,y0))
+    return Image.fromarray(pixels),bounds
+
+
+def styled_fill(size, points, layer, scale):
+    """Full-canvas gradient image for existing callers."""
+    tile,bounds=_gradient_tile(size,points,layer,scale)
+    overlay=Image.new("RGBA",size)
+    if tile is not None:
+        overlay.paste(tile,bounds[:2])
     return overlay
 
 
@@ -226,23 +233,33 @@ def preview(data):
            "export function drawAsset(ctx: CanvasRenderingContext2D): void {",
            "  ctx.save();", "  try {", '    ctx.globalCompositeOperation = "source-over";']
     by_id={l["id"]:l for l in scene["layers"]}
+    previous_clips=None
+    previous_mask=None
     for layer in scene["layers"]:
         if not layer["visible"] or not layer["opacity"]:
             continue
         pts=outline(layer)
         clips=layer.get("clips") or []
-        mask=clip_mask(canvas.size,clips,by_id,scale) if clips else None
+        # Keep at most one shared clip mask per preview; geometry is immutable.
+        if clips!=previous_clips:
+            previous_mask=clip_mask(canvas.size,clips,by_id,scale) if clips else None
+            previous_clips=clips
+        mask=previous_mask
         # Transparent layer, then source-over composition.
         rgba=tuple(int(layer["fill"][i:i+2],16) for i in (1,3,5))+(round(layer["opacity"]*255),)
         points=[(round(x*scale),round(y*scale)) for x,y in pts]
         gradient=layer.get("gradient")
         stroke=layer.get("stroke")
         if gradient is not None:
-            overlay=styled_fill(canvas.size,points,layer,scale)
+            tile,bounds=_gradient_tile(canvas.size,points,layer,scale)
+            if tile is not None:
+                if mask is not None:
+                    tile.putalpha(ImageChops.multiply(tile.getchannel("A"),mask.crop(bounds)))
+                canvas.alpha_composite(tile,dest=bounds[:2])
         else:
             overlay=Image.new("RGBA",canvas.size)
             ImageDraw.Draw(overlay).polygon(points,fill=rgba)
-        composite(canvas,overlay,mask)
+            composite(canvas,overlay,mask)
         if stroke is not None:
             overlay=Image.new("RGBA",canvas.size)
             width=max(1,round(stroke["width"]*scale))

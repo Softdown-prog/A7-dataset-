@@ -45,3 +45,19 @@ Regressão test_effect_preset_continuity.py: 1 unittest, 5 subcasos, 120 quadros
 - teste candidato: 598cf0403fae9f51897d635e57f97b0ffd6539a4
 
 Apenas a função tone de drawing_material.py foi copiada literalmente para um adaptador local mínimo (resto do módulo não usado pelos operadores). Nenhuma substituição de rasterizador ou geometria. Resultados limitados a efeitos isolados, sem homologação do pacote completo, combinação com Skia, iluminação, Flask, browser ou atlas. Inspeção da folha confirma estudos estilizados simples; não são sprites finais de produção. Sem CI, treino, deploy ou aprovação.
+
+## Consolidação temporal 3 — composição de gradientes limitada à região
+
+Base 0c0f3884720c97fa6a2ac97fd835e98830eb5111. A prévia passa a compor cada gradiente somente no bbox da máscara original (sem mudar rasterização, coordenadas globais, interpolação, alpha ou antialias 3x/LANCZOS). styled_fill mantém retorno de imagem inteira para outros consumidores. Mantém uma única máscara de recorte reutilizável para listas consecutivas iguais de referências; cache local à prévia, sem estado global. Não altera preenchimentos sólidos, contornos, receitas ou TypeScript. Máscara L de tamanho integral continua necessária para preservar o comportamento de rasterização Pillow. Não há medição de RSS.
+
+Comparação da resposta completa de preview (incluindo PNG codificado, hashes, cena e TypeScript) entre o módulo original e candidato: 100 cenas dos cinco efeitos, quatro tempos por família e cinco resoluções com geometria escalada (32, 70, 96, 256, 512); mais 40 cenas pseudoaleatórias com recortes intersect/subtract, formas fora do canvas, referências invisíveis, opacidades reduzidas, gradientes e strokes. 140/140 respostas idênticas. Microbenchmark alternado, quatro execuções por família/versão em cada resolução (20 amostras por versão/resolução, cena do quadro 9):
+
+| px | Mediana anterior ms | Mediana candidata ms |
+| --- | --- | --- |
+| 32 | 1.994 | 1.723 |
+| 70 | 3.655 | 3.176 |
+| 96 | 5.223 | 4.700 |
+| 256 | 34.978 | 27.900 |
+| 512 | 133.535 | 106.763 |
+
+Tempos locais de preview completo, não garantia de aceleração em outra máquina ou carga. Novo teste de regressão de composição integral vs região, 20 cenas reais, 16 cenas pseudoaleatórias e teste de reutilização de recorte da água (uma chamada). Executados os três testes novos e o teste anterior de continuidade: 4 unittest OK em 2,375 s. Subconjunto local já reconstruído da etapa anterior, Python 3.13.5, NumPy 2.3.5, Pillow 12.3.0, adaptador mínimo da função tone; sem pacote integral nem Skia/Flask. SHA Git blob original drawing_lab.py 664221f80608f796ccf79c7af368f36173835cf1, candidato 14f95ed19e97b4117e387878c0fc9f74fbf7fd2c; teste 17ea6e8ba0fe8f7ba36ec1441cec198f700963b9. Sem CI, treino ou deploy. Próximo: custo de sólidos/strokes e auditoria da composição integrada.

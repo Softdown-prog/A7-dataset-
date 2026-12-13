@@ -150,3 +150,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Consolidação temporal 1: preflight de topologia/endpoint no exportador isolado, auditoria de continuidade, cobertura, duplicatas e tempos para efeitos e composição. [Evidência](EFFECT_TEMPORAL_REVIEW.md): 16 verificações numéricas isoladas; presets reais, Skia, Flask e VPS pendentes. Sem CI, treino ou deploy.
 
 - Consolidação temporal 2: render real isolado dos cinco presets (120 quadros antes/depois), defasagem de tracks em quatro famílias e regressão executada localmente. Quadros únicos 40→60, sem vazios/bordas, sem aumento do seam; água idêntica. [Evidências e limites](EFFECT_TEMPORAL_REVIEW.md). Sem CI, treino, deploy ou homologação completa. Próximo: otimizar o custo de rasterização e repetir a revisão da composição integrada quando ambiente permitir.
+
+- Consolidação temporal 3: composição regional de gradientes e reutilização limitada de recortes no Drawing Lab. 140 comparações reais/sintéticas com resposta idêntica, quatro unittest locais OK, microbenchmark local documentado. [Evidências](EFFECT_TEMPORAL_REVIEW.md). Sem CI, treino, deploy ou homologação integral.
