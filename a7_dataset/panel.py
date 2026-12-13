@@ -63,6 +63,10 @@ def graphics_bundle_capabilities():
     from .graphics_core.surface_bundle import capabilities
     return capabilities()
 
+def drawing_effect_animation_capabilities():
+    from .drawing_effect_animation import capabilities
+    return capabilities()
+
 def graphics_effect_occlusion_capabilities():
     from .graphics_core.effect_occlusion import capabilities
     return capabilities()
@@ -101,6 +105,7 @@ def capabilities():
             "graphics_effect_composition":graphics_effect_composition_capabilities(),
             "graphics_effect_emission":graphics_effect_emission_capabilities(),
             "graphics_effect_occlusion":graphics_effect_occlusion_capabilities(),
+            "drawing_effect_animation":drawing_effect_animation_capabilities(),
             "render_passes":render_passes.capabilities(),
             "volume_render_passes":volume_pass_capabilities(),
             "volume_animation_passes":animation_pass_capabilities()}
@@ -204,6 +209,9 @@ def route(root,method,path,data=None):
             return example()
         if path=="/api/v1/graphics-example":
             return graphics_example()
+        if path=="/api/v1/drawing-lab/effects/animation-example":
+            from .drawing_effect_animation import example
+            return example()
         if path=="/api/v1/drawing-lab/effects/catalog":
             return drawing_effects.catalog()
         if path=="/api/v1/drawing-lab/jobs":
@@ -249,6 +257,9 @@ def route(root,method,path,data=None):
             return volume_pass_preview(data)
         if path=="/api/v1/render-passes-preview":
             return render_passes.preview(data)
+        if path=="/api/v1/drawing-lab/effects/animation-preview":
+            from .drawing_effect_animation import preview as animation_preview
+            return animation_preview(data)
         if path=="/api/v1/graphics-effect-occlusion-preview":
             from .graphics_core.effect_occlusion import preview as occlusion_preview
             return occlusion_preview(data)

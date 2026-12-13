@@ -138,3 +138,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core/Drawing Lab: composição V2 com emissão declarada por camada, mapa RGBA independente, proxies pontuais opcionais e comparação base/relit. Reutiliza shader e render original; sem simulação física, CI, treino, deploy ou homologação. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md).
 
 - Graphics Core/Drawing Lab: composição V3 com ordem por parte visível, cobertura do oclusor e emissão visível, sem inventar profundidade nem rerender da base. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md). Testes adicionados, homologação integral pendente; sem CI, treino ou deploy. Próximo: tempo determinístico e animação dos efeitos.
+
+- Drawing Lab: núcleo temporal V1 para fogo, fumaça, água, gosma e orbe; tracks smoothstep, seed fixa, fase de ondas e sequência PNG/JSON/TS com hashes. [Contrato](DRAWING_EFFECT_ANIMATION.md). Sem CI, treino, deploy ou homologação. Próximo: composição V3 animada e atlas.

@@ -26,3 +26,7 @@ Comparar render CPU, preview e TS com tolerância explícita; testar limites, de
 A ponte V2 acrescenta emissão explicitamente declarada por camada e proxies pontuais opcionais sobre base iluminada. Preserva pintura/alpha e contratos estáticos. [Contrato e limites](GRAPHICS_EFFECT_COMPOSITION.md#v2--emissão-declarada-e-luz-pontual-opcional). Próximo: oclusão controlada e tempo determinístico.
 
 V3: oclusão artística por parte visível via IDs existentes e alpha nativo; preserva emissão pré-oclusão e exporta contribuição visível. Não é profundidade física. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md). Próximo: sequência temporal determinística.
+
+## Primeiro núcleo temporal
+
+[Animação de efeitos V1](DRAWING_EFFECT_ANIMATION.md) implementa tracks determinísticos para cinco famílias, fase de ondas, prévia por quadro e exportação CLI editável. O contrato dinâmico completo de jobs/atlas/integração permanece futuro. Sem homologação integral.

@@ -34,8 +34,11 @@ def parameters(recipe):
     return recipe
 
 
-def make_layers(recipe):
+def make_layers(recipe, *, wave_phase=0):
     parameters(recipe)
+    if type(wave_phase) not in (int,float) or not math.isfinite(wave_phase) or not 0<=wave_phase<=math.tau:
+        raise ValueError("invalid wave phase")
+    wave_phase=wave_phase%math.tau
     cx,cy=recipe["center"]
     rx,ry=(v/2 for v in recipe["size"])
     fx,fy=recipe["flow"]
@@ -69,7 +72,7 @@ def make_layers(recipe):
     spacing=1.56/(count+1)
     for i in range(count):
         u=-.78+spacing*(i+1)
-        phase=rng.uniform(0,math.tau)
+        phase=rng.uniform(0,math.tau)+wave_phase
         half_span=.79*math.sqrt(1-u*u)*rng.uniform(.82,1)
         bend=min(.13,spacing*.28)*recipe["amplitude"]
         thickness=min(.045,spacing*.13)
