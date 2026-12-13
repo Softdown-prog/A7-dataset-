@@ -38,26 +38,37 @@ def parameters(recipe):
     return recipe
 
 
-def make_layers(recipe):
+def make_layers(recipe, *, phase=None, strength=0):
     parameters(recipe)
+    if phase is not None and (type(phase) not in (int,float) or not math.isfinite(phase)
+            or not 0<=phase<1 or type(strength) not in (int,float) or not 0<=strength<=1):
+        raise ValueError("invalid smoke motion")
     x,y=recipe["origin"]
     dx,dy=recipe["drift"]
     norm=math.hypot(dx,dy)
     ux,uy=dx/norm,dy/norm
     rng=random.Random(recipe["seed"])
-    phase=rng.uniform(0,math.tau)
+    seed_phase=rng.uniform(0,math.tau)
     turns=rng.uniform(1,2)
     prefix=recipe["prefix"]
     rgb=dl.rgb(recipe["color"])
     layers=[]
     for i in range(recipe["puffs"]):
         t=i/(recipe["puffs"]-1)
-        # Smooth, seeded meander grows downstream; no time integration.
-        offset=recipe["turbulence"]*recipe["radius"]*.85*t*math.sin(phase+turns*math.tau*t)
+        fade=1
+        wave=seed_phase
+        if phase is not None:
+            # Analytic advection; recycling occurs at zero opacity.
+            t=(i/recipe["puffs"]+phase)%1
+            fade_in=min(1,t/.16)
+            fade_out=min(1,(1-t)/.24)
+            fade=fade_in**2*(3-2*fade_in)*fade_out**2*(3-2*fade_out)
+            wave+=strength*.65*math.sin(math.tau*phase)
+        offset=recipe["turbulence"]*recipe["radius"]*.85*t*math.sin(wave+turns*math.tau*t)
         cx=round(x+ux*recipe["length"]*t-uy*offset,6)
         cy=round(y+uy*recipe["length"]*t+ux*offset,6)
         r=round(recipe["radius"]*(1+recipe["spread"]*t),6)
-        opacity=round(recipe["density"]*.78*(1-recipe["dissipation"]*t)**1.5,6)
+        opacity=round(recipe["density"]*.78*(1-recipe["dissipation"]*t)**1.5*fade,6)
         shade=round(.18*t,6)
         color=tone(rgb,True,shade)
         layers.append({"id":f"{prefix}_puff_{i:02d}","kind":"ellipse","group":prefix,

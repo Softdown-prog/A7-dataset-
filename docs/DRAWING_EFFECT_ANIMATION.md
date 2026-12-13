@@ -20,3 +20,7 @@ A composição animada agora possui [atlas físico sincronizado](GRAPHICS_EFFECT
 [Auditoria temporal](EFFECT_TEMPORAL_REVIEW.md): preflight da topologia e endpoints antes da exportação isolada; métricas de continuidade e cobertura sem aprovação automática.
 
 Os presets de fogo, fumaça, gosma e orbe passaram a usar picos defasados entre controles. Água inalterada; nenhum algoritmo ou receita salva é modificado. [Comparação real dos 120 quadros](EFFECT_TEMPORAL_REVIEW.md#consolidação-temporal-2--presets-realmente-rasterizados).
+
+## Movimento orgânico V2
+
+[A7_DRAWING_EFFECT_ANIMATION_V2](DRAWING_ORGANIC_MOTION.md) adiciona movimento cíclico opcional de fogo e fumaça, com advecção analítica e reciclagem em alpha zero. V1 e presets existentes permanecem iguais. CLI --organic; não altera os endpoints.

@@ -62,8 +62,11 @@ def _profile(heights,valleys):
     return upper+lower
 
 
-def make_layers(recipe):
+def make_layers(recipe, *, phase=None, strength=0):
     parameters(recipe)
+    if phase is not None and (type(phase) not in (int,float) or not math.isfinite(phase)
+            or not 0<=phase<1 or type(strength) not in (int,float) or not 0<=strength<=1):
+        raise ValueError("invalid fire motion")
     x,y=recipe["origin"]
     dx,dy=recipe["rise"]
     norm=math.hypot(dx,dy)
@@ -83,6 +86,9 @@ def make_layers(recipe):
 
     def point(u,v):
         cross=W*u+lean*v
+        if phase is not None:
+            # Transverse travelling shear: root stays anchored, tip moves.
+            cross+=strength*W*.32*max(v,0)**1.25*math.sin(math.tau*(phase-.8*v)+(recipe["seed"]%997)/997*math.tau)
         return [round(x+ux*H*v-uy*cross,6),round(y+uy*H*v+ux*cross,6)]
 
     outer=_mix("#a82b16","#e55e16",temp)
@@ -109,11 +115,17 @@ def make_layers(recipe):
                {"offset":1,"color":mid,"alpha":0}]}}
     layers=[body,inner]
     for i in range(recipe["embers"]):
-        cx,cy=point(rng.uniform(-.65,.65),rng.uniform(1.08,1.38))
+        u,v=rng.uniform(-.65,.65),rng.uniform(1.08,1.38)
+        fade=1
+        if phase is not None:
+            age=(phase+i/max(1,recipe["embers"]))%1
+            v=.88+.48*age
+            fade=math.sin(math.pi*age)**2
+        cx,cy=point(u,v)
         r=round(max(.6,min(3,width*.04))*rng.uniform(.6,1),6)
         layers.append({"id":f"{prefix}_ember_{i:02d}","kind":"ellipse","group":prefix,
                        "box":[round(cx-r,6),round(cy-r,6),2*r,2*r],
-                       "fill":hot,"visible":True,"opacity":round(fuel*rng.uniform(.35,.8),6),
+                       "fill":hot,"visible":True,"opacity":round(fuel*rng.uniform(.35,.8)*fade,6),
                        "gradient":{"center":[cx,cy],"radius":r,"stops":[
                            {"offset":0,"color":core,"alpha":1},
                            {"offset":.55,"color":hot,"alpha":.9},

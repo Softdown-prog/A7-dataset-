@@ -13,6 +13,7 @@ from . import drawing_lab as dl
 from . import drawing_fire, drawing_smoke, drawing_water, drawing_slime, drawing_orb
 
 SCHEMA = "A7_DRAWING_EFFECT_ANIMATION_V1"
+MOTION_SCHEMA = "A7_DRAWING_EFFECT_ANIMATION_V2"
 RESULT = "A7_DRAWING_EFFECT_FRAME_V1"
 EXPORT = "A7_DRAWING_EFFECT_SEQUENCE_V1"
 FLAGS = {"status":"review_required","art_approved":False,
@@ -42,6 +43,7 @@ def digest(raw):
 
 def capabilities():
     return {"schema":SCHEMA,"resultSchema":RESULT,"sequenceSchema":EXPORT,
+            "motionSchema":MOTION_SCHEMA,"motionFamilies":["fire","smoke"],
             "families":{k:{"recipe_schema":v[0].SCHEMA,"tracks":list(v[1])}
                         for k,v in OPERATORS.items()},
             "frameRange":[4,32],"frameDurationMs":[20,1000],"sizeRange":[16,512],
@@ -54,10 +56,20 @@ def capabilities():
 def validate(clip):
     fields={"schema","family","recipe","width","height","frame_count",
             "frame_duration_ms","loop","tracks","wave_cycles"}
-    require(isinstance(clip,dict) and set(clip)==fields and clip["schema"]==SCHEMA,
-            "invalid effect animation schema")
+    require(isinstance(clip,dict),"invalid effect animation schema")
+    organic=clip.get("schema")==MOTION_SCHEMA
+    require(set(clip)==(fields|{"motion"} if organic else fields)
+            and clip["schema"] in (SCHEMA,MOTION_SCHEMA),"invalid effect animation schema")
     family=clip["family"]
     require(isinstance(family,str) and family in OPERATORS,"unknown animated family")
+    if organic:
+        motion=clip["motion"]
+        require(family in ("fire","smoke") and isinstance(motion,dict)
+                and set(motion)=={"cycles","strength"},"invalid organic motion family or fields")
+        require(type(motion["cycles"]) is int and 1<=motion["cycles"]<=4
+                and type(motion["strength"]) in (int,float)
+                and math.isfinite(motion["strength"]) and 0<=motion["strength"]<=1,
+                "invalid organic motion controls")
     operator,allowed=OPERATORS[family]
     operator.parameters(clip["recipe"])
     for key in ("width","height"):
@@ -72,7 +84,7 @@ def validate(clip):
             "invalid water wave cycles")
     tracks=clip["tracks"]
     require(isinstance(tracks,dict) and tracks.keys()<=set(allowed)
-            and (tracks or cycles),"invalid or empty animation tracks")
+            and (tracks or cycles or organic),"invalid or empty animation tracks")
     for key,keys in tracks.items():
         require(isinstance(keys,list) and 2<=len(keys)<=16,"invalid track length")
         last=-1
@@ -110,7 +122,11 @@ def _scene(clip,t):
         recipe[key]=value_at(keys,t)
     family=clip["family"]
     operator=OPERATORS[family][0]
-    if family=="water":
+    if clip["schema"]==MOTION_SCHEMA:
+        motion=clip["motion"]
+        layers=operator.make_layers(recipe,phase=(t*motion["cycles"])%1,
+                                    strength=motion["strength"])
+    elif family=="water":
         phase=math.tau*((t*clip["wave_cycles"])%1)
         layers=operator.make_layers(recipe,wave_phase=phase)
     elif family=="slime":
@@ -248,14 +264,28 @@ def example(family="fire"):
             "wave_cycles":1 if family=="water" else 0}
 
 
+def organic_example(family="fire"):
+    require(family in ("fire","smoke"),"organic preset requires fire or smoke")
+    clip=example(family)
+    clip["schema"]=MOTION_SCHEMA
+    clip["motion"]={"cycles":1,"strength":.8}
+    clip["tracks"]={}
+    clip["frame_count"]=24
+    clip["frame_duration_ms"]=60
+    return clip
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",required=True,type=Path)
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--clip",type=Path)
     group.add_argument("--family",choices=tuple(OPERATORS))
+    parser.add_argument("--organic",action="store_true",help="use an organic fire or smoke preset")
     args=parser.parse_args()
-    clip=json.loads(args.clip.read_text(encoding="utf-8")) if args.clip else example(args.family)
+    if args.organic and args.clip:
+        parser.error("--organic requires --family; clips carry their own schema")
+    clip=json.loads(args.clip.read_text(encoding="utf-8")) if args.clip else (organic_example(args.family) if args.organic else example(args.family))
     print(json.dumps(export(clip,args.output),indent=2))
 
 
