@@ -28,7 +28,9 @@ def capabilities():
             "baseMotion":False,"sharedBase":True,"channels":list(CHANNELS),
             "previewEndpoint":"/api/v1/graphics-effect-animation-preview",
             "exampleEndpoint":"/api/v1/graphics-effect-animation-example",
-            "export":"cli","persistent":False,"training":False}
+            "export":"cli","atlas":{"schema":"A7_GRAPHICS_EFFECT_ATLAS_V1",
+                                     "export":"cli_from_sequence","maxPageEdge":4096},
+            "persistent":False,"training":False}
 
 
 def frame_request(clip,index):

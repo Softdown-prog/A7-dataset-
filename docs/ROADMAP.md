@@ -142,3 +142,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Drawing Lab: núcleo temporal V1 para fogo, fumaça, água, gosma e orbe; tracks smoothstep, seed fixa, fase de ondas e sequência PNG/JSON/TS com hashes. [Contrato](DRAWING_EFFECT_ANIMATION.md). Sem CI, treino, deploy ou homologação. Próximo: composição V3 animada e atlas.
 
 - Graphics Core: composição temporal V1 combina cinco famílias de efeitos com emissão/oclusão V3, base estática reutilizada, dez canais por quadro, recibos e exportação em fluxo. [Contrato](GRAPHICS_EFFECT_ANIMATION.md). Testes escritos, homologação pendente; sem CI, treino ou deploy. Próximo: atlas de efeitos sincronizado e prévia visual.
+
+- Graphics Core: atlas de efeitos V1, oito canais variáveis paginados, dois estáticos independentes, preservação de PNG16 e hashes, CLI sem rerender. [Contrato](GRAPHICS_EFFECT_ATLAS.md). Testes escritos, homologação pendente; sem CI, treino ou deploy. Próximo: prévia visual e revisão integrada dos efeitos.

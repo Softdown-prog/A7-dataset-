@@ -14,3 +14,5 @@ python -m a7_dataset.drawing_effect_animation --clip clip.json --output out/effe
 clip.json, sequence.json, frame-NN/{recipe.json,scene.json,beauty.png,draw.ts} com SHA256, bytes, tempo, dimensões e flags de revisão. Staging limpo em falha, saída existente recusada; requer diretório de destino estável durante publicação. Não há atlas/GIF/ZIP, emissão ou oclusão animada V3, job persistente ou UI nesta etapa. Testes de loop, seed, paridade estática, PNGs, contratos e exportação escritos; não executados integralmente. Sem CI, treino, deploy ou aprovação. Próximo: composição V3 por quadro, exportação sincronizada e homologação visual.
 
 A composição temporal com emissão e oclusão agora possui contrato separado [A7_GRAPHICS_EFFECT_ANIMATION_V1](GRAPHICS_EFFECT_ANIMATION.md). O exportador de efeitos isolados permanece intacto.
+
+A composição animada agora possui [atlas físico sincronizado](GRAPHICS_EFFECT_ATLAS.md), sem duplicar os canais estáticos. Não altera o exportador de efeitos isolados.

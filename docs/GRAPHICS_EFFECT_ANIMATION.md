@@ -11,3 +11,7 @@ python -m a7_dataset.graphics_core.effect_animation --clip clip.json --output ou
 ```
 
 Exporta clip.json, sequence.json, base_maps/ (oito passes nativos da base e recibos), shared/ (base.png e occluder_coverage.png invariantes), frame-NN/ (oito canais variáveis, request V3 completo e manifesto). sequence.json aponta explicitamente para todos os caminhos e hashes; não assumir que cada PNG está dentro do diretório do quadro. Um quadro em memória por vez, sem resize. Flags de revisão falsas; staging limpo em falha, saída existente recusada, diretório de destino deve ficar estável durante publicação. Não gera atlas, GIF ou ZIP nesta etapa. Não anima a base, rig, posição da fonte de luz ou refração. Testes escritos para paridade V3, invariantes, reutilização, hashes e rejeição; execução integral pendente. Sem CI, treinamento, deploy ou promoção. Próximo: atlas paginado por canal e prévia visual.
+
+## Atlas sincronizado
+
+[A7_GRAPHICS_EFFECT_ATLAS_V1](GRAPHICS_EFFECT_ATLAS.md) empacota os oito canais variáveis em páginas sincronizadas sem rerender, preserva os dois canais estáticos e os passes nativos da base. CLI independente; revisão visual pendente.
