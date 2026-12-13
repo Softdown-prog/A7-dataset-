@@ -26,3 +26,7 @@ Imports externos ao escopo isolado foram substituídos por adaptadores mínimos 
 - Suite integral, render real Skia, interface Flask, Docker, ZIP e benchmarks de CPU/RAM em produção continuam pendentes. Nenhuma aprovação artística.
 
 Próxima revisão: integrar validação de todos os canais, recibos e caminhos de execução no painel; homologar com dependências pinadas em ambiente autorizado.
+
+## Consolidação 3 — integridade semântica
+
+Novo verificador de mapas vetoriais opacos no retorno de prévia, inspeção iluminada e exportação ZIP estática. Confere cabeçalho e formato PNG nativo, dimensão, bytes, SHA256, bounding box, alpha compartilhado (incluindo lit), normais unitárias quantizadas (tolerância 0,015), altura zero fora da cobertura, correspondência entre IDs de partes e materiais e grupos semânticos. Não modifica bytes nem confunde altura com profundidade de câmera. Testes de regressão usam PNGs sintéticos reais e mutações com hashes recalculados. Não prova alinhamento geométrico de pigmentos nem aprovação artística. Suite completa e Skia/Flask pendentes.

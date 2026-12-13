@@ -92,3 +92,7 @@ Verificação ZIP independente repete inventário semântico do exportador, incl
 ## Consolidação 2
 
 [Relatório de revisão isolada](GRAPHICS_CONSOLIDATION.md): preservação exata de RGBA em 105 casos de textura, otimização de detalhe zero e verificações sintéticas de iluminação/formatos nativos. MAP-09 permanece aberto até homologação integral com dependências pinadas.
+
+## Consolidação 3
+
+Validação compartilhada de integridade dos passes vetoriais: formatos nativos, alpha, bbox, normais, altura, IDs e grupos, além dos hashes. MAP-09 continua aberto para render real, benchmarks e homologação integral.

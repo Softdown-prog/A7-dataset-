@@ -233,7 +233,9 @@ def example():
 def inspect(request):
     """One render, all original native PNGs plus lit, with receipts."""
     report,raw,maps = build(request)
+    from .surface_integrity import validate as validate_maps
     manifest = report["surface_manifest"]
+    validate_maps(manifest,maps,lit=raw,lit_receipt=report["image"])
     images = {key:{**manifest["channels"][key],
                    "png_base64":base64.b64encode(value).decode("ascii")}
               for key,value in maps.items()}

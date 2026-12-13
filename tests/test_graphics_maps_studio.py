@@ -11,14 +11,8 @@ from a7_dataset.graphics_core import surface_lighting as lighting
 
 class GraphicsMapsStudioTests(unittest.TestCase):
     def test_inspect_preserves_all_native_bytes(self):
-        maps={name:("raw-"+name).encode() for name in
-              ("beauty","albedo","normal","height","emissive","coverage","part_ids","material_ids")}
-        lit=b"raw-lit"
-        channels={name:{"available":True,"format":"L16" if name=="height" else "RGBA8",
-                        "bytes":len(raw),"sha256":digest(raw)} for name,raw in maps.items()}
-        channels["camera_depth"]={"available":False,"reason":"not_supported"}
-        report={"surface_manifest":{"channels":channels},"image":{"bytes":len(lit),"sha256":digest(lit)}}
-        request=lighting.example()
+        from test_graphics_surface_bundle import fixture
+        request,manifest,maps,report,lit,expected=fixture(True)
         with patch.object(lighting,"build",return_value=(report,lit,maps)) as build:
             value=panel.route(None,"POST","/api/v1/graphics-lighting-inspect",request)
             build.assert_called_once_with(request)

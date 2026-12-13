@@ -8,7 +8,10 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
+import numpy as np
+from a7_dataset.maps import encode
 from a7_dataset.batch import digest,json_bytes
+from a7_dataset.graphics_core.surface_integrity import FORMATS
 from a7_dataset.graphics_core import surface_bundle as bundle
 from a7_dataset.graphics_core import surface_passes,surface_lighting
 
@@ -16,17 +19,33 @@ from a7_dataset.graphics_core import surface_passes,surface_lighting
 def fixture(lit=False):
     recipe=surface_lighting.example() if lit else surface_passes.example()
     surface=recipe["surface"] if lit else recipe
-    maps={k:("native-"+k).encode() for k in bundle.CHANNELS}
+    size=surface["scene"]["size"]
+    alpha=np.zeros((size,size),dtype=np.uint8)
+    alpha[4:20,5:22]=255
+    alpha[4,5:22]=128
+    def rgba(rgb):
+        image=np.zeros((size,size,4),dtype=np.uint8)
+        image[alpha>0,:3]=rgb
+        image[...,3]=alpha
+        return image
+    arrays={"beauty":rgba([100,80,50]),"albedo":rgba([90,60,50]),
+            "normal":rgba([128,128,255]),"emissive":rgba([0,0,0]),
+            "coverage":alpha,"height":(alpha>0).astype(np.uint16)*12345,
+            "part_ids":(alpha>0).astype(np.uint8),"material_ids":(alpha>0).astype(np.uint8)}
+    maps={k:encode(v) for k,v in arrays.items()}
     channels={k:{"available":True,"path":k+".png","sha256":digest(raw),"bytes":len(raw),
-                 "format":"L16" if k=="height" else "RGBA8"} for k,raw in maps.items()}
+                 "format":FORMATS[k][0],"color_space":FORMATS[k][3]} for k,raw in maps.items()}
     channels["camera_depth"]={"available":False,"reason":"not_supported"}
     flags={"status":"review_required","art_approved":False,
            "training_approved":False,"runtime_promotion":False}
     manifest={**flags,"recipe_sha256":digest(json_bytes(surface)),
-              "size":[256,256],"channels":channels}
-    raw=b"native-lit"
+              "size":[size,size],"crop":[0,0,size,size],"origin":"top_left",
+              "alpha_bbox":[5,4,22,20],"channels":channels,
+              "parts":[{"code":1,"id":"part","material_code":1}],
+              "materials":[{"code":1,"name":"test"}],"mask_groups":{}}
+    raw=encode(rgba([120,110,80]))
     report={**flags,"recipe_sha256":digest(json_bytes(recipe)),"surface_manifest":manifest,
-            "image":{"path":"lit.png","sha256":digest(raw),"bytes":len(raw)}}
+            "image":{"path":"lit.png","sha256":digest(raw),"bytes":len(raw),"format":"RGBA8"}}
     expected={"recipe_sha256":digest(json_bytes(recipe)),
               "channels":{k:digest(v) for k,v in maps.items()}}
     if lit:

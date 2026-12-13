@@ -89,6 +89,9 @@ def build(recipe, expected):
     scene.require(set(maps)==set(CHANNELS) and
                   {k for k,v in manifest["channels"].items() if v["available"]}==set(CHANNELS),
                   "incomplete static surface channels")
+    from .surface_integrity import validate as validate_maps
+    validate_maps(manifest,maps,lit=lit_raw if lit else None,
+                  lit_receipt=report["image"] if lit else None)
     entries={"recipe.json":recipe_raw,"manifest.json":json_bytes(manifest)}
     for key in CHANNELS:
         raw=maps[key]

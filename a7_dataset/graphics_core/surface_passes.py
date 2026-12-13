@@ -243,7 +243,9 @@ def build(request):
 
 
 def preview(request):
+    from .surface_integrity import validate as validate_maps
     manifest,payloads = build(request)
+    validate_maps(manifest,payloads)
     return {"manifest":manifest,"recipe":request,
             "images":{k:{"png_base64":base64.b64encode(v).decode("ascii")} for k,v in payloads.items()}}
 
