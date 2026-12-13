@@ -216,6 +216,33 @@ def composite(canvas, overlay, mask):
     canvas.alpha_composite(overlay)
 
 
+def _solid_tile(canvas, points, ink, mask, width=None):
+    """Draw a bounded solid fill or stroke with the original Pillow primitives."""
+    if not ink[3]:
+        return
+    # A full stroke width plus two pixels is conservative for round joins.
+    pad=0 if width is None else width+2
+    x0=max(0,min(x for x,y in points)-pad)
+    y0=max(0,min(y for x,y in points)-pad)
+    x1=min(canvas.width,max(x for x,y in points)+pad+1)
+    y1=min(canvas.height,max(y for x,y in points)+pad+1)
+    if x1<=x0 or y1<=y0:
+        return
+    tile=Image.new("RGBA",(x1-x0,y1-y0))
+    local=[(x-x0,y-y0) for x,y in points]
+    draw=ImageDraw.Draw(tile)
+    if width is None:
+        draw.polygon(local,fill=ink)
+    else:
+        draw.line(local+[local[0]],fill=ink,width=width,joint="curve")
+        radius=(width-1)/2
+        for x,y in local:
+            draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=ink)
+    if mask is not None:
+        tile.putalpha(ImageChops.multiply(tile.getchannel("A"),mask.crop((x0,y0,x1,y1))))
+    canvas.alpha_composite(tile,dest=(x0,y0))
+
+
 def append_path(lines, pts):
     lines.append("    ctx.moveTo(%s, %s);" % tuple(pts[0]))
     lines.extend("    ctx.lineTo(%s, %s);" % tuple(pt) for pt in pts[1:])
@@ -257,19 +284,11 @@ def preview(data):
                     tile.putalpha(ImageChops.multiply(tile.getchannel("A"),mask.crop(bounds)))
                 canvas.alpha_composite(tile,dest=bounds[:2])
         else:
-            overlay=Image.new("RGBA",canvas.size)
-            ImageDraw.Draw(overlay).polygon(points,fill=rgba)
-            composite(canvas,overlay,mask)
+            _solid_tile(canvas,points,rgba,mask)
         if stroke is not None:
-            overlay=Image.new("RGBA",canvas.size)
             width=max(1,round(stroke["width"]*scale))
             ink=rgb(stroke["color"])+(rgba[3],)
-            draw=ImageDraw.Draw(overlay)
-            draw.line(points+[points[0]],fill=ink,width=width,joint="curve")
-            radius=(width-1)/2
-            for x,y in points:
-                draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=ink)
-            composite(canvas,overlay,mask)
+            _solid_tile(canvas,points,ink,mask,width)
         if clips:
             lines.extend(["    ctx.save();","    try {"])
             for clip in clips:

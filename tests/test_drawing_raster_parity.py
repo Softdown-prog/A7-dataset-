@@ -87,3 +87,40 @@ class RasterParityTests(unittest.TestCase):
             dl.preview({"scene":scene})
             self.assertEqual(masks.call_count,1)
         self.assert_parity(scene)
+
+    def test_solid_shapes_and_wide_strokes(self):
+        rng=random.Random(918)
+        for n in (32,96,256,512):
+            for i in range(5):
+                scene={"schema":dl.SCHEMA,"width":n,"height":n,"layers":[]}
+                for j in range(8):
+                    x,y=rng.uniform(-n/2,n),rng.uniform(-n/2,n)
+                    w,h=rng.uniform(.1,n/2),rng.uniform(.1,n/2)
+                    kind=("rect","ellipse","polygon","bezier")[j%4]
+                    layer={"id":f"l{j}","kind":kind,"fill":"#a937cf",
+                           "opacity":rng.choice([.001,.2,.5,1]),"visible":True}
+                    def point():
+                        return [x+rng.random()*w,y+rng.random()*h]
+                    if kind in ("rect","ellipse"):
+                        layer["box"]=[x,y,w,h]
+                    elif kind=="polygon":
+                        layer["points"]=[point() for _ in range(7)]
+                    else:
+                        layer["start"]=[x,y]
+                        layer["segments"]=[point()+point()+point() for _ in range(3)]
+                    layer["stroke"]={"width":rng.choice([1/3,2/3,1,3,16,64]),"color":"#012345"}
+                    if j>0 and i%3:
+                        layer["clips"]=[{"id":"l0","mode":"subtract" if i%2 else "intersect"}]
+                    scene["layers"].append(layer)
+                with self.subTest(size=n,case=i):
+                    self.assert_parity(scene)
+
+    def test_sparse_solid_scene(self):
+        rng=random.Random(21)
+        scene={"schema":dl.SCHEMA,"width":512,"height":512,"layers":[]}
+        for i in range(96):
+            x,y=rng.randrange(10,480),rng.randrange(10,480)
+            scene["layers"].append({"id":f"s{i}","kind":"rect" if i%2 else "ellipse",
+                "box":[x,y,12,18],"fill":"#4c8eaa","opacity":.7,"visible":True,
+                "stroke":{"color":"#e6a788","width":2}})
+        self.assert_parity(scene)

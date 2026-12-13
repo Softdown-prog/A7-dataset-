@@ -61,3 +61,23 @@ Comparação da resposta completa de preview (incluindo PNG codificado, hashes, 
 | 512 | 133.535 | 106.763 |
 
 Tempos locais de preview completo, não garantia de aceleração em outra máquina ou carga. Novo teste de regressão de composição integral vs região, 20 cenas reais, 16 cenas pseudoaleatórias e teste de reutilização de recorte da água (uma chamada). Executados os três testes novos e o teste anterior de continuidade: 4 unittest OK em 2,375 s. Subconjunto local já reconstruído da etapa anterior, Python 3.13.5, NumPy 2.3.5, Pillow 12.3.0, adaptador mínimo da função tone; sem pacote integral nem Skia/Flask. SHA Git blob original drawing_lab.py 664221f80608f796ccf79c7af368f36173835cf1, candidato 14f95ed19e97b4117e387878c0fc9f74fbf7fd2c; teste 17ea6e8ba0fe8f7ba36ec1441cec198f700963b9. Sem CI, treino ou deploy. Próximo: custo de sólidos/strokes e auditoria da composição integrada.
+
+## Consolidação temporal 4 — preenchimentos sólidos e contornos regionais
+
+Base 78bec689f27d2976230f87b76cedd6af753fe0cd. A prévia aloca um tile RGBA limitado pelo bbox inteiro dos pontos para sólidos e por bbox expandido conservadoramente (largura do stroke + 2 pixels supersampled) para contornos. Recorta aos limites do canvas, traduz pontos inteiros, preserva primitivas Pillow, joins arredondados, ordem source-over, alpha, máscara de recorte e antialias 3x/LANCZOS. Ignora tiles sem área ou com alpha quantizado zero. Não altera receitas, gradientes, código TypeScript, renderizador Skia ou contratos.
+
+Comparações da resposta completa contra a versão anterior: 100 cenas dos cinco efeitos, quatro tempos e cinco resoluções; 40 cenas pseudoaleatórias com gradientes, recortes e strokes; 80 cenas adicionais com retângulos, elipses, polígonos e Bézier, contornos até 64 px, elementos fora do canvas e clips intersect/subtract; mais uma cena de 96 elementos pequenos com stroke. 221/221 respostas idênticas, incluindo bytes PNG, hashes e TypeScript. Testes permanentes adicionam 20 cenas de sólidos e contornos e uma cena esparsa à referência full-canvas. Seis unittest locais OK em 4,247 s (cinco de paridade raster + regressão de continuidade).
+
+Microbenchmark alternado de preview completo dos efeitos (20 amostras por versão/resolução):
+
+| px | Mediana anterior ms | Mediana candidata ms |
+| --- | --- | --- |
+| 32 | 2.316 | 2.110 |
+| 70 | 3.700 | 3.989 |
+| 96 | 4.933 | 4.791 |
+| 256 | 29.972 | 26.671 |
+| 512 | 96.766 | 93.064 |
+
+Há regressão de tempo observada em 70 px; não se afirma ganho universal. Cena esparsa sintética: canvas 512², 96 retângulos/elipses de 12×18, stroke 2 px, seed 21; oito repetições alternadas por versão, medianas 679.537→96.134 ms (7,07×; redução 85,85%). Resultado completo idêntico. Em dois processos Linux separados (cinco previews da mesma cena por processo), ru_maxrss 143104→120684 KiB (139,75→117,86 MiB; redução 15,67%); inclui Python, imports e buffers, não isola alocação do rasterizador. Medições locais e específicas, não benchmarks da VPS; sem garantia de ganho em cenas densas ou em outras versões Pillow.
+
+Subconjunto local da etapa anterior, Python 3.13.5, NumPy 2.3.5, Pillow 12.3.0, adaptador literal mínimo da função tone. Git blob original 14f95ed19e97b4117e387878c0fc9f74fbf7fd2c, candidato 77787122250164b66ea0149d45077838ce966857; teste 4d3e6575e12089a518705be423c04acdcafed512. Sem clone integral, homologação Skia/Flask, CI, treino ou deploy. Próximo: consolidar auditoria de composição integrada e avançar movimento orgânico sem comprometer paridade dos contratos existentes.
