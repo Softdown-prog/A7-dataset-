@@ -1,0 +1,2222 @@
+{
+  "id": "wood_guardian",
+  "base_revision": "515ee711ab4ea3a0db671a6ef94ecd005e419b86",
+  "scene": {
+    "schema": "A7_DRAWING_LAB_SCENE_V1",
+    "width": 256,
+    "height": 256,
+    "layers": []
+  },
+  "jobs": [
+    {
+      "id": "step_001",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 1,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_thigh",
+          "start": [
+            110,
+            141
+          ],
+          "end": [
+            97,
+            178
+          ],
+          "radii": [
+            18,
+            13
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_thigh"
+      }
+    },
+    {
+      "id": "step_002",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 2,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_thigh",
+          "start": [
+            146,
+            141
+          ],
+          "end": [
+            159,
+            178
+          ],
+          "radii": [
+            18,
+            13
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_thigh"
+      }
+    },
+    {
+      "id": "step_003",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 3,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_shin",
+          "start": [
+            97,
+            179
+          ],
+          "end": [
+            89,
+            220
+          ],
+          "radii": [
+            13,
+            11
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_shin"
+      }
+    },
+    {
+      "id": "step_004",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 4,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_shin",
+          "start": [
+            159,
+            179
+          ],
+          "end": [
+            167,
+            220
+          ],
+          "radii": [
+            13,
+            11
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_shin"
+      }
+    },
+    {
+      "id": "step_005",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 5,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_root_outer",
+          "start": [
+            89,
+            219
+          ],
+          "end": [
+            68,
+            235
+          ],
+          "radii": [
+            8,
+            2
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_root_outer"
+      }
+    },
+    {
+      "id": "step_006",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 6,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_root_inner",
+          "start": [
+            89,
+            220
+          ],
+          "end": [
+            104,
+            237
+          ],
+          "radii": [
+            7,
+            2
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_root_inner"
+      }
+    },
+    {
+      "id": "step_007",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 7,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_root_front",
+          "start": [
+            89,
+            220
+          ],
+          "end": [
+            86,
+            240
+          ],
+          "radii": [
+            8,
+            2
+          ],
+          "fill": "#99734b",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_root_front"
+      }
+    },
+    {
+      "id": "step_008",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 8,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_root_outer",
+          "start": [
+            167,
+            219
+          ],
+          "end": [
+            188,
+            235
+          ],
+          "radii": [
+            8,
+            2
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_root_outer"
+      }
+    },
+    {
+      "id": "step_009",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 9,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_root_inner",
+          "start": [
+            167,
+            220
+          ],
+          "end": [
+            152,
+            237
+          ],
+          "radii": [
+            7,
+            2
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_root_inner"
+      }
+    },
+    {
+      "id": "step_010",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 10,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_root_front",
+          "start": [
+            167,
+            220
+          ],
+          "end": [
+            170,
+            240
+          ],
+          "radii": [
+            8,
+            2
+          ],
+          "fill": "#99734b",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_root_front"
+      }
+    },
+    {
+      "id": "step_011",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 11,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "pelvis",
+          "start": [
+            128,
+            126
+          ],
+          "end": [
+            128,
+            150
+          ],
+          "radii": [
+            25,
+            22
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume pelvis"
+      }
+    },
+    {
+      "id": "step_012",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 12,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "torso",
+          "start": [
+            128,
+            82
+          ],
+          "end": [
+            128,
+            126
+          ],
+          "radii": [
+            37,
+            26
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume torso"
+      }
+    },
+    {
+      "id": "step_013",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 13,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_chest",
+          "start": [
+            103,
+            89
+          ],
+          "end": [
+            123,
+            108
+          ],
+          "radii": [
+            12,
+            9
+          ],
+          "fill": "#99734b",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_chest"
+      }
+    },
+    {
+      "id": "step_014",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 14,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_chest",
+          "start": [
+            153,
+            89
+          ],
+          "end": [
+            133,
+            108
+          ],
+          "radii": [
+            12,
+            9
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_chest"
+      }
+    },
+    {
+      "id": "step_015",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 15,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_upper_arm",
+          "start": [
+            85,
+            89
+          ],
+          "end": [
+            65,
+            123
+          ],
+          "radii": [
+            15,
+            12
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_upper_arm"
+      }
+    },
+    {
+      "id": "step_016",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 16,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_upper_arm",
+          "start": [
+            171,
+            89
+          ],
+          "end": [
+            191,
+            123
+          ],
+          "radii": [
+            15,
+            12
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_upper_arm"
+      }
+    },
+    {
+      "id": "step_017",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 17,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_forearm",
+          "start": [
+            65,
+            123
+          ],
+          "end": [
+            46,
+            156
+          ],
+          "radii": [
+            12,
+            9
+          ],
+          "fill": "#99734b",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_forearm"
+      }
+    },
+    {
+      "id": "step_018",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 18,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_forearm",
+          "start": [
+            191,
+            123
+          ],
+          "end": [
+            210,
+            156
+          ],
+          "radii": [
+            12,
+            9
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_forearm"
+      }
+    },
+    {
+      "id": "step_019",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 19,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_palm",
+          "start": [
+            46,
+            154
+          ],
+          "end": [
+            40,
+            174
+          ],
+          "radii": [
+            9,
+            8
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_palm"
+      }
+    },
+    {
+      "id": "step_020",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 20,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_palm",
+          "start": [
+            210,
+            154
+          ],
+          "end": [
+            216,
+            174
+          ],
+          "radii": [
+            9,
+            8
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_palm"
+      }
+    },
+    {
+      "id": "step_021",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 21,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_finger_1",
+          "start": [
+            35,
+            172
+          ],
+          "end": [
+            31,
+            190
+          ],
+          "radii": [
+            4,
+            1.5
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_finger_1"
+      }
+    },
+    {
+      "id": "step_022",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 22,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_finger_2",
+          "start": [
+            40,
+            175
+          ],
+          "end": [
+            38,
+            194
+          ],
+          "radii": [
+            4,
+            1.5
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_finger_2"
+      }
+    },
+    {
+      "id": "step_023",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 23,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "left_thumb",
+          "start": [
+            45,
+            170
+          ],
+          "end": [
+            52,
+            182
+          ],
+          "radii": [
+            3.5,
+            1.5
+          ],
+          "fill": "#99734b",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume left_thumb"
+      }
+    },
+    {
+      "id": "step_024",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 24,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_finger_1",
+          "start": [
+            221,
+            172
+          ],
+          "end": [
+            225,
+            190
+          ],
+          "radii": [
+            4,
+            1.5
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_finger_1"
+      }
+    },
+    {
+      "id": "step_025",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 25,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_finger_2",
+          "start": [
+            216,
+            175
+          ],
+          "end": [
+            218,
+            194
+          ],
+          "radii": [
+            4,
+            1.5
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_finger_2"
+      }
+    },
+    {
+      "id": "step_026",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 26,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "right_thumb",
+          "start": [
+            211,
+            170
+          ],
+          "end": [
+            204,
+            182
+          ],
+          "radii": [
+            3.5,
+            1.5
+          ],
+          "fill": "#99734b",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume right_thumb"
+      }
+    },
+    {
+      "id": "step_027",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 27,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "neck",
+          "start": [
+            128,
+            65
+          ],
+          "end": [
+            128,
+            88
+          ],
+          "radii": [
+            14,
+            12
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume neck"
+      }
+    },
+    {
+      "id": "step_028",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 28,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "head",
+          "start": [
+            128,
+            43
+          ],
+          "end": [
+            128,
+            68
+          ],
+          "radii": [
+            19,
+            16
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume head"
+      }
+    },
+    {
+      "id": "step_029",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 29,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "crown_left",
+          "start": [
+            117,
+            43
+          ],
+          "end": [
+            107,
+            19
+          ],
+          "radii": [
+            6,
+            2.5
+          ],
+          "fill": "#99734b",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume crown_left"
+      }
+    },
+    {
+      "id": "step_030",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 30,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "crown_right",
+          "start": [
+            139,
+            43
+          ],
+          "end": [
+            151,
+            17
+          ],
+          "radii": [
+            7,
+            2.5
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume crown_right"
+      }
+    },
+    {
+      "id": "step_031",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 31,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "crown_center",
+          "start": [
+            128,
+            41
+          ],
+          "end": [
+            132,
+            13
+          ],
+          "radii": [
+            6,
+            2
+          ],
+          "fill": "#84613e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume crown_center"
+      }
+    },
+    {
+      "id": "step_032",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 32,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "branch_left",
+          "start": [
+            112,
+            35
+          ],
+          "end": [
+            91,
+            23
+          ],
+          "radii": [
+            3.5,
+            1.5
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume branch_left"
+      }
+    },
+    {
+      "id": "step_033",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 33,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "branch_right",
+          "start": [
+            144,
+            34
+          ],
+          "end": [
+            163,
+            22
+          ],
+          "radii": [
+            3.5,
+            1.5
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume branch_right"
+      }
+    },
+    {
+      "id": "step_034",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 34,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "shoulder_branch_left",
+          "start": [
+            84,
+            88
+          ],
+          "end": [
+            65,
+            69
+          ],
+          "radii": [
+            4,
+            1.5
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume shoulder_branch_left"
+      }
+    },
+    {
+      "id": "step_035",
+      "kind": "organic_tube",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 35,
+        "recipe": {
+          "schema": "A7_ORGANIC_TUBE_V1",
+          "layer_id": "shoulder_branch_right",
+          "start": [
+            172,
+            88
+          ],
+          "end": [
+            194,
+            67
+          ],
+          "radii": [
+            4,
+            1.5
+          ],
+          "fill": "#62452e",
+          "light": [
+            -0.65,
+            -0.45,
+            1
+          ],
+          "ambient": 0.26
+        },
+        "note": "Volume shoulder_branch_right"
+      }
+    },
+    {
+      "id": "step_036",
+      "kind": "apply_operations",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 36,
+        "operations": [
+          {
+            "op": "update",
+            "id": "left_thigh",
+            "changes": {
+              "group": "left_thigh"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_thigh",
+            "changes": {
+              "group": "right_thigh"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_shin",
+            "changes": {
+              "group": "left_shin"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_shin",
+            "changes": {
+              "group": "right_shin"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_root_outer",
+            "changes": {
+              "group": "left_shin"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_root_inner",
+            "changes": {
+              "group": "left_shin"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_root_front",
+            "changes": {
+              "group": "left_shin"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_root_outer",
+            "changes": {
+              "group": "right_shin"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_root_inner",
+            "changes": {
+              "group": "right_shin"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_root_front",
+            "changes": {
+              "group": "right_shin"
+            }
+          },
+          {
+            "op": "update",
+            "id": "pelvis",
+            "changes": {
+              "group": "torso"
+            }
+          },
+          {
+            "op": "update",
+            "id": "torso",
+            "changes": {
+              "group": "torso"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_chest",
+            "changes": {
+              "group": "torso"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_chest",
+            "changes": {
+              "group": "torso"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_upper_arm",
+            "changes": {
+              "group": "left_upper_arm"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_upper_arm",
+            "changes": {
+              "group": "right_upper_arm"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_forearm",
+            "changes": {
+              "group": "left_forearm"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_forearm",
+            "changes": {
+              "group": "right_forearm"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_palm",
+            "changes": {
+              "group": "left_hand"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_palm",
+            "changes": {
+              "group": "right_hand"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_finger_1",
+            "changes": {
+              "group": "left_hand"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_finger_2",
+            "changes": {
+              "group": "left_hand"
+            }
+          },
+          {
+            "op": "update",
+            "id": "left_thumb",
+            "changes": {
+              "group": "left_hand"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_finger_1",
+            "changes": {
+              "group": "right_hand"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_finger_2",
+            "changes": {
+              "group": "right_hand"
+            }
+          },
+          {
+            "op": "update",
+            "id": "right_thumb",
+            "changes": {
+              "group": "right_hand"
+            }
+          },
+          {
+            "op": "update",
+            "id": "neck",
+            "changes": {
+              "group": "head"
+            }
+          },
+          {
+            "op": "update",
+            "id": "head",
+            "changes": {
+              "group": "head"
+            }
+          },
+          {
+            "op": "update",
+            "id": "crown_left",
+            "changes": {
+              "group": "head"
+            }
+          },
+          {
+            "op": "update",
+            "id": "crown_right",
+            "changes": {
+              "group": "head"
+            }
+          },
+          {
+            "op": "update",
+            "id": "crown_center",
+            "changes": {
+              "group": "head"
+            }
+          },
+          {
+            "op": "update",
+            "id": "branch_left",
+            "changes": {
+              "group": "head"
+            }
+          },
+          {
+            "op": "update",
+            "id": "branch_right",
+            "changes": {
+              "group": "head"
+            }
+          },
+          {
+            "op": "update",
+            "id": "shoulder_branch_left",
+            "changes": {
+              "group": "left_upper_arm"
+            }
+          },
+          {
+            "op": "update",
+            "id": "shoulder_branch_right",
+            "changes": {
+              "group": "right_upper_arm"
+            }
+          }
+        ],
+        "note": "Assign existing layer groups for later animation (not rig)"
+      }
+    },
+    {
+      "id": "step_037",
+      "kind": "apply_operations",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 37,
+        "operations": [
+          {
+            "op": "add",
+            "layer": {
+              "id": "moss_left_shoulder",
+              "kind": "ellipse",
+              "box": [
+                69,
+                73,
+                31,
+                15
+              ],
+              "fill": "#62703b",
+              "group": "left_upper_arm",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  69,
+                  73
+                ],
+                "end": [
+                  100,
+                  88
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "moss_right_shoulder",
+              "kind": "ellipse",
+              "box": [
+                156,
+                73,
+                31,
+                15
+              ],
+              "fill": "#62703b",
+              "group": "right_upper_arm",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  156,
+                  73
+                ],
+                "end": [
+                  187,
+                  88
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "moss_head",
+              "kind": "ellipse",
+              "box": [
+                114,
+                29,
+                22,
+                13
+              ],
+              "fill": "#62703b",
+              "group": "head",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  114,
+                  29
+                ],
+                "end": [
+                  136,
+                  42
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "moss_left_knee",
+              "kind": "ellipse",
+              "box": [
+                86,
+                169,
+                18,
+                9
+              ],
+              "fill": "#62703b",
+              "group": "left_shin",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  86,
+                  169
+                ],
+                "end": [
+                  104,
+                  178
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "moss_right_knee",
+              "kind": "ellipse",
+              "box": [
+                152,
+                169,
+                18,
+                9
+              ],
+              "fill": "#62703b",
+              "group": "right_shin",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  152,
+                  169
+                ],
+                "end": [
+                  170,
+                  178
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "leaf_left",
+              "kind": "ellipse",
+              "box": [
+                85,
+                17,
+                10,
+                6
+              ],
+              "fill": "#62703b",
+              "group": "head",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  85,
+                  17
+                ],
+                "end": [
+                  95,
+                  23
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "leaf_right",
+              "kind": "ellipse",
+              "box": [
+                159,
+                16,
+                11,
+                6
+              ],
+              "fill": "#62703b",
+              "group": "head",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  159,
+                  16
+                ],
+                "end": [
+                  170,
+                  22
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "leaf_shoulder_l",
+              "kind": "ellipse",
+              "box": [
+                59,
+                63,
+                9,
+                6
+              ],
+              "fill": "#62703b",
+              "group": "left_upper_arm",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  59,
+                  63
+                ],
+                "end": [
+                  68,
+                  69
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "leaf_shoulder_r",
+              "kind": "ellipse",
+              "box": [
+                191,
+                61,
+                10,
+                6
+              ],
+              "fill": "#62703b",
+              "group": "right_upper_arm",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "start": [
+                  191,
+                  61
+                ],
+                "end": [
+                  201,
+                  67
+                ],
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#8b974a"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#374522"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "socket_left",
+              "kind": "ellipse",
+              "box": [
+                112,
+                50,
+                14,
+                10
+              ],
+              "fill": "#34271f",
+              "group": "head",
+              "opacity": 1,
+              "visible": true
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "socket_right",
+              "kind": "ellipse",
+              "box": [
+                130,
+                50,
+                14,
+                10
+              ],
+              "fill": "#34271f",
+              "group": "head",
+              "opacity": 1,
+              "visible": true
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "eye_left",
+              "kind": "ellipse",
+              "box": [
+                116,
+                52,
+                7,
+                5
+              ],
+              "fill": "#f9ac32",
+              "group": "head",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "center": [
+                  119.5,
+                  54.5
+                ],
+                "radius": 4,
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#fff0ae"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#ce771b"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "eye_right",
+              "kind": "ellipse",
+              "box": [
+                133,
+                52,
+                7,
+                5
+              ],
+              "fill": "#f9ac32",
+              "group": "head",
+              "opacity": 1,
+              "visible": true,
+              "gradient": {
+                "center": [
+                  136.5,
+                  54.5
+                ],
+                "radius": 4,
+                "stops": [
+                  {
+                    "offset": 0,
+                    "color": "#fff0ae"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "#ce771b"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "layer": {
+              "id": "mouth",
+              "kind": "ellipse",
+              "box": [
+                122,
+                68,
+                12,
+                4
+              ],
+              "fill": "#35271f",
+              "group": "head",
+              "opacity": 1,
+              "visible": true
+            }
+          }
+        ],
+        "note": "Primitive eye sockets, eyes and moss placeholders; no dedicated facial or moss operator"
+      }
+    },
+    {
+      "id": "render_base",
+      "kind": "render_preview",
+      "payload": {
+        "id": "wood_guardian",
+        "revision": 38
+      }
+    },
+    {
+      "id": "step_039",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 38,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "left_thigh",
+          "prefix": "grain_left_thigh",
+          "family": "wood",
+          "seed": 100,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": 19.36,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain left_thigh"
+      }
+    },
+    {
+      "id": "step_040",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 39,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "right_thigh",
+          "prefix": "grain_right_thigh",
+          "family": "wood",
+          "seed": 101,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": -19.36,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain right_thigh"
+      }
+    },
+    {
+      "id": "step_041",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 40,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "left_shin",
+          "prefix": "grain_left_shin",
+          "family": "wood",
+          "seed": 102,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": 11.04,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain left_shin"
+      }
+    },
+    {
+      "id": "step_042",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 41,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "right_shin",
+          "prefix": "grain_right_shin",
+          "family": "wood",
+          "seed": 103,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": -11.04,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain right_shin"
+      }
+    },
+    {
+      "id": "step_043",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 42,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "torso",
+          "prefix": "grain_torso",
+          "family": "wood",
+          "seed": 104,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": 0,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain torso"
+      }
+    },
+    {
+      "id": "step_044",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 43,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "left_chest",
+          "prefix": "grain_left_chest",
+          "family": "wood",
+          "seed": 105,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": -46.47,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain left_chest"
+      }
+    },
+    {
+      "id": "step_045",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 44,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "right_chest",
+          "prefix": "grain_right_chest",
+          "family": "wood",
+          "seed": 106,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": 46.47,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain right_chest"
+      }
+    },
+    {
+      "id": "step_046",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 45,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "left_upper_arm",
+          "prefix": "grain_left_upper_arm",
+          "family": "wood",
+          "seed": 107,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": 30.47,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain left_upper_arm"
+      }
+    },
+    {
+      "id": "step_047",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 46,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "right_upper_arm",
+          "prefix": "grain_right_upper_arm",
+          "family": "wood",
+          "seed": 108,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": -30.47,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain right_upper_arm"
+      }
+    },
+    {
+      "id": "step_048",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 47,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "left_forearm",
+          "prefix": "grain_left_forearm",
+          "family": "wood",
+          "seed": 109,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": 29.93,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain left_forearm"
+      }
+    },
+    {
+      "id": "step_049",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 48,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "right_forearm",
+          "prefix": "grain_right_forearm",
+          "family": "wood",
+          "seed": 110,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": -29.93,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain right_forearm"
+      }
+    },
+    {
+      "id": "step_050",
+      "kind": "material_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 49,
+        "recipe": {
+          "schema": "A7_DRAWING_MATERIAL_V2",
+          "source": "head",
+          "prefix": "grain_head",
+          "family": "wood",
+          "seed": 111,
+          "count": 5,
+          "strength": 0.82,
+          "angle_deg": 0,
+          "detail_scale": 1,
+          "contrast": 1,
+          "relief": 0.55,
+          "light": [
+            -1,
+            -1
+          ]
+        },
+        "note": "Existing wood grain head"
+      }
+    },
+    {
+      "id": "step_051",
+      "kind": "wear_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 50,
+        "recipe": {
+          "schema": "A7_DRAWING_WEAR_V1",
+          "source": "torso",
+          "above": "grain_torso_04",
+          "prefix": "cracks_torso",
+          "pattern": "crack",
+          "seed": 220,
+          "count": 3,
+          "strength": 0.85,
+          "size": 20,
+          "angle_deg": 90
+        },
+        "note": "Existing cracks torso"
+      }
+    },
+    {
+      "id": "step_052",
+      "kind": "wear_pass",
+      "payload": {
+        "id": "wood_guardian",
+        "expected_revision": 51,
+        "recipe": {
+          "schema": "A7_DRAWING_WEAR_V1",
+          "source": "head",
+          "above": "grain_head_04",
+          "prefix": "cracks_head",
+          "pattern": "crack",
+          "seed": 221,
+          "count": 3,
+          "strength": 0.85,
+          "size": 12,
+          "angle_deg": 90
+        },
+        "note": "Existing cracks head"
+      }
+    },
+    {
+      "id": "render_final",
+      "kind": "render_preview",
+      "payload": {
+        "id": "wood_guardian",
+        "revision": 52
+      }
+    }
+  ],
+  "review_required": true
+}

@@ -1,0 +1,28 @@
+name: Drawing Lab isolated wood guardian review
+on:
+  push:
+    branches: [test/drawing-lab-wood-guardian-001]
+    paths: ['review/wood-guardian-001.json']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Execute existing Drawing Lab jobs
+        run: PYTHONPATH=. python review/run-wood-guardian-001.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wood-guardian-review-001
+          path: out/wood-guardian/
+          if-no-files-found: warn
+          retention-days: 7
