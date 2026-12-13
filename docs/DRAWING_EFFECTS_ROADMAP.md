@@ -22,3 +22,5 @@ Comparar render CPU, preview e TS com tolerância explícita; testar limites, de
 ## Integração com Graphics Core
 
 [Ponte de composição V1](GRAPHICS_EFFECT_COMPOSITION.md) reutiliza os operadores e o preview Drawing Lab para efeitos à frente ou atrás de superfícies Skia, mantendo os mapas opacos separados. Não é conversão de contrato nem simulação física. API experimental, sem animação ou homologação.
+
+A ponte V2 acrescenta emissão explicitamente declarada por camada e proxies pontuais opcionais sobre base iluminada. Preserva pintura/alpha e contratos estáticos. [Contrato e limites](GRAPHICS_EFFECT_COMPOSITION.md#v2--emissão-declarada-e-luz-pontual-opcional). Próximo: oclusão controlada e tempo determinístico.

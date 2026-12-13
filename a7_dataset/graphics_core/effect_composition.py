@@ -83,9 +83,8 @@ def _read_effect(result, effects, size):
     return raw,pixels
 
 
-def build(request):
-    validate(request)
-    base=request["base"]
+def render_base(base):
+    """Shared base renderer and native receipt checks for V1 and V2."""
     lit=base["schema"]==surface_lighting.SCHEMA
     if lit:
         report,base_raw,maps=surface_lighting.build(base)
@@ -107,6 +106,13 @@ def build(request):
                   "invalid base receipt")
     base_pixels=surface_integrity.read(base_raw,{**receipt,"color_space":"srgb"},
                                        key,size,surface_integrity.FORMATS["beauty"])
+    return report,manifest,maps,base_raw,base_pixels,key
+
+
+def build(request):
+    validate(request)
+    report,manifest,maps,base_raw,base_pixels,key=render_base(request["base"])
+    size=manifest["size"][0]
     drawn=drawing_lab.preview({"scene":request["effects"]})
     effect_raw,effect_pixels=_read_effect(drawn,request["effects"],size)
     composite=compose(base_pixels,effect_pixels,request["placement"])
