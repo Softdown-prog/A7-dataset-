@@ -82,6 +82,9 @@ def validate(clip):
             require(type(t) in (int,float) and type(v) in (int,float)
                     and math.isfinite(t) and math.isfinite(v)
                     and last<t<=1 and 0<=v<=1,"invalid keyframe")
+            if family=="orb" and key=="core":
+                require((v>0)==(clip["recipe"]["core"]>0),
+                        "orb core track cannot create or remove a layer")
             last=t
         require(keys[0][0]==0 and keys[-1][0]==1 and keys[0][1]==clip["recipe"][key],
                 "track must start at base value and span 0..1")

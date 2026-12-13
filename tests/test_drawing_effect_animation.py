@@ -54,6 +54,10 @@ class EffectAnimationTests(unittest.TestCase):
                 anim.validate(dict(clip,**change))
         with self.assertRaises(ValueError):
             anim.preview({"clip":clip,"frame":12})
+        orb=anim.example("orb")
+        orb["tracks"]["core"][1][1]=0
+        with self.assertRaises(ValueError):
+            anim.validate(orb)
         clip["loop"]=False
         clip["tracks"]["fuel"][-1][1]=.3
         self.assertEqual(anim.scene_at(clip,1)[1]["fuel"],.3)
