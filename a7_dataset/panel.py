@@ -63,6 +63,10 @@ def graphics_bundle_capabilities():
     from .graphics_core.surface_bundle import capabilities
     return capabilities()
 
+def graphics_effect_composition_capabilities():
+    from .graphics_core.effect_composition import capabilities
+    return capabilities()
+
 def capabilities():
     families={p:[{"family":f,"index":i} for i,(f,s) in enumerate(
         (anatomy.FAMILIES if p=="anatomy-v1" else GEOMETRY_PROFILES[p]).items()) if s=="train"] for p in PROFILES}
@@ -86,6 +90,7 @@ def capabilities():
             "graphics_surface_passes":graphics_surface_capabilities(),
             "graphics_lighting":graphics_lighting_capabilities(),
             "graphics_bundle":graphics_bundle_capabilities(),
+            "graphics_effect_composition":graphics_effect_composition_capabilities(),
             "render_passes":render_passes.capabilities(),
             "volume_render_passes":volume_pass_capabilities(),
             "volume_animation_passes":animation_pass_capabilities()}
@@ -166,6 +171,9 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path=="/api/v1/graphics-effect-composition-example":
+            from .graphics_core.effect_composition import example
+            return example()
         if path=="/api/v1/graphics-lighting-example":
             from .graphics_core.surface_lighting import example
             return example()
@@ -225,6 +233,9 @@ def route(root,method,path,data=None):
             return volume_pass_preview(data)
         if path=="/api/v1/render-passes-preview":
             return render_passes.preview(data)
+        if path=="/api/v1/graphics-effect-composition-preview":
+            from .graphics_core.effect_composition import preview as effect_preview
+            return effect_preview(data)
         if path=="/api/v1/graphics-bundle":
             from .graphics_core.surface_bundle import preview as bundle_preview
             return bundle_preview(data)

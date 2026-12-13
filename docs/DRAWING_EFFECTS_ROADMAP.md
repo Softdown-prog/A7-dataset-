@@ -18,3 +18,7 @@ Receita versionada por família, seed explícita para variações, posição/ân
 
 ## Critérios gerais
 Comparar render CPU, preview e TS com tolerância explícita; testar limites, determinismo, recuperação e transparência. Medir CPU/RAM e tempo na VPS, revisar amostras estáticas e sequências antes da promoção. Sem dependência de GPU ou serviço externo na primeira implementação. Não misturar rascunhos com corpus aprovado. Os efeitos não devem bloquear o trabalho corrente de anatomia e volumetria.
+
+## Integração com Graphics Core
+
+[Ponte de composição V1](GRAPHICS_EFFECT_COMPOSITION.md) reutiliza os operadores e o preview Drawing Lab para efeitos à frente ou atrás de superfícies Skia, mantendo os mapas opacos separados. Não é conversão de contrato nem simulação física. API experimental, sem animação ou homologação.

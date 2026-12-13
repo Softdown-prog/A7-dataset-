@@ -132,3 +132,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Consolidação gráfica 2: otimização de textura com detalhe zero e validação de mapas nativos na iluminação; 105 comparações RGBA isoladas iguais, verificações sintéticas de luz e rejeição de formatos/legendas inválidos. [Evidências e limites](GRAPHICS_CONSOLIDATION.md). Suite integral e homologação visual pendentes; sem CI, treino ou deploy.
 
 - Consolidação gráfica 3: verificação semântica compartilhada dos oito mapas vetoriais e lit na prévia e ZIP estático; testes com PNGs reais sintéticos e mutações rehashadas. Preserva alterações paralelas do Drawing Lab. Homologação integral pendente, sem CI, treino ou deploy.
+
+- Consolidação gráfica 4: ponte experimental Drawing Lab/Graphics Core, composição de efeitos RGBA sem duplicar operadores, cobertura separada e recibos de origem. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md). Homologação integral pendente, sem CI, treino ou deploy.
