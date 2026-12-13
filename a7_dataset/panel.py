@@ -388,7 +388,7 @@ def create_app(root=None,token=None):
         r.headers["X-Content-Type-Options"]="nosniff"
         r.headers["Referrer-Policy"]="no-referrer"
         r.headers["X-Frame-Options"]="DENY"
-        r.headers["Content-Security-Policy"]="default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+        r.headers["Content-Security-Policy"]="default-src 'self'; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
         return r
 
     @app.get("/")

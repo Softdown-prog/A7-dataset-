@@ -39,6 +39,10 @@ class EffectAnimationPanelTests(unittest.TestCase):
                 self.assertIn(('id="'+ident+'"').encode(),page.data)
             self.assertIn(b"/dataset-forge/api/v1/",page.data)
             self.assertNotIn(token.encode(),page.data)
+            policy=page.headers["Content-Security-Policy"]
+            self.assertIn("img-src 'self' data: blob:",policy)
+            self.assertIn("object-src 'none'",policy)
+            self.assertIn("default-src 'self'",policy)
             url="/api/v1/graphics-effect-animation-batch"
             self.assertEqual(client.post(url,json={}).status_code,401)
             headers={"Authorization":"Bearer "+token}

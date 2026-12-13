@@ -3015,7 +3015,10 @@ bind("geaRender",()=>{
     $("geaProgress").max=e.frame_count;$("geaProgress").value=0;
     try{
       for(let start=0;start<e.frame_count;){
-        const count=Math.min(geaCaps.maxBatchFrames,e.frame_count-start);
+        // Keep larger canvases within a conservative raw-pixel estimate.
+        // Actual response size is still checked by the server.
+        const byPixels=Math.max(1,Math.floor(16*1024*1024/(e.width*e.height*28*4/3)));
+        const count=Math.min(geaCaps.maxBatchFrames,byPixels,e.frame_count-start);
         geaMessage("Preparando quadros "+(start+1)+"–"+(start+count)+" de "+e.frame_count+"...");
         const batch=await api("graphics-effect-animation-batch",{clip,start,count});check();geaReview(batch);
         if(batch.schema!=="A7_GRAPHICS_EFFECT_ANIMATION_BATCH_V1"||batch.start!==start||batch.count!==count||
