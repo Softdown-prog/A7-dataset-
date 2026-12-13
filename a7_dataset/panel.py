@@ -63,6 +63,10 @@ def graphics_bundle_capabilities():
     from .graphics_core.surface_bundle import capabilities
     return capabilities()
 
+def graphics_effect_occlusion_capabilities():
+    from .graphics_core.effect_occlusion import capabilities
+    return capabilities()
+
 def graphics_effect_emission_capabilities():
     from .graphics_core.effect_emission import capabilities
     return capabilities()
@@ -96,6 +100,7 @@ def capabilities():
             "graphics_bundle":graphics_bundle_capabilities(),
             "graphics_effect_composition":graphics_effect_composition_capabilities(),
             "graphics_effect_emission":graphics_effect_emission_capabilities(),
+            "graphics_effect_occlusion":graphics_effect_occlusion_capabilities(),
             "render_passes":render_passes.capabilities(),
             "volume_render_passes":volume_pass_capabilities(),
             "volume_animation_passes":animation_pass_capabilities()}
@@ -176,6 +181,9 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path=="/api/v1/graphics-effect-occlusion-example":
+            from .graphics_core.effect_occlusion import example
+            return example()
         if path=="/api/v1/graphics-effect-emission-example":
             from .graphics_core.effect_emission import example
             return example()
@@ -241,6 +249,9 @@ def route(root,method,path,data=None):
             return volume_pass_preview(data)
         if path=="/api/v1/render-passes-preview":
             return render_passes.preview(data)
+        if path=="/api/v1/graphics-effect-occlusion-preview":
+            from .graphics_core.effect_occlusion import preview as occlusion_preview
+            return occlusion_preview(data)
         if path=="/api/v1/graphics-effect-emission-preview":
             from .graphics_core.effect_emission import preview as emission_preview
             return emission_preview(data)

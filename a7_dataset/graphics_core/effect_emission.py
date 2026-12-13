@@ -94,7 +94,12 @@ def point_proxies(request):
 
 def build(request):
     validate(request)
-    report,manifest,maps,base_raw,base_pixels,key=bridge.render_base(request["base"])
+    return build_prepared(request,bridge.render_base(request["base"]))
+
+
+def build_prepared(request,prepared):
+    """Internal reuse of a validated base; caller validates the request."""
+    report,manifest,maps,base_raw,base_pixels,key=prepared
     size=manifest["size"][0]
     effects=request["effects"]
     drawn=drawing_lab.preview({"scene":effects})

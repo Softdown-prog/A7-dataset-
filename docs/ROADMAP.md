@@ -136,3 +136,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Consolidação gráfica 4: ponte experimental Drawing Lab/Graphics Core, composição de efeitos RGBA sem duplicar operadores, cobertura separada e recibos de origem. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md). Homologação integral pendente, sem CI, treino ou deploy.
 
 - Graphics Core/Drawing Lab: composição V2 com emissão declarada por camada, mapa RGBA independente, proxies pontuais opcionais e comparação base/relit. Reutiliza shader e render original; sem simulação física, CI, treino, deploy ou homologação. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md).
+
+- Graphics Core/Drawing Lab: composição V3 com ordem por parte visível, cobertura do oclusor e emissão visível, sem inventar profundidade nem rerender da base. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md). Testes adicionados, homologação integral pendente; sem CI, treino ou deploy. Próximo: tempo determinístico e animação dos efeitos.

@@ -24,3 +24,5 @@ Comparar render CPU, preview e TS com tolerância explícita; testar limites, de
 [Ponte de composição V1](GRAPHICS_EFFECT_COMPOSITION.md) reutiliza os operadores e o preview Drawing Lab para efeitos à frente ou atrás de superfícies Skia, mantendo os mapas opacos separados. Não é conversão de contrato nem simulação física. API experimental, sem animação ou homologação.
 
 A ponte V2 acrescenta emissão explicitamente declarada por camada e proxies pontuais opcionais sobre base iluminada. Preserva pintura/alpha e contratos estáticos. [Contrato e limites](GRAPHICS_EFFECT_COMPOSITION.md#v2--emissão-declarada-e-luz-pontual-opcional). Próximo: oclusão controlada e tempo determinístico.
+
+V3: oclusão artística por parte visível via IDs existentes e alpha nativo; preserva emissão pré-oclusão e exporta contribuição visível. Não é profundidade física. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md). Próximo: sequência temporal determinística.
