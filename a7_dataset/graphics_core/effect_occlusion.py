@@ -93,8 +93,12 @@ def composite_parts(base, effects, emissive, behind):
 
 def build(request):
     validate(request)
+    return build_prepared(request,bridge.render_base(request["composition"]["base"]))
+
+
+def build_prepared(request,prepared):
+    """Internal path for validated compositions with an immutable base."""
     comp=request["composition"]
-    prepared=bridge.render_base(comp["base"])
     _,manifest,native,_,_,_=prepared
     report,payloads=emission.build_prepared(comp,prepared)
     size=manifest["size"][0]

@@ -140,3 +140,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core/Drawing Lab: composição V3 com ordem por parte visível, cobertura do oclusor e emissão visível, sem inventar profundidade nem rerender da base. [Contrato](GRAPHICS_EFFECT_COMPOSITION.md). Testes adicionados, homologação integral pendente; sem CI, treino ou deploy. Próximo: tempo determinístico e animação dos efeitos.
 
 - Drawing Lab: núcleo temporal V1 para fogo, fumaça, água, gosma e orbe; tracks smoothstep, seed fixa, fase de ondas e sequência PNG/JSON/TS com hashes. [Contrato](DRAWING_EFFECT_ANIMATION.md). Sem CI, treino, deploy ou homologação. Próximo: composição V3 animada e atlas.
+
+- Graphics Core: composição temporal V1 combina cinco famílias de efeitos com emissão/oclusão V3, base estática reutilizada, dez canais por quadro, recibos e exportação em fluxo. [Contrato](GRAPHICS_EFFECT_ANIMATION.md). Testes escritos, homologação pendente; sem CI, treino ou deploy. Próximo: atlas de efeitos sincronizado e prévia visual.

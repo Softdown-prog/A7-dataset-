@@ -63,6 +63,10 @@ def graphics_bundle_capabilities():
     from .graphics_core.surface_bundle import capabilities
     return capabilities()
 
+def graphics_effect_animation_capabilities():
+    from .graphics_core.effect_animation import capabilities
+    return capabilities()
+
 def drawing_effect_animation_capabilities():
     from .drawing_effect_animation import capabilities
     return capabilities()
@@ -106,6 +110,7 @@ def capabilities():
             "graphics_effect_emission":graphics_effect_emission_capabilities(),
             "graphics_effect_occlusion":graphics_effect_occlusion_capabilities(),
             "drawing_effect_animation":drawing_effect_animation_capabilities(),
+            "graphics_effect_animation":graphics_effect_animation_capabilities(),
             "render_passes":render_passes.capabilities(),
             "volume_render_passes":volume_pass_capabilities(),
             "volume_animation_passes":animation_pass_capabilities()}
@@ -186,6 +191,9 @@ class UnknownEndpoint(LookupError):
 
 def route(root,method,path,data=None):
     if method=="GET":
+        if path=="/api/v1/graphics-effect-animation-example":
+            from .graphics_core.effect_animation import example
+            return example()
         if path=="/api/v1/graphics-effect-occlusion-example":
             from .graphics_core.effect_occlusion import example
             return example()
@@ -260,6 +268,9 @@ def route(root,method,path,data=None):
         if path=="/api/v1/drawing-lab/effects/animation-preview":
             from .drawing_effect_animation import preview as animation_preview
             return animation_preview(data)
+        if path=="/api/v1/graphics-effect-animation-preview":
+            from .graphics_core.effect_animation import preview as effect_animation_preview
+            return effect_animation_preview(data)
         if path=="/api/v1/graphics-effect-occlusion-preview":
             from .graphics_core.effect_occlusion import preview as occlusion_preview
             return occlusion_preview(data)
