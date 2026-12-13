@@ -146,3 +146,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Graphics Core: atlas de efeitos V1, oito canais variáveis paginados, dois estáticos independentes, preservação de PNG16 e hashes, CLI sem rerender. [Contrato](GRAPHICS_EFFECT_ATLAS.md). Testes escritos, homologação pendente; sem CI, treino ou deploy. Próximo: prévia visual e revisão integrada dos efeitos.
 
 - Graphics Core: inspetor temporal Flask, presets, lotes de quatro quadros, reprodução local sincronizada e comparação de dez canais, downloads de revisão. [Contrato](GRAPHICS_EFFECT_ANIMATION.md). Testes adicionados, homologação Skia/Flask/navegador pendente; sem CI, treino ou deploy. Próximo: consolidação dos efeitos e homologação visual.
+
+- Consolidação temporal 1: preflight de topologia/endpoint no exportador isolado, auditoria de continuidade, cobertura, duplicatas e tempos para efeitos e composição. [Evidência](EFFECT_TEMPORAL_REVIEW.md): 16 verificações numéricas isoladas; presets reais, Skia, Flask e VPS pendentes. Sem CI, treino ou deploy.

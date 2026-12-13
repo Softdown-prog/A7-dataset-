@@ -133,6 +133,25 @@ def frame_time(clip,index):
     return index/(count if clip["loop"] else count-1)
 
 
+def validate_timeline(clip):
+    """Preflight sampled topology and exact loop endpoints, without rasterization."""
+    validate(clip)
+    first,_=_scene(clip,0)
+    def topology(scene):
+        return [(layer["id"],layer["kind"],layer.get("clips",[]))
+                for layer in scene["layers"]]
+    expected=topology(first)
+    for index in range(1,clip["frame_count"]):
+        current,_=_scene(clip,frame_time(clip,index))
+        require(topology(current)==expected,"effect layer topology changed")
+    end,_=_scene(clip,1)
+    require(topology(end)==expected,"effect endpoint topology changed")
+    if clip["loop"]:
+        require(first==end,"effect loop endpoints differ")
+    return {"layer_ids":[item[0] for item in expected],"sampled_frames":clip["frame_count"],
+            "endpoint_scene_equal":first==end,"topology_stable":True}
+
+
 def _frame(clip,index):
     t=frame_time(clip,index)
     scene,recipe=_scene(clip,t)
@@ -155,7 +174,7 @@ def preview(data):
 
 
 def export(clip,output):
-    validate(clip)
+    validate_timeline(clip)
     output=Path(output)
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)

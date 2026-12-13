@@ -16,3 +16,5 @@ clip.json, sequence.json, frame-NN/{recipe.json,scene.json,beauty.png,draw.ts} c
 A composição temporal com emissão e oclusão agora possui contrato separado [A7_GRAPHICS_EFFECT_ANIMATION_V1](GRAPHICS_EFFECT_ANIMATION.md). O exportador de efeitos isolados permanece intacto.
 
 A composição animada agora possui [atlas físico sincronizado](GRAPHICS_EFFECT_ATLAS.md), sem duplicar os canais estáticos. Não altera o exportador de efeitos isolados.
+
+[Auditoria temporal](EFFECT_TEMPORAL_REVIEW.md): preflight da topologia e endpoints antes da exportação isolada; métricas de continuidade e cobertura sem aprovação automática.
