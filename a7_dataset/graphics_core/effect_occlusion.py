@@ -58,7 +58,9 @@ def behind_mask(part_ids, coverage, parts, default, overrides):
         known[code]=True
         lut[code]=overrides.get(part["id"],default)=="behind"
     scene.require(known[part_ids].all(),"unknown visible part ID")
-    # Outside the base the two orderings are identical; mask remains false.
+    # Retain the default order outside the base too: two fully transparent
+    # pixels may still carry different RGB bytes in the native images.
+    lut[0]=default=="behind"
     return lut[part_ids]
 
 

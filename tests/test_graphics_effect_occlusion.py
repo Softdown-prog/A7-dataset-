@@ -45,6 +45,9 @@ class EffectOcclusionTests(unittest.TestCase):
 
     def test_uniform_order_parity(self):
         base,fx,em,ids,parts=self.fixture()
+        # Fully transparent source pixels can retain arbitrary straight RGB.
+        base[0,0,:3]=[9,17,33]
+        fx[0,0,:3]=[71,13,29]
         for placement in ("front","behind"):
             mask=occ.behind_mask(ids,base[...,3],parts,placement,{})
             out,_,_,_=occ.composite_parts(base,fx,em,mask)
