@@ -15,3 +15,33 @@ Mede tempo de preparação, tempos de geração de quadros, bytes PNG por canal 
 ## Evidência desta revisão
 
 Módulo effect_quality.py testado isoladamente em NumPy 2.3.5: 16 verificações sintéticas (quatro cenários × 32,96,256,512 px). Casos: RGB invisível não altera identidade; salto deliberadamente abrupto detectado numericamente; quadros vazios e borda detectados, sem seam em não-loop; dimensões divergentes rejeitadas. Git blob SHA-1 do módulo local: c4baa9ec30da39f3edd8ef2d461cf6ef5e04e06b. Sem clone completo (DNS indisponível) e sem Skia/Flask. Os novos testes integrados e auditoria dos presets reais não foram executados nesta sessão. Homologação visual e benchmarks VPS pendentes. Sem CI, treinamento ou deploy.
+
+## Consolidação temporal 2 — presets realmente rasterizados
+
+Base: 2f3b9a43bd50f07cd36e8e6dddb22b59838c9151. Cinco presets, 12 quadros, 96×96, 100 ms/quadro. A simetria dos picos em t=.5 repetia cinco quadros em fogo, fumaça, gosma e orbe. Testados pares de posições de pico em {.42,.46,.50,.54,.58}, descartando pares iguais, 20 variantes por família (960 quadros exploratórios). Selecionadas variantes com 12 quadros visualmente distintos, sem vazios/bordas, minimizando o pior aumento relativo de seam/max delta. Água mantida intacta. Alteração exclusiva em example(): turbulência de fogo/fumaça em .46, viscosidade da gosma em .46 e tensão em .54, core do orbe em .46. Valores, seeds, dimensões, IDs, renderizador e contratos não mudam; receitas anteriores explícitas permanecem válidas.
+
+Comparação final de 120 quadros reais, 60 antes e 60 depois, via temporal.preview + Quality:
+
+| Família | Únicos antes→depois | Seam antes→depois | Maior delta antes→depois | Mediana preview final (ms) |
+| --- | --- | --- | --- | --- |
+| Fogo | 7→12 | .01864413→.01864175 | .05426021→.05440093 | 5.24 |
+| Fumaça | 7→12 | .00284974→.00282099 | .00818814→.00821494 | 7.97 |
+| Água | 12→12 | .00690907→.00690907 | .00707702→.00707702 | 8.54 |
+| Gosma | 7→12 | .00516783→.00478863 | .01148694→.01160292 | 4.24 |
+| Orbe | 7→12 | .01026806→.01013419 | .03368470→.03383420 | 6.60 |
+
+40→60 quadros únicos somados. Sem quadros vazios ou contato com bordas em ambos; endpoints iguais e topologia estável. Primeiro PNG de cada família idêntico; todos os PNGs de água idênticos. Maior aumento relativo do delta adjacente 1,01%; não significa aprovação visual ou qualidade de movimento em produção. Tempos de amostras locais, não benchmark de VPS nem ganho de desempenho.
+
+Regressão test_effect_preset_continuity.py: 1 unittest, 5 subcasos, 120 quadros; executado localmente em 1,083 s, OK. Tolerância de regressão de 5% para seam e delta máximo desses presets, não limiar artístico universal. Ambiente Python 3.13.5, NumPy 2.3.5, Pillow 12.3.0. Sem clone integral (DNS), Skia ou Flask. Arquivos recuperados via conector e reconstruídos byte a byte; Git blob SHA-1 conferidos:
+
+- drawing_lab.py: 664221f80608f796ccf79c7af368f36173835cf1
+- drawing_fire.py: e9844e62dec900d424f122ff72a281f629fac8b2
+- drawing_smoke.py: db5f6ad95719e060763a7b2238b4bbb36ab7e640
+- drawing_water.py: 4ee2f5388061192e5ceb4eb5f899ca9d16c161c1
+- drawing_slime.py: a70f780ba4fcbafac9b7a4c1ecea9a5d775ed8ed
+- drawing_orb.py: 399665cb0780f7aca49a34d1e28a7d2111fffc7a
+- effect_quality.py: c4baa9ec30da39f3edd8ef2d461cf6ef5e04e06b
+- drawing_effect_animation.py original: 0716853e3abbd1e1338f632b15193b7003abb958; candidato: 07689654f7d609869a40f6e88ab6a4603a807415
+- teste candidato: 598cf0403fae9f51897d635e57f97b0ffd6539a4
+
+Apenas a função tone de drawing_material.py foi copiada literalmente para um adaptador local mínimo (resto do módulo não usado pelos operadores). Nenhuma substituição de rasterizador ou geometria. Resultados limitados a efeitos isolados, sem homologação do pacote completo, combinação com Skia, iluminação, Flask, browser ou atlas. Inspeção da folha confirma estudos estilizados simples; não são sprites finais de produção. Sem CI, treino, deploy ou aprovação.

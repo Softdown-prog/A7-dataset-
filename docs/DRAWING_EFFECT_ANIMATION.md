@@ -18,3 +18,5 @@ A composição temporal com emissão e oclusão agora possui contrato separado [
 A composição animada agora possui [atlas físico sincronizado](GRAPHICS_EFFECT_ATLAS.md), sem duplicar os canais estáticos. Não altera o exportador de efeitos isolados.
 
 [Auditoria temporal](EFFECT_TEMPORAL_REVIEW.md): preflight da topologia e endpoints antes da exportação isolada; métricas de continuidade e cobertura sem aprovação automática.
+
+Os presets de fogo, fumaça, gosma e orbe passaram a usar picos defasados entre controles. Água inalterada; nenhum algoritmo ou receita salva é modificado. [Comparação real dos 120 quadros](EFFECT_TEMPORAL_REVIEW.md#consolidação-temporal-2--presets-realmente-rasterizados).

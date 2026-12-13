@@ -236,7 +236,13 @@ def example(family="fire"):
            "water":{"reflection":.45},"slime":{"viscosity":.15,"surface_tension":.1},
            "orb":{"core":.3,"opacity":.65}}
     recipe=recipes[family]
-    tracks={k:[[0,recipe[k]],[.5,v],[1,recipe[k]]] for k,v in peaks[family].items()}
+    # Stagger the controls in the review presets rather than replaying the
+    # first half in reverse. Existing saved clips keep their explicit times.
+    peak_times={"fire":{"turbulence":.46},"smoke":{"turbulence":.46},
+                "slime":{"viscosity":.46,"surface_tension":.54},
+                "orb":{"core":.46}}
+    tracks={k:[[0,recipe[k]],[peak_times.get(family,{}).get(k,.5),v],[1,recipe[k]]]
+            for k,v in peaks[family].items()}
     return {"schema":SCHEMA,"family":family,"recipe":recipe,"width":96,"height":96,
             "frame_count":12,"frame_duration_ms":100,"loop":True,"tracks":tracks,
             "wave_cycles":1 if family=="water" else 0}
