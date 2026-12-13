@@ -23,3 +23,5 @@ A seção Animações de efeitos carrega presets das cinco famílias ou clip JSO
 O carregador reduz automaticamente o número de quadros por lote em canvases maiores (estimativa conservadora de pixels e Base64). CSP permite blob: exclusivamente em img-src para reproduzir PNGs locais; as demais diretivas permanecem intactas. Nenhuma alteração de autenticação.
 
 [Auditoria temporal](EFFECT_TEMPORAL_REVIEW.md) permite medir continuidade e cobertura de cinco canais RGBA, além de tempos de geração, usando a mesma base preparada. Execução manual, sem aprovação automática.
+
+A auditoria manual composta também valida semanticamente os dez canais de cada quadro por IDs, alpha e source-over, com resultados em composition_integrity. Não roda durante a reprodução ou exportação normal. [Evidência e limites](EFFECT_TEMPORAL_REVIEW.md).

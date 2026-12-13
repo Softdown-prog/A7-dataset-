@@ -31,7 +31,7 @@ def pixels(raw, size):
 def review(clip, *, composite=False):
     start=perf_counter()
     if composite:
-        from .graphics_core import effect_animation as animation
+        from .graphics_core import effect_animation as animation, effect_integrity
         prepared=animation.Prepared(clip)
         effect=prepared.clip["effect"]
         channels=("effects","composite","effect_emissive","visible_effect_emissive","base_relit")
@@ -42,16 +42,21 @@ def review(clip, *, composite=False):
     size=[effect["width"],effect["height"]]
     metrics={key:Quality(effect["loop"]) for key in channels}
     timings=[]
+    integrity_frames=[]
     total_bytes={key:0 for key in channels}
     preparation_ms=(perf_counter()-start)*1000
     for index in range(effect["frame_count"]):
         begin=perf_counter()
         if composite:
-            _,_,raw=prepared.frame(index)
+            frame_report,_,raw=prepared.frame(index)
         else:
             frame=temporal.preview({"clip":effect,"frame":index})
             raw={"effects":base64.b64decode(frame["image"]["png_base64"],validate=True)}
         render_ms=(perf_counter()-begin)*1000
+        if composite:
+            _,base_manifest,native,base_raw,_,_=prepared.base
+            integrity_frames.append(effect_integrity.audit(frame_report['composition'],raw,
+                                                           base_manifest,native,base_raw))
         for key in channels:
             metrics[key].add(pixels(raw[key],size))
             total_bytes[key]+=len(raw[key])
@@ -66,6 +71,7 @@ def review(clip, *, composite=False):
             "wall_ms":(perf_counter()-start)*1000,
             "environment":{"python":platform.python_version(),"numpy":np.__version__,
                            "pillow":PIL.__version__},
+            "composition_integrity":integrity_frames if composite else None,
             "decision":"manual_review_required"}
 
 

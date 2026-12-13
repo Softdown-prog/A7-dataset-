@@ -154,3 +154,5 @@ Não expandir por contagem bruta: medir diversidade de fórmulas, qualidade e tr
 - Consolidação temporal 3: composição regional de gradientes e reutilização limitada de recortes no Drawing Lab. 140 comparações reais/sintéticas com resposta idêntica, quatro unittest locais OK, microbenchmark local documentado. [Evidências](EFFECT_TEMPORAL_REVIEW.md). Sem CI, treino, deploy ou homologação integral.
 
 - Consolidação temporal 4: tiles regionais para sólidos e contornos, 221 comparações com resposta idêntica, seis unittest locais OK; benchmark esparso e RSS de processo documentados, ganho não universal (70 px mais lento na amostra). [Evidências](EFFECT_TEMPORAL_REVIEW.md). Sem CI, treino, deploy ou homologação integral.
+
+- Consolidação temporal 5: auditoria de integridade dos dez canais V3 no comando manual, 40 composições de referência com efeitos reais, 36 corrupções de PNG e cinco alterações de metadados rejeitadas. Teste Skia integrado pendente. [Evidência](EFFECT_TEMPORAL_REVIEW.md). Sem CI, treino ou deploy. Próximo: movimento orgânico determinístico dos efeitos.
