@@ -19,7 +19,10 @@ class ChatTest(unittest.TestCase):
                 def reply(self, prompt):
                     return {"text": prompt+"!", "step": 100, "dropped_context_tokens": 0}
             app = create_app(root, token, model_chat=Fake()).test_client()
-            self.assertEqual(app.get("/model-chat.js").status_code, 200)
+            page = app.get("/chat", environ_overrides={"SCRIPT_NAME":"/forge"})
+            self.assertIn(b'action="/forge/api/v1/model-chat"', page.data)
+            with app.get("/model-chat.js") as asset:
+                self.assertEqual(asset.status_code, 200)
             self.assertEqual(app.post("/api/v1/model-chat", json={"prompt":"oi"}, headers=headers).json["text"], "oi!")
             self.assertEqual(app.post("/api/v1/model-chat", json={"prompt":"é"*129}, headers=headers).status_code, 400)
             self.assertEqual(app.post("/api/v1/model-chat", json={"prompt":"oi"}, headers={**headers,"Origin":"https://other.invalid"}).status_code, 403)

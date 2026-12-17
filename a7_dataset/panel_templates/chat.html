@@ -6,7 +6,7 @@
   <h2>Chat experimental do A7</h2>
   <p>Este modelo pequeno completa texto. Pode devolver código incompleto ou não conseguir responder uma pergunta. Não executa código nem usa ferramentas.</p>
   {% if configured %}
-  <form id="model-chat" action="{{ url_for('api', endpoint='model-chat') }}" method="post">
+  <form id="model-chat" action="{{ request.script_root }}/api/v1/model-chat" method="post">
     <label for="chat-token">Token do Dataset Forge</label>
     <input id="chat-token" type="password" autocomplete="off" required>
     <label for="chat-prompt">Mensagem curta</label>
