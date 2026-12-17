@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Chat experimental · A7{% endblock %}
+{% block scripts %}<script src="{{ url_for('asset_file', filename='model-chat.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section>
+  <h2>Chat experimental do A7</h2>
+  <p>Este modelo pequeno completa texto. Pode devolver código incompleto ou não conseguir responder uma pergunta. Não executa código nem usa ferramentas.</p>
+  {% if configured %}
+  <form id="model-chat" action="{{ url_for('api', endpoint='model-chat') }}" method="post">
+    <label for="chat-token">Token do Dataset Forge</label>
+    <input id="chat-token" type="password" autocomplete="off" required>
+    <label for="chat-prompt">Mensagem curta</label>
+    <textarea id="chat-prompt" maxlength="256" rows="3" required placeholder="Exemplo: def soma(a, b):"></textarea>
+    <button id="chat-send" type="submit">Enviar</button>
+  </form>
+  <p id="chat-status" role="status"></p>
+  <ol id="chat-history" aria-label="Mensagens"></ol>
+  {% else %}
+  <p>O chat está disponível na interface, mas ainda não há um checkpoint configurado no servidor.</p>
+  {% endif %}
+</section>
+{% endblock %}

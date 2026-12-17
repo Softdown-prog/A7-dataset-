@@ -363,7 +363,7 @@ def route(root,method,path,data=None):
             return job_queue.run_next(root)
     raise UnknownEndpoint("unknown endpoint")
 
-def create_app(root=None,token=None):
+def create_app(root=None,token=None,*,model_chat=None):
     """Flask factory; opening the app must not modify the persistent library."""
     from flask import Flask, Response, render_template, request, send_from_directory
     from jinja2 import StrictUndefined
@@ -378,6 +378,8 @@ def create_app(root=None,token=None):
     app=Flask(__name__,static_folder=None,template_folder=str(TEMPLATES))
     app.config.update(MAX_CONTENT_LENGTH=MAX_REQUEST,DEBUG=False)
     app.jinja_env.undefined=StrictUndefined
+    from .model_chat import ChatBusy, ChatUnavailable, ModelChat
+    chat = model_chat if model_chat is not None else ModelChat.from_environment()
 
     def response(data,status=200):
         return Response(json_bytes(data),status=status,content_type="application/json; charset=utf-8")
@@ -399,7 +401,11 @@ def create_app(root=None,token=None):
     def drawing_lab_page():
         return render_template("drawing_lab.html",version=__version__)
 
-    @app.get("/<any(app.js,style.css,'drawing-lab.js','drawing-lab.css'):filename>")
+    @app.get("/chat")
+    def chat_page():
+        return render_template("chat.html",version=__version__,configured=chat is not None)
+
+    @app.get("/<any(app.js,style.css,'drawing-lab.js','drawing-lab.css','model-chat.js'):filename>")
     def asset_file(filename):
         return send_from_directory(STATIC,filename)
 
@@ -430,6 +436,21 @@ def create_app(root=None,token=None):
                 if len(raw)!=size:
                     raise ValueError("incomplete JSON body")
                 data=strict_json(raw)
+            if endpoint == "model-chat":
+                if request.method != "POST":
+                    return response({"error":"use POST"},405)
+                if (not isinstance(data,dict) or set(data)!={"prompt"} or
+                        not isinstance(data["prompt"],str) or not data["prompt"].strip() or
+                        len(data["prompt"].encode("utf-8")) > 256):
+                    return response({"error":"envie uma mensagem de até 256 bytes"},400)
+                if chat is None:
+                    return response({"error":"modelo experimental não configurado"},503)
+                try:
+                    return response(chat.reply(data["prompt"]))
+                except ChatBusy:
+                    return response({"error":"o modelo está ocupado"},429)
+                except ChatUnavailable:
+                    return response({"error":"modelo experimental indisponível"},503)
             return response(route(root,request.method,"/api/v1/"+endpoint,data))
         except drawing_sessions.RevisionConflict as exc:
             return response({"error":"revision conflict","current_revision":exc.current},409)
