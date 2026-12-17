@@ -412,8 +412,9 @@ def create_app(root=None,token=None,*,model_chat=None):
     @app.before_request
     def protect_api():
         if request.path=="/api/v1" or request.path.startswith("/api/v1/"):
-            if not hmac.compare_digest(request.headers.get("Authorization","").encode(),
-                                       ("Bearer "+token).encode()):
+            public_chat = request.path == "/api/v1/model-chat" and request.method == "POST"
+            if not public_chat and not hmac.compare_digest(request.headers.get("Authorization","").encode(),
+                                                           ("Bearer "+token).encode()):
                 return response({"error":"authentication required"},401)
             origin=request.headers.get("Origin")
             if origin and origin not in ("http://"+request.host,"https://"+request.host):
@@ -430,7 +431,7 @@ def create_app(root=None,token=None,*,model_chat=None):
                 size=request.content_length
                 if size is None or size<=0:
                     raise ValueError("invalid request size")
-                if size>MAX_REQUEST:
+                if size>(2048 if endpoint == "model-chat" else MAX_REQUEST):
                     return response({"error":"request exceeds format budget"},413)
                 raw=request.get_data(cache=False)
                 if len(raw)!=size:

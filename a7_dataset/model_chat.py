@@ -2,6 +2,7 @@
 import os
 import re
 from threading import Lock
+from time import monotonic
 
 
 class ChatUnavailable(RuntimeError):
@@ -18,6 +19,7 @@ class ModelChat:
         self.pin = pin
         self._lock = Lock()
         self._loaded = None
+        self._next_request = 0.0
 
     @classmethod
     def from_environment(cls):
@@ -27,6 +29,9 @@ class ModelChat:
 
     def reply(self, prompt):
         if not self._lock.acquire(blocking=False):
+            raise ChatBusy from None
+        if monotonic() < self._next_request:
+            self._lock.release()
             raise ChatBusy from None
         try:
             from tools.a7_code_learning.forge_lm_inference import InferenceLimits, Sampling, complete, load_model
@@ -40,4 +45,5 @@ class ModelChat:
         except (ImportError, OSError, ValueError, TypeError, KeyError, ArithmeticError) as exc:
             raise ChatUnavailable from exc
         finally:
+            self._next_request = monotonic() + 2.0
             self._lock.release()

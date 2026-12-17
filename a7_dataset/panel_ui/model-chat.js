@@ -15,8 +15,7 @@ if (form) form.addEventListener("submit", async (event) => {
   try {
     const response = await fetch(form.action, {
       method: "POST",
-      headers: {"Content-Type": "application/json",
-                "Authorization": "Bearer " + document.getElementById("chat-token").value},
+      headers: {"Content-Type": "application/json"},
       body: JSON.stringify({prompt: input})
     });
     const data = await response.json();

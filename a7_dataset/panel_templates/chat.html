@@ -7,8 +7,6 @@
   <p>Este modelo pequeno completa texto. Pode devolver código incompleto ou não conseguir responder uma pergunta. Não executa código nem usa ferramentas.</p>
   {% if configured %}
   <form id="model-chat" action="{{ request.script_root }}/api/v1/model-chat" method="post">
-    <label for="chat-token">Token do Dataset Forge</label>
-    <input id="chat-token" type="password" autocomplete="off" required>
     <label for="chat-prompt">Mensagem curta</label>
     <textarea id="chat-prompt" maxlength="256" rows="3" required placeholder="Exemplo: def soma(a, b):"></textarea>
     <button id="chat-send" type="submit">Enviar</button>
