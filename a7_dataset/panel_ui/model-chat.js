@@ -27,7 +27,7 @@ if (form) form.addEventListener("submit", async (event) => {
     item.append(reply);
     document.getElementById("chat-history").append(item);
     prompt.value = "";
-    status.textContent = "Checkpoint " + data.step +
+    status.textContent = (data.step == null ? "Pesos A7 25M" : "Checkpoint " + data.step) +
       (data.dropped_context_tokens ? " · começo da mensagem fora do contexto do modelo" : "");
   } catch (error) {
     status.textContent = error.message;

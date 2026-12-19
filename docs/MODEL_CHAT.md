@@ -19,3 +19,17 @@ Use um processo servidor por contêiner: a inferência carrega o modelo sob
 demanda, limita entrada e saída e permite apenas uma geração por processo, com intervalo mínimo de dois segundos após cada resposta.
 Para checkpoint experimental de código, prefira prefixos curtos de código
 e não trate o texto gerado como resposta factual nem como código validado.
+
+## A7 25M (ativação explícita)
+
+Monte uma revisão do Asset Forge com `twenty_five_million.py` e **um**
+export de pesos `A7_25M_NPZ_V1` validado, em volumes somente leitura. Defina
+`A7_CHAT_CHECKPOINT_FORMAT=A7_25M_NPZ_V1`. Neste modo,
+`A7_CHAT_CHECKPOINT_PIN` é o SHA-256 dos **bytes do arquivo NPZ**, diferente
+do pin canônico do checkpoint legado. O arquivo não informa o passo de treino.
+O chat usa apenas os pesos indicados, sem roteador, fallback ou troca automática.
+Sem essa variável, o formato e os limites legados não mudam.
+
+Valide memória e tempo de resposta com o artefato escolhido antes de ativar
+na VPS. Para retornar ao checkpoint legado, remova a variável de formato e
+restaure o par anterior caminho/pin. Nenhum peso acompanha a imagem.
