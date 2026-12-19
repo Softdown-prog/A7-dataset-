@@ -7,6 +7,17 @@ A API POST /api/v1/model-chat é pública e não exige token. As demais rotas
 da API, incluindo geração de dataset e treinamento, mantêm a autenticação.
 Pedidos com Origin de outro site são rejeitados.
 
+## Como distinguir os dois formatos
+
+O caminho padrão é o checkpoint JSON legado, limitado a 2,2 milhões de
+parâmetros. O rótulo `Checkpoint N` mostra o **passo de treino**, não o
+número de parâmetros. O perfil A7 de 24.993.539 parâmetros precisa de um
+arquivo NPZ próprio e de ativação explícita; o suporte no código não significa
+que a VPS esteja usando esse perfil. Com o formato NPZ ativo, o chat indica
+`Pesos A7 25M` em vez de um passo de treino.
+
+### Configuração do checkpoint legado
+
 Para habilitar, o operador monta a revisão do Asset Forge que exportou o
 checkpoint e o checkpoint em volumes apenas de leitura. Inclua a raiz do
 checkout em PYTHONPATH e configure A7_CHAT_CHECKPOINT (caminho absoluto no
