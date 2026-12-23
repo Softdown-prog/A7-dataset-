@@ -1,5 +1,7 @@
 # Regras do projeto
 
+**Autoria e uso externo:** consulte a [política de atribuição, autorização e participação comercial](docs/ATTRIBUTION_AND_COMMERCIAL_USE.md). Preserve créditos e licenças de terceiros; não conceda autorização comercial em nome do proprietário nem modifique os termos de licenciamento existentes.
+
 Leia README.md, docs/CONTRACT.md e docs/ROADMAP.md antes de editar.
 - Produzir fórmulas e exemplos originais, sem copiar datasets, desenhos ou pesos externos.
 - Não confundir geometria de suporte com visual final: preservar profundidade, iluminação e alpha.

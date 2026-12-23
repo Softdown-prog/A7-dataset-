@@ -1,5 +1,7 @@
 # A7_DATASET_SAMPLE_V1 (experimental)
 
+**Proveniência, atribuição e uso comercial:** consulte [a política do projeto](ATTRIBUTION_AND_COMMERCIAL_USE.md). O contrato técnico não concede licença ou autorização comercial por si só.
+
 Cada linha de manifest.jsonl contém schema, id, family, split, seed, description, recipe, provenance, image e image_sha256. Em recipes-only, os dois campos de imagem são null. A receita contém formula, size (pixels), rx, ry, depth (coordenadas normalizadas), angle (radianos), color (RGB 0..255), light (vetor XYZ unitário), ambient e specular. O fundo é transparente. Eixo X direita, Y baixo, Z em direção à câmera; luz usa a mesma convenção. O render calcula um campo de altura e sua normal por diferenças finitas; a luz difusa e especular são aproximações, sem sombra projetada, textura ou perspectiva 3D.
 
 A descrição contém os parâmetros arredondados e é auxiliar; a receita é o alvo estruturado exato. O gerador não aprende linguagem. seed deriva de SHA-256 da seed global, índice e família; não é uma sequência dependente da ordem de processamento. A família determina split fixo, inclusive entre lotes. Cone/anel são OOD; para futura validação por classe, criar famílias independentes e splits adicionais sem misturar variantes correlacionadas.
