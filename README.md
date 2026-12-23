@@ -321,3 +321,8 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 ### Piloto de composição por descrição
 
 - [Cajados editáveis a partir de uma descrição curta](docs/STAFF_COMPOSITION_BRIEFS.md) (baseline procedural, sem pesos).
+
+## Pesquisa comparativa documentada
+
+- [Auditoria modular de A7 Dataset Forge e GPT-Ada](docs/PESQUISA_GPT_ADA_MODULOS.md) — código e histórico fixados por revisão, capacidades públicas e limites da comparação.
+- [Inventário rastreável por arquivo](docs/PESQUISA_GPT_ADA_INVENTARIO.csv).
