@@ -5,6 +5,10 @@
 Revisão congelada: [`a3bae2a0e5924c982a28fc2f8f325c79a91e9777`](https://github.com/Softdown-prog/A7-dataset-/tree/a3bae2a0e5924c982a28fc2f8f325c79a91e9777). **197 arquivos** de implementação inventariados; **42** caminhos com histórico e cabeçalho antigo (primeira revisão retornada). [Inventário CSV por arquivo](PESQUISA_GPT_ADA_INVENTARIO.csv). [Relatório integrado dos três projetos](https://github.com/Softdown-prog/A7-forge-2D-/blob/main/docs/pesquisa-softdown/19-auditoria-modular-gpt-ada.md).
 
 
+## Complemento cronológico — 23/12/2026
+
+[Investigação de datas de desenvolvimento do GPT-Ada e suas ferramentas (capítulo 21, revisão fixa)](https://github.com/Softdown-prog/A7-forge-2D-/blob/b1d23c4f41563e5726cdee78cda0ad4a48f2b985/docs/pesquisa-softdown/21-cronologia-desenvolvimento-gpt-ada.md). O [system card oficial](https://deploymentsafety.openai.com/gpt-ada/gpt-ada.pdf), pp. 33 e 50, informa avaliações de uma versão do GPT-Ada em 22–24/11, 01–08/12 (Epoch AI) e 02–07/12. O gerador procedural A7 de 09/12 é posterior em 17 dias ao primeiro teste datado encontrado, embora anterior em 12 dias ao anúncio de 21/12. O marco de 09/12 não demonstra precedência ao desenvolvimento do Ada como modelo. Não foram identificados datas de ingestão do corpus A7, cutoff das versões, primeiro commit das ferramentas de jogos ou provas de integração. O capítulo 21 distingue os fluxos demonstrados de módulos e dados internos; preserva a comparação por família, mas explicita a lacuna probatória e a cronologia pré-lançamento.
+
 ## Método reproduzível e limite da auditoria
 
 - Data de registro: **23/12/2026**, referência de divulgação pública E1/E2: **21/12/2026**. Cada data Git preserva autoria e integração do commit em UTC; a diferença de dias é calculada pela data do committer convertida para Brasília (UTC−3), não pela hora de publicação externa.
