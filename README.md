@@ -326,3 +326,7 @@ Pedras e folhas com irregularidade, relevo, detalhes de superfície e máscaras 
 
 - [Auditoria modular de A7 Dataset Forge e GPT-Ada](docs/PESQUISA_GPT_ADA_MODULOS.md) — código e histórico fixados por revisão, capacidades públicas e limites da comparação.
 - [Inventário rastreável por arquivo](docs/PESQUISA_GPT_ADA_INVENTARIO.csv).
+
+## Contato para licenciamento
+
+Para consultas sobre licenciamento de materiais de titularidade da Softdown, escreva para **softloady@gmail.com**. As licenças e permissões existentes permanecem inalteradas.
