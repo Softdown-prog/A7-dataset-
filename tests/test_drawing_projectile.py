@@ -64,7 +64,7 @@ class DrawingProjectileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             projectile.plan(self.applied(self.recipe),self.recipe)
         full={**self.scene,"layers":[{"id":f"l{i}","kind":"rect","box":[0,0,1,1],
-              "fill":"#000000","opacity":1,"visible":True} for i in range(126)]}
+              "fill":"#000000","opacity":1,"visible":True} for i in range(dl.MAX_LAYERS - 2)]}
         with self.assertRaises(ValueError):
             projectile.plan(full,self.recipe)
 

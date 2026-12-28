@@ -5,7 +5,7 @@
 <script src="{{ url_for('asset_file', filename='drawing-lab.js') }}" defer></script>
 {% endblock %}
 {% block content %}
-<section id="drawingLab">
+<section id="drawingLab" data-max-layers="{{ max_layers }}">
   <h2>A7 Drawing Lab · Experimental</h2>
   <p>Estúdio separado para compor formas e revisar a arte procedural. Nenhuma prévia é publicada ou usada para treino.</p>
   <label>Token do painel <input id="dlToken" type="password" autocomplete="off"></label>
@@ -25,6 +25,7 @@
       <button id="dlSample" type="button">Exemplo: slime</button>
       <button id="dlUndo" type="button">Desfazer</button><button id="dlRedo" type="button">Refazer</button>
       <label>Camada <select id="dlLayer"></select></label>
+      <output id="dlLayerCount" aria-live="polite"></output>
       <button id="dlAdd" type="button">Adicionar elipse</button>
       <button id="dlHide" type="button">Mostrar / ocultar</button>
       <button id="dlDelete" type="button">Excluir camada</button>

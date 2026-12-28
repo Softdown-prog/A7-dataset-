@@ -26,6 +26,16 @@ from . import graphics_core, render_passes
 from .graphics_core.examples import shield as graphics_example
 
 MAX_REQUEST=1024*1024
+# Full Drawing Lab scenes can contain 10,000 detailed shapes. Other routes retain
+# their original request budgets, including incremental operations.
+MAX_DRAWING_REQUEST=32*1024*1024
+DRAWING_SCENE_ENDPOINTS=frozenset({"drawing-lab/preview","drawing-lab/sessions"})
+
+def request_budget(endpoint):
+    if endpoint == "model-chat":
+        return 2048
+    return MAX_DRAWING_REQUEST if endpoint in DRAWING_SCENE_ENDPOINTS else MAX_REQUEST
+
 STATIC=Path(__file__).resolve().with_name("panel_ui")
 TEMPLATES=Path(__file__).resolve().with_name("panel_templates")
 PROFILES={"extended":"primitive","objects-v2":"object",
@@ -399,7 +409,7 @@ def create_app(root=None,token=None,*,model_chat=None):
 
     @app.get("/drawing-lab")
     def drawing_lab_page():
-        return render_template("drawing_lab.html",version=__version__)
+        return render_template("drawing_lab.html",version=__version__,max_layers=drawing_lab.MAX_LAYERS)
 
     @app.get("/chat")
     def chat_page():
@@ -431,8 +441,10 @@ def create_app(root=None,token=None,*,model_chat=None):
                 size=request.content_length
                 if size is None or size<=0:
                     raise ValueError("invalid request size")
-                if size>(2048 if endpoint == "model-chat" else MAX_REQUEST):
+                budget=request_budget(endpoint)
+                if size>budget:
                     return response({"error":"request exceeds format budget"},413)
+                request.max_content_length=budget
                 raw=request.get_data(cache=False)
                 if len(raw)!=size:
                     raise ValueError("incomplete JSON body")

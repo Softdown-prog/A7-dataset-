@@ -66,7 +66,7 @@ class DrawingOrbTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             orb.plan(self.applied(self.recipe),self.recipe)
         full={**self.scene,"layers":[{"id":f"l{i}","kind":"rect","box":[0,0,1,1],
-              "fill":"#000000","opacity":1,"visible":True} for i in range(123)]}
+              "fill":"#000000","opacity":1,"visible":True} for i in range(dl.MAX_LAYERS - 5)]}
         with self.assertRaises(ValueError):
             orb.plan(full,self.recipe)
 

@@ -8,9 +8,11 @@ Cada camada tem id único, kind, fill #RRGGBB, opacity 0..1, visible booleano e 
 - rect/ellipse: box [x,y,w,h] em pixels;
 - polygon: points [[x,y],...];
 - bezier: start [x,y], segments [[cx1,cy1,cx2,cy2,x,y],...], contorno fechado.
-Ordem do fundo para frente. Coordenadas X direita, Y baixo. Limites locais do protótipo: 16–512 px, 128 camadas, 64 pontos por polígono, 16 segmentos cúbicos por camada. Não são limites do treinador.
+Ordem do fundo para frente. Coordenadas X direita, Y baixo. Limites locais do protótipo: 16–512 px, até 10.000 camadas, 64 pontos por polígono, 16 segmentos cúbicos por camada. Não são limites do treinador.
 
 Resposta: cena, hash, PNG RGBA base64 com SHA-256, função TypeScript drawAsset(ctx), flags de revisão. O servidor e o TS usam a mesma aproximação poligonal; antialias e composição podem variar por renderizador. O Canvas de edição usa curvas nativas. Não alegar paridade pixel a pixel. O TS não depende de Paper.js nem de Phaser e pode ser usado com um contexto Canvas 2D.
+
+O teto de 10.000 é por cena, não uma alocação antecipada ou uma meta obrigatória. O editor carrega o limite do servidor, mostra a contagem e mantém até 64 snapshots locais de desfazer/refazer por pilha, reduzindo essa quantidade quando o JSON acumulado excede 16 Mi caracteres (preserva ao menos o último snapshot). Sessões persistentes e seu histórico SQLite não são truncados. Para cenas grandes, prefira operações incrementais de até 64 por revisão e observe o PNG antes de pedir a exportação TypeScript. POST de cena integral (preview ou sessions) admite até 32 MiB de JSON; os demais endpoints mantêm seus orçamentos. Cenas com milhares de formas extensas, gradientes e recortes podem exigir mais tempo e memória; limites de pontos, segmentos, tamanho e efeitos continuam independentes. Proxy/VPS pode ter limite próprio de corpo ou timeout.
 
 A edição local continua volátil, com desfazer/refazer e exportação JSON explícita. A API de preview continua stateless. Sessões compartilhadas são opcionais e persistentes, conforme abaixo. Integração MCP, exportação de histórico para corpus, máscaras e Paper.js permanecem pendentes. Não aprova arte, não cria datasets, não inicia treino, não modifica VPS.
 
@@ -125,7 +127,7 @@ Os jobs produzem operações comuns add/move, transacionais e idempotentes, com 
 
 ## Materiais vetoriais procedurais (etapa 13)
 
-Job material_pass, payload id, expected_revision, recipe e note. Receita A7_DRAWING_MATERIAL_V1: source (camada com preenchimento opaco e visível), prefix (ID até 45 caracteres), family (wood, stone, metal, leather, fabric, organic), seed (uint32), count (2–24 detalhes) e strength (0 < strength <= 1). A seed determina posições e tonalidades; a cor base vem do fill da fonte. O worker gera polígonos comuns recortados à fonte e aos seus recortes geométricos (máximo três recortes próprios), imediatamente acima da fonte, sem alterar sua geometria ou preenchimento. Herda grupo quando presente. Mantém as camadas superiores originais. Detalhes têm IDs prefix_00 etc., editáveis individualmente; colisões ou orçamento superior a 128 camadas rejeitam o job. Limite de 48 operações por passagem.
+Job material_pass, payload id, expected_revision, recipe e note. Receita A7_DRAWING_MATERIAL_V1: source (camada com preenchimento opaco e visível), prefix (ID até 45 caracteres), family (wood, stone, metal, leather, fabric, organic), seed (uint32), count (2–24 detalhes) e strength (0 < strength <= 1). A seed determina posições e tonalidades; a cor base vem do fill da fonte. O worker gera polígonos comuns recortados à fonte e aos seus recortes geométricos (máximo três recortes próprios), imediatamente acima da fonte, sem alterar sua geometria ou preenchimento. Herda grupo quando presente. Mantém as camadas superiores originais. Detalhes têm IDs prefix_00 etc., editáveis individualmente; colisões ou orçamento superior a 10.000 camadas rejeitam o job. Limite de 48 operações por passagem.
 
 | Família | Forma dos detalhes |
 |---|---|
@@ -179,7 +181,7 @@ Job wear_pass, receita A7_DRAWING_WEAR_V1. É uma etapa separada dos materiais V
 {"id":"wear-001","kind":"wear_pass","payload":{"id":"shield","expected_revision":5,"recipe":{"schema":"A7_DRAWING_WEAR_V1","source":"plate","above":"metal_11","prefix":"scratch","pattern":"scratch","seed":42,"count":8,"strength":0.6,"size":12,"angle_deg":-30},"note":"Revisar desgaste"}}
 ```
 
-Não altera silhueta, não remove material real, não simula fratura, oxidação química ou desgaste 3D. Bordas internas de recortes não são amostradas; o perímetro da fonte pode estar fora da área visível. Marcas recortadas podem ficar parcialmente ou totalmente ocultas em formas côncavas. A orientação é planar; não segue automaticamente o eixo da V3. Limites de 128 camadas e 64 operações permanecem (até 48 operações por passagem). Exportação PNG/TS, histórico e idempotência existentes. Efeitos dinâmicos continuam reservados; testes e homologação pendentes.
+Não altera silhueta, não remove material real, não simula fratura, oxidação química ou desgaste 3D. Bordas internas de recortes não são amostradas; o perímetro da fonte pode estar fora da área visível. Marcas recortadas podem ficar parcialmente ou totalmente ocultas em formas côncavas. A orientação é planar; não segue automaticamente o eixo da V3. Limites de 10.000 camadas e 64 operações permanecem (até 48 operações por passagem). Exportação PNG/TS, histórico e idempotência existentes. Efeitos dinâmicos continuam reservados; testes e homologação pendentes.
 
 
 ## Gosma estática experimental (etapa 17)
