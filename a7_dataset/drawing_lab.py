@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageChops
 
 SCHEMA = "A7_DRAWING_LAB_SCENE_V1"
-MAX_LAYERS = 10_000
+MAX_LAYERS = 10000
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 ID = re.compile(r"[a-zA-Z0-9_-]{1,48}")
 STYLE_FIELDS = {"gradient", "stroke", "group", "clips"}

@@ -3,13 +3,6 @@
   const el=id=>document.getElementById(id);
   const sceneField=el("dlScene"), canvas=el("dlCanvas"), ctx=canvas.getContext("2d");
   const schema="A7_DRAWING_LAB_SCENE_V1";
-  const maxLayers=Number(el("drawingLab").dataset.maxLayers);
-  const historyBudget=16*1024*1024; // serialized UTF-16 code units, not unbounded scene copies
-  function remember(stack,value){
-    stack.push(JSON.stringify(value));
-    let total=stack.reduce((n,s)=>n+s.length,0);
-    while(stack.length>1&&(stack.length>64||total>historyBudget))total-=stack.shift().length;
-  }
   let scene={schema,width:96,height:96,layers:[]}, history=[], future=[], result=null, revision=0;
   let shared=null, remoteRevision=0, syncedScene=null, syncBusy=false, syncEpoch=0;
   const clone=v=>JSON.parse(JSON.stringify(v));
@@ -17,8 +10,7 @@
   function valid(s){
     const n=v=>typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=1024;
     const pair=p=>Array.isArray(p)&&p.length===2&&p.every(n);
-    if(!s||s.schema!==schema||![s.width,s.height].every(v=>Number.isInteger(v)&&v>=16&&v<=512)||!Array.isArray(s.layers)||!Number.isSafeInteger(maxLayers)||maxLayers<1)throw Error("Cena inválida.");
-    if(s.layers.length>maxLayers)throw Error("Limite de "+maxLayers+" camadas por cena.");
+    if(!s||s.schema!==schema||![s.width,s.height].every(v=>Number.isInteger(v)&&v>=16&&v<=512)||!Array.isArray(s.layers)||s.layers.length>10000)throw Error("Cena inválida.");
     const ids=new Set();
     for(const l of s.layers){
       if(!l||typeof l.id!=="string"||!/^[a-zA-Z0-9_-]{1,48}$/.test(l.id)||ids.has(l.id)||typeof l.fill!=="string"||!/^#[0-9a-fA-F]{6}$/.test(l.fill)||!n(l.opacity)||l.opacity<0||l.opacity>1||typeof l.visible!=="boolean")throw Error("Camada inválida.");
@@ -82,16 +74,12 @@
     }
     sceneField.value=JSON.stringify(scene,null,2);
     const select=el("dlLayer"),old=select.value;
-    const options=document.createDocumentFragment();
-    for(const l of scene.layers)options.appendChild(new Option(l.id+(l.visible?"":" (oculta)"),l.id));
-    select.replaceChildren(options);
-    el("dlLayerCount").textContent=scene.layers.length+" / "+maxLayers+" camadas";
-    el("dlAdd").disabled=scene.layers.length>=maxLayers;
+    select.replaceChildren(...scene.layers.map(l=>new Option(l.id+(l.visible?"":" (oculta)"),l.id)));
     if(scene.layers.some(l=>l.id===old))select.value=old;
     el("dlUndo").disabled=!history.length;el("dlRedo").disabled=!future.length;
     invalidate();
   }
-  function change(s){valid(s);remember(history,scene);future=[];scene=clone(s);render();status("Prévia local atualizada.");}
+  function change(s){valid(s);history.push(clone(scene));if(history.length>64)history.shift();future=[];scene=clone(s);render();status("Prévia local atualizada.");}
   function apply(){const s=JSON.parse(sceneField.value);valid(s);if(JSON.stringify(s)!==JSON.stringify(scene))change(s);}
   function edit(fn){apply();const next=clone(scene),i=next.layers.findIndex(l=>l.id===el("dlLayer").value);fn(next,i);change(next);}
   function bind(id,fn){el(id).addEventListener("click",async()=>{try{await fn();}catch(e){status(e.message);}});}
@@ -103,9 +91,9 @@
     layer("eye_left","ellipse","#152e2a",{box:[31,49,6,9]}),
     layer("eye_right","ellipse","#152e2a",{box:[59,49,6,9]})]}));
   bind("dlApply",apply);
-  bind("dlUndo",()=>{if(history.length){remember(future,scene);scene=JSON.parse(history.pop());render();status("Edição desfeita.");}});
-  bind("dlRedo",()=>{if(future.length){remember(history,scene);scene=JSON.parse(future.pop());render();status("Edição refeita.");}});
-  bind("dlAdd",()=>edit(s=>{if(s.layers.length>=maxLayers)throw Error("Limite de "+maxLayers+" camadas por cena.");const ids=new Set(s.layers.map(l=>l.id));let i=1;while(ids.has("layer_"+i))i++;s.layers.push(layer("layer_"+i,"ellipse","#7298d9",{box:[s.width/4,s.height/4,s.width/2,s.height/2]}));}));
+  bind("dlUndo",()=>{if(history.length){future.push(clone(scene));scene=history.pop();render();status("Edição desfeita.");}});
+  bind("dlRedo",()=>{if(future.length){history.push(clone(scene));scene=future.pop();render();status("Edição refeita.");}});
+  bind("dlAdd",()=>edit(s=>{let i=1;while(s.layers.some(l=>l.id==="layer_"+i))i++;s.layers.push(layer("layer_"+i,"ellipse","#7298d9",{box:[s.width/4,s.height/4,s.width/2,s.height/2]}));}));
   bind("dlHide",()=>edit((s,i)=>{if(i<0)throw Error("Selecione uma camada.");s.layers[i].visible=!s.layers[i].visible;}));
   bind("dlDelete",()=>edit((s,i)=>{if(i<0)throw Error("Selecione uma camada.");s.layers.splice(i,1);}));
   bind("dlUp",()=>edit((s,i)=>{if(i<0||i===s.layers.length-1)throw Error("Camada já no topo ou inexistente.");[s.layers[i],s.layers[i+1]]=[s.layers[i+1],s.layers[i]];}));
